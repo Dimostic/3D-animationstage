@@ -58,3 +58,9 @@ per-leg fixed body headings and front/side/back follow-camera views. See
 [travel views and direction](native-travel-views.md) for controls, priority rules
 and limitations. Natural forward walking plus a follow-camera view is recommended
 when the desired difference is what the audience sees.
+
+## Upright travel rotation
+
+Route-facing characters stay upright in parent-local space while travelling, including fixed per-leg headings. Upright XYZ Euler representations are normalized for transform interpolation so equivalent turns cannot interpolate through a sideways or upside-down pose. This also repairs playback of existing saved keys without rewriting the project. Deliberately tilted transform keys remain supported outside route-controlled facing; parent-group tilt is preserved. Path editing and retiming write upright endpoint headings.
+
+Regression coverage in `scripts/smoke/native3d-travel-rotation.mjs` runs with the path checks locally and during hosted acceptance. It covers the reported alternate-Euler waypoint walk, post-walk return, reverse seeking, non-mutating sampling, retiming, deliberate object tilt and movie frames.

@@ -5,6 +5,15 @@ import {surfaceKinds} from './surface.mjs';
 import {validateShape} from './shapes.mjs';
 import {validateSurfaceLinks} from './surface-contract.mjs';
 import {validateSolidity} from './solidity.mjs';
+import {Euler,Quaternion,Vector3} from 'three';
+// XYZ Euler angles can encode an upright turn as [PI, yaw, PI].
+// Interpolating those X/Z values makes an ordinary turn tip through the floor.
+function interpolationRotation(rotation){
+    const q=new Quaternion().setFromEuler(new Euler(...rotation)),up=new Vector3(0,1,0).applyQuaternion(q);
+    if(up.y<1-1e-10)return rotation;
+    const forward=new Vector3(0,0,1).applyQuaternion(q);
+    return [0,Math.atan2(forward.x,forward.z),0];
+}
 export const FORMAT = 'animationstage-world';
 export const VERSION = 17;
 export const kinds = ['box','sphere','cylinder','plane','chair','table','document','emoji','text','character','camera','light','group','model','drawing'];
@@ -167,10 +176,10 @@ export function sampleTransform(node,time) {
     if(!keys.length)return {position:[...node.position],rotation:[...node.rotation],scale:[...node.scale]};
     const b=keys.find(k=>k.time>=time)||keys.at(-1), i=keys.indexOf(b), a=i>0?keys[i-1]:b;
     const raw=a===b?0:Math.max(0,Math.min(1,(time-a.time)/(b.time-a.time))),t=a.easing==='hold'?(raw>=1?1:0):ease(raw,a.easing||'linear');
-    const result={};for(const key of ['position','rotation','scale'])result[key]=a[key].map((v,j)=>{
-        let delta=b[key][j]-v;if(key==='rotation')delta=((delta+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+    const result={};for(const key of ['position','rotation','scale']){const from=key==='rotation'?interpolationRotation(a[key]):a[key],to=key==='rotation'?interpolationRotation(b[key]):b[key];result[key]=from.map((v,j)=>{
+        let delta=to[j]-v;if(key==='rotation')delta=((delta+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
         return v+delta*t;
-    });const clip=node.actionClips?.filter(c=>c.travel&&time>=c.start&&time<=c.start+c.duration).at(-1);if(clip){const route=sampleTravel(clip.travel,(time-clip.start)/clip.duration,clip.duration);result.position=route.position;if(controlsFacing(clip.travel)&&route.yaw!==null)result.rotation[1]=route.yaw;}return result;
+    });}const clip=node.actionClips?.filter(c=>c.travel&&time>=c.start&&time<=c.start+c.duration).at(-1);if(clip){const route=sampleTravel(clip.travel,(time-clip.start)/clip.duration,clip.duration);result.position=route.position;if(controlsFacing(clip.travel)&&route.yaw!==null){if(node.kind==='character')result.rotation=[0,route.yaw,0];else result.rotation[1]=route.yaw;}}return result;
 }
 export function demoProject() {
     const p=createProject();p.name='Classroom • native 3D';
