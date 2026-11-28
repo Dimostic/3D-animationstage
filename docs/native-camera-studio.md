@@ -92,3 +92,11 @@ aspect/history, shot playback, new-shot extension, overlap/close cleanup,
 tutorial behaviour and practice recovery isolation. The native and codec suites
 also check renderer/export integration. Test screenshots go to `tmp/`; selected
 tutorial PNGs are checked into `assets/studio3d/tutorials/` and copied by build.
+
+## Camera review and checklist
+
+Open **Camera review & project checklist** inside Camera Studio. It starts collapsed. Check camera joins and gaps to find changes in position, viewing direction and lens; intentional cuts can be left alone. Inspect jumps on the saved timeline. For an adjoining moving shot, **Match previous Finish to this Start** updates only its draft Start; save to keep it, or discard.
+
+Choose a subject and check head or whole-body framing through 17 evenly spaced shot samples at the selected movie ratio. Inspect any reported time. These checks use evaluated poses and bounding boxes, do not test occlusion, and can miss movement between samples. Head checks use an approximate head envelope; deliberate close-up crops may be flagged. Playback is paused and the original preview is restored.
+
+**Compare saved & draft at playhead** captures both views at the same time and ratio using the existing renderer. Refresh after edits. Saved framing includes travel-follow cameras where applicable. Comparisons past the saved scene end require saving/extending first. The project checklist reports missing referenced assets, action/camera overlaps and muted speech; it is advisory and never blocks export. Check actual camera, aspect, range, audio and caption choices in the export dialog.
