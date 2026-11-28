@@ -53,8 +53,8 @@ export function setupLayout(){
     $('#stage-collapse').onclick=()=>{if(focus)focus=false;stageCollapsed=!stageCollapsed;collapsed.timeline=false;apply();store();};
     $('#stage-focus').onclick=()=>{stageCollapsed=false;focus=!focus;apply();};
     $('#stage-play').onclick=()=>$('#play').click();
-    $('#layout-reset').title='Reset Layout — show all panels and restore the default expanded sections.';
-    $('#layout-reset').onclick=()=>{focus=false;stageCollapsed=false;for(const key of Object.keys(names))collapsed[key]=false;details.forEach((el,i)=>el.open=defaults[i]);resizing.reset();apply();store();};
+    $('#layout-reset').title='Reset Layout — restore panels, close tool windows and collapse advanced timeline controls.';
+    $('#layout-reset').onclick=()=>{focus=false;stageCollapsed=false;for(const key of Object.keys(names))collapsed[key]=false;details.forEach((el,i)=>el.open=defaults[i]);resizing.reset();apply();store();document.dispatchEvent(new Event('workspace-layout-reset'));};
     $('#stage-fullscreen').title='Full Screen — use the whole display. Press Escape to leave browser full screen.';
     $('#stage-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await body.requestFullscreen();}catch{$('#status').textContent='Full screen is unavailable here. Expand Stage still provides a larger workspace.';}};
     document.addEventListener('fullscreenchange',()=>{$('#stage-fullscreen').textContent=document.fullscreenElement?'Exit Full Screen':'Full Screen';});

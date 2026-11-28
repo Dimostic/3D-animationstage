@@ -1,5 +1,9 @@
 # Camera Studio and visual tutorials
 
+Camera Studio now opens as a separate movable/resizable tool window; it no longer
+occupies the timeline scroll area. See [window controls](native-tool-windows.md).
+Its longer explanations are under Camera Studio help.
+
 Local changes; not deployed. Open **Camera Studio** above the stage, or select a
 camera bar → **Edit Start / Finish in Camera Studio**. Existing shot composer,
 timeline timing and camera-inspector controls remain available.

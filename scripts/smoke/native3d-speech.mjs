@@ -1,3 +1,4 @@
+import {openSpeechExample} from './workspace-tools.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {analyseSpeech,speechAt,speechFrame} from '../../js/native3d/speech.mjs';
@@ -15,7 +16,7 @@ export async function checkNativeSpeech(page){
     const trim=structuredClone(p);trim.speech[0].sourceStart=.2;trim.speech[0].sourceEnd=1.5;assert.equal(speechAt(trim,2.31).frames.size,0);assert.deepEqual(speechAt(trim,1).frames.get(actor.id),speechFrame(trim.assets.a,.2,false));
     trim.captionSettings.enabled=false;assert.equal(speechAt(trim,1.5).captions.length,0);assert.equal(speechAt(trim,1.5).frames.size,1);
     const pair=structuredClone(p),listener=createNode('character',{preset:'tunde'});pair.nodes.push(listener);pair.speech.push({...pair.speech[0],id:'reply',actorId:listener.id});validateProject(pair);assert.equal(speechAt(pair,1.5).captions.length,2);
-    page.once('dialog',d=>d.accept());await page.click('#conversation-example');
+    page.once('dialog',d=>d.accept());await openSpeechExample(page,{keepOpen:true});
     await page.waitForFunction(()=>Native3D.project.speech.length===2,null,{timeout:60000});
     const checks=await page.evaluate(()=>{
         const w=Native3D.world,p=Native3D.project,[a,b]=p.speech;

@@ -1,5 +1,10 @@
 # Animation Stage 3D
 
+The local timeline now starts compact. Camera Studio, Camera Presets & Shots,
+Animation Tools, Speech & Captions and Clip Properties open in separate movable,
+resizable windows with left/right placement, minimize/maximize and collapse.
+See [tool windows and compact timeline](docs/native-tool-windows.md).
+
 Local **Camera Studio** adds Start/Finish composition, a live camera monitor,
 aspect-aware preview, frame stepping, shot scrubbing and storyboard pictures.
 **Tutorials** opens visual camera/timeline lessons and a safe practice scene

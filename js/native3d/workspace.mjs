@@ -1,3 +1,4 @@
+import {mountToolWindows} from './tool-windows.mjs';
 import {mountCameraStudio} from './camera-studio-ui.mjs';
 import {cameraLessonProject,cameraPose,replaceCameraDestination} from './camera-studio-data.mjs';
 import {mountAnimationTools} from './animation-tools-ui.mjs';
@@ -145,6 +146,7 @@ mountPropLibrary({getSelected:()=>selected,getWorld:()=>world,apply:async result
 const customPropsUI=mountCustomProps({getSelected:()=>selected,getWorld:()=>world,download,status,apply:async result=>{const previous=selected;selected=result.selected;try{await change(p=>Object.assign(p,result.project));}catch(e){selected=previous;select(previous);throw e;}}});
 mountSceneContext({getWorld:()=>world,getSelected:()=>selected,change,select,status});
 const groupingUI=mountGroupingUI({getSelected:()=>selected,getWorld:()=>world,apply:async result=>{selected=result.selected;await change(p=>Object.assign(p,result.project));},status});
+const toolWindows=mountToolWindows();
 try{
     world=new World($('#viewport'),{onGripMode:()=>{gripUI.refresh(project?.nodes.find(n=>n.id===selected));$('#camera-view').setAttribute('aria-pressed',world.cameraView);$('#view-mode').textContent=world.cameraView?'· Camera':'· Editor';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===world.gizmo.getMode())));},onSelect:select,onChange:()=>{checkpoint();refreshInspector();refreshKeys();},onTime:t=>{$('#time').value=t;$('#time-label').textContent=t.toFixed(2)+' s';$('#play').textContent=world?.playing?'❚❚ Pause':'▶ Play';speechUI.renderCaptions();timelineUI.renderTime(t);animationToolsUI.renderTime();cameraStudioUI.renderTime();shapeUI.updateSize();placementUI.render();solidityUI.render();contactUI.render();authoringUI.render();cameraRigUI.render();pathUI.render();if(project&&project===world?.project){const state=selected+':'+world.constrained(selected);if(state!==contactUiState){contactUiState=state;refreshInspector();}}},onError:text=>status(text,true),onStats:s=>{$('#stats').textContent=`${s.quality} · ${s.calls} draws · ${Math.round(s.triangles/1000)}k triangles`;$('#stats').title=s.hardware;cameraRigUI.render();pathUI.render();cameraStudioUI.renderTime();}});
     try{if(!cameraLessonMode)recovery=localStorage.getItem('animationstage.native3d.autosave.v1');}catch{}

@@ -1,3 +1,5 @@
+import {runWorkspaceCheck,openSpeechExample} from './workspace-tools.mjs';
+import {checkToolWindows} from './native3d-tool-windows.mjs';
 import {installWebGLCounter} from './webgl-context-count.mjs';
 import {checkCameraStudio} from './native3d-camera-studio.mjs';
 import {checkAnimationTools} from './native3d-animation-tools.mjs';
@@ -59,62 +61,64 @@ try{
     await installWebGLCounter(page);
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/studio3d/index.html`);
     await page.waitForFunction(()=>window.Native3D?.project?.nodes.length===11,null,{timeout:60000});
-    if(process.argv.includes('--camera-studio-only')){await checkCameraStudio(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--animation-tools-only')){await checkAnimationTools(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--timeline-toolbar-only')){await checkTimelineToolbar(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--clip-tools-only')){await checkClipTools(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--shot-workflow-only')){await checkShotWorkflow(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--timing-camera-only')){await checkTimingCamera(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--travel-views-only')){await checkTravelViews(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--paths-only')){await checkPaths(page);assert.deepEqual(errors,[]);
+    if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--tool-windows-only')){await runWorkspaceCheck(page,checkToolWindows);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--camera-studio-only')){await runWorkspaceCheck(page,checkCameraStudio);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--animation-tools-only')){await runWorkspaceCheck(page,checkAnimationTools);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--timeline-toolbar-only')){await runWorkspaceCheck(page,checkTimelineToolbar);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--clip-tools-only')){await runWorkspaceCheck(page,checkClipTools);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--shot-workflow-only')){await runWorkspaceCheck(page,checkShotWorkflow);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--timing-camera-only')){await runWorkspaceCheck(page,checkTimingCamera);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--travel-views-only')){await runWorkspaceCheck(page,checkTravelViews);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--paths-only')){await runWorkspaceCheck(page,checkPaths);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--drawing-only')){
-        await checkDrawing(page);await checkDrawingUsability(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkDrawing);await runWorkspaceCheck(page,checkDrawingUsability);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--recovery-travel-only')){
-        await checkRecoveryTravel(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkRecoveryTravel);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--authoring-only')){
-        await checkAuthoring(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkAuthoring);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--timed-exceptions-only')){
-        await checkTimedExceptions(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkTimedExceptions);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--sliding-only')){
-        await checkSliding(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkSliding);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--contact-placement-only')){
-        await checkContactPlacement(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkContactPlacement);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--exceptions-only')){
-        await checkExceptions(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkExceptions);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--solidity-only')){
-        await checkSolidity(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkSolidity);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--surfaces-only')){
-        await checkSurfaces(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkSurfaces);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--custom-props-only')){
-        await checkCustomProps(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkCustomProps);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--props-only')){
-        await checkProps(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkProps);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--grouping-only')){
-        await checkGrouping(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkGrouping);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--groups-only')){
-        await checkGroups(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkGroups);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--shapes-only')){
-        await checkShapes(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkShapes);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--editing-only')){
-        await checkEditing(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkEditing);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--attach-only')){
-        await checkAttachWorkflow(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkAttachWorkflow);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--direct-grip-only')){
-        await checkDirectGrip(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkDirectGrip);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--grip-only')){
-        await checkNativeGrip(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkNativeGrip);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--seated-stance-only')){
-        await checkSeatedStance(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkSeatedStance);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--playhead-only')){
-        await checkNativePlayhead(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkNativePlayhead);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--chair-timeline-only')){
-        await checkChairTimeline(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkChairTimeline);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--timeline-only')){
-        await checkNativeTimeline(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkNativeTimeline);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--layout-only')){
-        await checkNativeLayout(page);assert.deepEqual(errors,[]);
+        await runWorkspaceCheck(page,checkNativeLayout);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--movie-only')){
-        page.once('dialog',d=>d.accept());await page.click('#conversation-example');await page.waitForFunction(()=>Native3D.project.speech.length===2,null,{timeout:60000});await runMovieChecks(page);assert.deepEqual(errors,[]);
+        page.once('dialog',d=>d.accept());await openSpeechExample(page);await page.waitForFunction(()=>Native3D.project.speech.length===2,null,{timeout:60000});await runMovieChecks(page);assert.deepEqual(errors,[]);
     }else{
     assert.equal(await page.evaluate(()=>window.contexts),1,'Native workspace must use one WebGL renderer');
     assert.equal(await page.locator('#hierarchy [role=treeitem]').count(),11);
@@ -127,7 +131,7 @@ try{
     await page.selectOption('#add-kind','box');await page.click('#add');await page.waitForFunction(()=>Native3D.project.nodes.length===12);
     await page.locator('[name=name]').fill('Animated cube');await page.locator('[name=position0]').fill('1');await page.locator('#object-form [type=submit]').click();
     await page.waitForFunction(()=>Native3D.project.nodes.some(n=>n.name==='Animated cube'&&n.position[0]===1));
-    await page.click('#key');await page.waitForFunction(()=>Native3D.project.nodes.find(n=>n.name==='Animated cube').keys.length===1);
+    await page.locator('.timeline-key-actions').evaluate(el=>el.open=true);await page.click('#key');await page.waitForFunction(()=>Native3D.project.nodes.find(n=>n.name==='Animated cube').keys.length===1);
     await page.locator('#time').evaluate(el=>{el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));});
     await page.locator('[name=position0]').fill('3');await page.locator('#object-form [type=submit]').click();
     await page.waitForFunction(()=>Native3D.project.nodes.find(n=>n.name==='Animated cube').keys.length===2);
@@ -155,40 +159,41 @@ try{
     page.once('dialog',d=>d.accept());await page.reload();await page.waitForFunction(()=>window.Native3D,null,{timeout:60000});
     await page.locator('#recover').waitFor({state:'visible'});await page.click('#recover');await page.waitForFunction(()=>Native3D.project.name==='Recovery test');
     const camera=await page.evaluate(()=>Native3D.project.camera);await page.click('#camera-view');assert.equal(await page.evaluate(()=>Native3D.world.helpers.visible),false);assert.deepEqual(await page.evaluate(()=>Native3D.world.shot.position.toArray()),camera.position);
-    await checkNativeContacts(page);
-    await checkNativeSpeech(page);
+    await runWorkspaceCheck(page,checkNativeContacts);
+    await runWorkspaceCheck(page,checkNativeSpeech);
     if(!process.argv.includes('--skip-movie'))await runMovieChecks(page);
-    await checkNativeTimeline(page);
-    await checkNativePlayhead(page);
-    await checkChairTimeline(page);
-    await checkSeatedStance(page);
-    await checkNativeGrip(page);
-    await checkDirectGrip(page);
-    await checkAttachWorkflow(page);
-    await checkEditing(page);
-    await checkShapes(page);
-    await checkGroups(page);
-    await checkGrouping(page);
-    await checkProps(page);
-    await checkCustomProps(page);
-    await checkSurfaces(page);
-    await checkSolidity(page);
-    await checkExceptions(page);
-    await checkTimedExceptions(page);
-    await checkContactPlacement(page);
-    await checkSliding(page);
-    await checkAuthoring(page);
-    await checkDrawing(page);await checkDrawingUsability(page);
-    await checkRecoveryTravel(page);
-    await checkPaths(page);
-    await checkTravelViews(page);
-    await checkTimingCamera(page);
-    await checkShotWorkflow(page);
-    await checkClipTools(page);
-    await checkTimelineToolbar(page);
-    await checkAnimationTools(page);
-    await checkCameraStudio(page);
-    await checkNativeLayout(page);
+    await runWorkspaceCheck(page,checkNativeTimeline);
+    await runWorkspaceCheck(page,checkNativePlayhead);
+    await runWorkspaceCheck(page,checkChairTimeline);
+    await runWorkspaceCheck(page,checkSeatedStance);
+    await runWorkspaceCheck(page,checkNativeGrip);
+    await runWorkspaceCheck(page,checkDirectGrip);
+    await runWorkspaceCheck(page,checkAttachWorkflow);
+    await runWorkspaceCheck(page,checkEditing);
+    await runWorkspaceCheck(page,checkShapes);
+    await runWorkspaceCheck(page,checkGroups);
+    await runWorkspaceCheck(page,checkGrouping);
+    await runWorkspaceCheck(page,checkProps);
+    await runWorkspaceCheck(page,checkCustomProps);
+    await runWorkspaceCheck(page,checkSurfaces);
+    await runWorkspaceCheck(page,checkSolidity);
+    await runWorkspaceCheck(page,checkExceptions);
+    await runWorkspaceCheck(page,checkTimedExceptions);
+    await runWorkspaceCheck(page,checkContactPlacement);
+    await runWorkspaceCheck(page,checkSliding);
+    await runWorkspaceCheck(page,checkAuthoring);
+    await runWorkspaceCheck(page,checkDrawing);await runWorkspaceCheck(page,checkDrawingUsability);
+    await runWorkspaceCheck(page,checkRecoveryTravel);
+    await runWorkspaceCheck(page,checkPaths);
+    await runWorkspaceCheck(page,checkTravelViews);
+    await runWorkspaceCheck(page,checkTimingCamera);
+    await runWorkspaceCheck(page,checkShotWorkflow);
+    await runWorkspaceCheck(page,checkClipTools);
+    await runWorkspaceCheck(page,checkTimelineToolbar);
+    await runWorkspaceCheck(page,checkAnimationTools);
+    await runWorkspaceCheck(page,checkCameraStudio);
+    await runWorkspaceCheck(page,checkToolWindows);
+    await runWorkspaceCheck(page,checkNativeLayout);
     assert.deepEqual(errors,[]);console.log('PASS native 3D: one shared renderer, metre-scaled rigs, hierarchy, transforms, reversible keyframes, undo/redo, save/reopen, embedded GLB import/export, external URI rejection, resource cleanup, quality, PNG and mobile layout');
     }
 }finally{await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
