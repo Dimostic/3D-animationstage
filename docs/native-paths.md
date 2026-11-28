@@ -64,3 +64,9 @@ when the desired difference is what the audience sees.
 Route-facing characters stay upright in parent-local space while travelling, including fixed per-leg headings. Upright XYZ Euler representations are normalized for transform interpolation so equivalent turns cannot interpolate through a sideways or upside-down pose. This also repairs playback of existing saved keys without rewriting the project. Deliberately tilted transform keys remain supported outside route-controlled facing; parent-group tilt is preserved. Path editing and retiming write upright endpoint headings.
 
 Regression coverage in `scripts/smoke/native3d-travel-rotation.mjs` runs with the path checks locally and during hosted acceptance. It covers the reported alternate-Euler waypoint walk, post-walk return, reverse seeking, non-mutating sampling, retiming, deliberate object tilt and movie frames.
+
+## Protected path playback
+
+Prevent Overlap preserves horizontal movement when feet contact the floor. Protected playback sweeps through the authored waypoint corners (including eased and split source routes), rather than drawing a straight collision chord from the initial key to the current frame. Contact removes motion into a solid face while permitting movement along it. A route that enters furniture can still be blocked or slide along it; automatic route planning and stopping the gait on contact are not implemented. Author a clear approach to a linked chair. Existing keys remain unchanged.
+
+The protected-travel regression runs with obstacle-sliding checks in local and hosted acceptance, covering floor contact for both rigs, a clear route around a wall, split corners, reverse seeks and movie samples.

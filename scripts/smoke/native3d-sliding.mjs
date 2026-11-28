@@ -1,6 +1,8 @@
+import {checkProtectedTravel} from './native3d-protected-travel.mjs';
 ﻿import assert from 'node:assert/strict';
 import {createProject,createNode} from '../../js/native3d/project.mjs';
 export async function checkSliding(page){
+ await checkProtectedTravel(page);
     const saved=await page.evaluate(()=>JSON.parse(JSON.stringify(Native3D.project))),p=createProject();p.collisionProtection=true;p.nodes=[createNode('box',{id:'mover',name:'Sliding box',position:[-2,0,0]}),createNode('box',{id:'wall',name:'Long wall',shape:{width:.2,height:4,depth:10}})];
     const install=async candidate=>page.evaluate(async p=>{await Native3D.install(p,{reset:true});Native3D.select('mover');},candidate);
     const move=async position=>page.evaluate(position=>{const w=Native3D.world,e=w.entries.get('mover');e.root.position.fromArray(position);w.gizmo.dispatchEvent({type:'objectChange'});w.onChange();return {position:e.root.position.toArray(),overlaps:w.placement.overlaps('mover'),sliding:w.placement.feedback?.sliding};},position);

@@ -3,6 +3,7 @@ import {solidNow,exceptionActive} from './solidity.mjs';
 import {Box3,Box3Helper,Group,Vector3,Quaternion,Matrix3,Raycaster} from 'three';
 import {sampleTransform,sampleAction} from './project.mjs';
 import {surfaceKinds} from './surface-contract.mjs';
+import {collisionRoute} from './collision-route.mjs';
 const EPS=1e-6,UP=new Vector3(0,1,0),DOWN=new Vector3(0,-1,0);
 const vec=a=>new Vector3().fromArray(a);
 const visible=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};
@@ -102,10 +103,12 @@ export function createPlacement(w){
     function protectPlayback(){w.collisionCorrections=[];if(!w.project.collisionProtection)return;
         const candidates=[...w.entries.values()].filter(e=>{const response=e.node.collision?.response||'auto';return solid(e.node.id)&&allowedMover(e)&&response!=='fixed'&&(response==='move'||e.node.keys.length>0||e.actor&&sampleAction(e.node,w.time).name!=='idle'||e.mixer&&e.node.clip!==-1);}).sort((a,b)=>a.node.id.localeCompare(b.node.id));
         for(const e of candidates){if(candidates.some(parent=>parent!==e&&subtree(parent.node.id).has(e.node.id)))continue;const id=e.node.id,desired=pose(e.root),excluded=assembly(id),obstacles=meshes().filter(b=>!excluded.has(b.id));
-            if(e.node.keys.length){const keys=e.node.keys,route=[keys[0].position,...keys.filter(k=>k.time>keys[0].time&&k.time<w.time).map(k=>k.position),desired.position];e.root.position.fromArray(route[0]);e.root.updateWorldMatrix(true,true);separate(id,obstacles);
-                for(const point of route.slice(1)){const starts=meshes(excluded),from=e.root.position.clone();e.root.position.fromArray(point);e.root.updateWorldMatrix(true,true);settle();const ends=meshes(excluded);let fraction=1;
-                    for(const end of ends){const start=starts.find(b=>b.mesh===end.mesh&&b.key===end.key);if(!start)continue;const delta=end.box.getCenter(new Vector3()).sub(start.box.getCenter(new Vector3()));for(const obstacle of obstacles){if(!collides(start,obstacle))continue;const hit=sweepBox(start.box,delta,obstacle.box);if(hit!==null)fraction=Math.min(fraction,Math.max(0,hit-1e-6));}}
-                    e.root.position.copy(from.lerp(vec(point),fraction));e.root.updateWorldMatrix(true,true);separate(id,obstacles);
+            if(e.node.keys.length){const route=collisionRoute(e.node,w.time,desired.position);e.root.position.fromArray(route[0]);e.root.updateWorldMatrix(true,true);separate(id,obstacles);
+                for(const point of route.slice(1)){const starts=meshes(excluded),from=e.root.position.clone();
+                    // Project the motion along contact faces instead of stopping
+                    // every axis when a foot's bounds touch the floor.
+                    const parent=e.root.parent,delta=parent.localToWorld(vec(point)).sub(parent.localToWorld(from.clone())),slide=slideBoxes(starts,delta,obstacles,collides),world=parent.localToWorld(from.clone()).add(slide.delta);
+                    e.root.position.copy(parent.worldToLocal(world));e.root.updateWorldMatrix(true,true);separate(id,obstacles);
                 }
             }else separate(id,obstacles);
             settle();const after=pose(e.root);if(after.position.some((v,i)=>Math.abs(v-desired.position[i])>1e-5))w.collisionCorrections.push(id);
