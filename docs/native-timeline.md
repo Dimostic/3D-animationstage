@@ -78,3 +78,11 @@ validation, action/posture sampling, drag/trim/keyboard timing, Undo/Redo,
 reverse seeks, camera gaps/cuts in actual video export, save/reopen, linked
 speech/captions and mobile scrolling. Evidence is under ignored
 `tmp/native3d-timeline*` and `tmp/native3d-visual-timeline.png`.
+
+## Sit, Seated and Stand timing
+
+Without Stand, Seated continues to the end of the scene. Seated is now an editable linked block with both edge handles and exact Start/Length controls. Its left edge changes when Sit finishes, moving the Sit transition while preserving its length. Its right edge changes when Stand starts; ending Seated early creates Stand automatically. Leave enough time for that transition, or enable Extend scene to fit for numeric edits. Automatic Stand must still finish before a following Walk.
+
+Dragging an open-ended Seated bar adjusts its start while its end stays pinned to scene end. For a scheduled Stand, dragging Seated moves the linked timing while preserving the hold length. Sit itself can be moved and resized independently; Seated follows the end of Sit. Stand immediately after Sit removes the seated hold, while retaining the Sit and Stand transitions. Undo restores all linked changes. These linked blocks cannot be copied, split or duplicated independently.
+
+Regression coverage in native3d-seated-timing.mjs runs with chair timeline checks locally and during hosted acceptance: actual edge drags, exact timing, no-Stand defaults, scheduled Stand, scene limits, Walk guards, Undo and reverse/movie pose sampling.

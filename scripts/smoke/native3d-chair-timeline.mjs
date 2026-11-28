@@ -1,6 +1,8 @@
+import {checkSeatedTiming} from './native3d-seated-timing.mjs';
 import assert from 'node:assert/strict';
 import {seatForActions,seatBlend,demoProject,validateProject} from '../../js/native3d/project.mjs';
 export async function checkChairTimeline(page){
+ await checkSeatedTiming(page);
     const p=demoProject(),tunde=p.nodes.find(n=>n.preset==='tunde');tunde.actionClips=[{id:'walk',name:'walk',start:7,duration:2}];const s=seatForActions(tunde);assert.ok(Math.abs(s.standAt-5.8)<1e-6);assert.equal(s.autoStand,true);assert.equal(seatBlend(s,7),0);assert.equal(tunde.seat.standAt,8);validateProject(p);
     await page.evaluate(async p=>{await Native3D.install(p,{reset:true});},p);assert.equal(await page.locator('.timeline-block.seatSit').count(),2);assert.equal(await page.locator('.timeline-block.seatStand').count(),2);assert.ok(await page.locator('.timeline-block.seatStand').filter({hasText:'Auto Stand'}).count());
     const samples=await page.evaluate(id=>[4,6.4,7.1,7.7,4,7.1].map(t=>{const w=Native3D.world;w.seek(t);const entry=w.entries.get(id),bones=[];entry.root.traverse(n=>{if(n.isBone)bones.push(...n.quaternion.toArray());});return {time:t,action:entry.actionSample,sitting:entry.actionSample.sitting,constrained:w.constrained(id),bones};}),tunde.id);assert.ok(samples[0].sitting>.99);assert.ok(samples[1].sitting>0&&samples[1].sitting<1);assert.equal(samples[2].sitting,0);assert.equal(samples[2].constrained,false);assert.equal(samples[2].action.name,'walk');assert.ok(samples[2].bones.some((v,i)=>Math.abs(v-samples[3].bones[i])>.005),'Walk did not move leg/body bones');assert.deepEqual(samples[2].bones,samples[5].bones);

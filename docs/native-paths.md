@@ -70,3 +70,15 @@ Regression coverage in `scripts/smoke/native3d-travel-rotation.mjs` runs with th
 Prevent Overlap preserves horizontal movement when feet contact the floor. Protected playback sweeps through the authored waypoint corners (including eased and split source routes), rather than drawing a straight collision chord from the initial key to the current frame. Contact removes motion into a solid face while permitting movement along it. A route that enters furniture can still be blocked or slide along it; automatic route planning and stopping the gait on contact are not implemented. Author a clear approach to a linked chair. Existing keys remain unchanged.
 
 The protected-travel regression runs with obstacle-sliding checks in local and hosted acceptance, covering floor contact for both rigs, a clear route around a wall, split corners, reverse seeks and movie samples.
+
+## Editing duration in Travel to Point
+
+Select the character, open Selection Tools > Travel to Point, and choose the action under Existing travel timing. Duration shows that action's saved length. Change it and click Apply Travel Duration or the main Apply Changes button. This uses the timeline retiming operation: linked movement keys move with the action; waypoints, destination, gait and route settings are preserved. Extend scene duration to fit controls whether the scene can grow. Conflicting actions or transform keys reject the edit with inline feedback and preserve the entered duration. Undo/Redo restores both action timing and keys.
+
+Add Travel to Point remains a separate creation operation at the playhead, using the new destination and gait fields. Newly created travel is selected for subsequent duration edits. Duration suggestions for an existing action use its entire waypoint route and saved gait. Regression coverage in native3d-travel-duration.mjs runs with the timing/camera suite locally and during hosted acceptance.
+
+## Quick waypoint editing
+
+With the travel path visible in the editor, single-click a numbered point to select it and display its coordinates. Double-click the point to enable dragging immediately. A green editing badge identifies the active point. Quick mode finishes after two seconds without interaction and restores ordinary camera navigation. The timer never interrupts a pointer-held drag or focused coordinate entry; activity restarts the idle interval. A completed drag saves with Undo, and keeps quick mode active for another idle interval. Escape or clicking elsewhere finishes editing.
+
+For longer work, Edit Path on Stage enables persistent editing until Finish or Escape. Hidden routes and playback do not accept quick activation; existing lock and contact restrictions also apply. Tests in native3d-waypoint-quick-edit.mjs run with the path suite locally and in hosted acceptance, covering grouped coordinates, passive selection, timeout, a drag longer than two seconds, Undo, Escape and persistent mode.

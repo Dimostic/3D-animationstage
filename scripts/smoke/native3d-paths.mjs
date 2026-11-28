@@ -1,3 +1,4 @@
+import {checkWaypointQuickEdit} from './native3d-waypoint-quick-edit.mjs';
 import {checkTravelRotation} from './native3d-travel-rotation.mjs';
 import {copyGroup} from '../../js/native3d/group-copy.mjs';
 import {exportCustomProp,importCustomProp} from '../../js/native3d/custom-props.mjs';
@@ -8,6 +9,7 @@ import {sampleRoute,ease} from '../../js/native3d/motion-path.mjs';
 import {editTimelineClip} from '../../js/native3d/timeline.mjs';
 export async function checkPaths(page){
  await checkTravelRotation(page);
+ await checkWaypointQuickEdit(page);
  const saved=await page.evaluate(()=>JSON.stringify(Native3D.project)),p=createProject(),n=createNode('character',{id:'walker',preset:'amaka'});p.duration=12;p.nodes=[n];const {clip}=addTravel(p,n.id,{start:0,duration:4,gait:'walk',position:[4,0,4],rotation:[0,Math.PI/4,0]});Object.assign(clip.travel,{waypoints:[[4,0,0]],easing:'linear',faceDirection:true,turnSmooth:.5});validateProject(p);assert.deepEqual(sampleTransform(n,1).position,[2,0,0]);assert.deepEqual(sampleTransform(n,3).position,[4,0,2]);assert.ok(Math.abs(sampleTransform(n,1).rotation[1]-Math.PI/2)<1e-7);assert.ok(Math.abs(sampleTransform(n,3).rotation[1])<1e-7);assert.ok(Math.abs(sampleTransform(n,2).rotation[1]-Math.PI/4)<1e-7);assert.ok(Math.abs(sampleTransform(n,2.001).rotation[1]-sampleTransform(n,1.999).rotation[1])<.02);const hairpin={from:[0,0,0],waypoints:[[2,0,0]],to:[0,0,0],faceDirection:true,turnSmooth:.5};assert.ok(Math.abs(sampleRoute(hairpin,.5001,4).yaw-sampleRoute(hairpin,.4999,4).yaw)<.02);assert.equal(ease(.25,'easeIn'),.0625);assert.equal(ease(.25,'easeOut'),.4375);assert.equal(ease(.25,'easeInOut'),.15625);
  clip.travel.easing='easeInOut';assert.deepEqual(sampleTransform(n,1).position,[1.25,0,0]);for(const t of [3,0,2,1,4,1])assert.deepEqual(sampleTransform(n,t).position,sampleRoute(clip.travel,t/4,4).position);
  const points=structuredClone(clip.travel.waypoints);editTimelineClip(p,{kind:'action',actorId:n.id,id:clip.id},{start:1,duration:8});assert.deepEqual(n.keys.map(k=>k.time),[1,9]);assert.deepEqual(clip.travel.waypoints,points);assert.deepEqual(sampleTransform(n,3).position,[1.25,0,0]);const bad=structuredClone(p);bad.nodes[0].actionClips[0].travel.waypoints=[[Infinity,0,0]];assert.throws(()=>validateProject(bad),/waypoint/);const invalid=structuredClone(p);invalid.nodes[0].actionClips[0].travel.easing='bad';assert.throws(()=>validateProject(invalid),/easing/);assert.equal(validateProject({...p,version:13}).version,VERSION);
