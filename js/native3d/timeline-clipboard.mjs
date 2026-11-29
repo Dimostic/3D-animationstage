@@ -3,6 +3,7 @@ import {findClip} from './clip-operations.mjs';
 const end=c=>c.start+(c.sourceEnd===undefined?c.duration:c.sourceEnd-c.sourceStart);
 export function copyTimelineClip(p,ref){
  const clip=findClip(p,ref);if(!clip)throw Error('Choose an independent action, speech clip or camera shot first');
+ if(clip.activity)throw Error('Copy the character and interaction prop together as a group.');
  if(clip.travel)throw Error('Use Duplicate Character to copy a linked travel route');
  return {kind:ref.kind,clip:structuredClone(clip),asset:ref.kind==='speech'?structuredClone(p.assets[clip.assetId]):null};
 }

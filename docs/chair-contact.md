@@ -71,3 +71,15 @@ Use the placement button and review edited approaches.
 Named gaze targets (chosen scene character, document, camera) are now available;
 see [gaze-targets.md](gaze-targets.md). Retain these chair/document contact
 regressions while extending timed target switching and general prop interaction.
+
+## Guided Walk to Chair & Sit
+
+Select a character and expand **Walk to Chair & Sit** in its inspector. Choose a Chair object, gait, walk start and arrival time. Set Sit duration and an optional Stand time (blank stays seated). Approach settings control the short turn before Sit, distance in front of the chair, and Stand duration. Optional world-space waypoint rows guide the approach around furniture.
+
+**Preview approach & check route** draws a green route and a gold final-facing arrow without changing the project. Conservative body bounds flag current solid furniture along each route segment, including when Prevent Overlap is off. The check uses current obstacle positions; it does not plan a route or guarantee moving-obstacle clearance. Adjust the waypoints, clearance or furniture, or explicitly acknowledge a flagged approach when intentional. Preview guides stay out of scene exports and clear on editing, playback, selection/project changes or Clear Preview.
+
+**Create Walk & Sit** adds one linked travel action, a short turn interval, chair Sit/Seated timing and optional Stand. One Undo restores the previous project. Existing chair ownership, locks, transform keys and timing conflicts are checked; replacing an existing chair link and overlapping walking animation requires the labelled checkbox. A character already seated at the chosen start must first stand, or the sequence must start before the existing Sit. No furniture is moved and collision protection is not enabled automatically.
+
+During protected playback, **Movement blocked/limited by [object]** names a solid that limits horizontal travel. **Show blocker** stops playback and frames that object. Floor-height correction alone does not trigger this warning. Walking cycles are not automatically paused when blocked.
+
+Regression coverage in `scripts/smoke/native3d-chair-sequence.mjs` runs with timing/camera checks locally and during hosted acceptance. It covers non-mutating previews, linked bars, turn/facing, actual chair contact, reverse sampling, Undo/Redo, grouped/rotated placement, occupied/locked chairs, timing validation, obstacle warnings and the live blocker message.

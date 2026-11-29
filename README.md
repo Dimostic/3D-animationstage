@@ -1,5 +1,17 @@
 # Animation Stage 3D
 
+Local **Object Interactions** adds hold/carry, push/pull, stationary hand contact
+and timed release, integrated with Animation Presets. See
+[supported interactions](docs/native-object-interactions.md).
+
+Local **Editing Panels > Animation Presets** adds a shared searchable library for
+character actions, travel/chair setup and editable object motion, with isolated
+draft preview and Undo. See [animation presets](docs/native-animation-presets.md).
+
+Local **Walk to Chair & Sit** guides approach waypoints, chair-facing turns and linked
+Sit/Seated/Stand timing. Protected playback names blocking objects. See
+[chair contact](docs/chair-contact.md).
+
 The local timeline now starts compact. Camera Studio, Camera Presets & Shots,
 Animation Tools, Speech & Captions and Clip Properties open in separate movable,
 resizable windows with left/right placement, minimize/maximize and collapse.

@@ -112,3 +112,21 @@ Modules: `camera-studio-ui.mjs`, `camera-studio-data.mjs`, `camera-monitor.mjs`;
 `scripts/smoke/native3d-camera-studio.mjs` covers monitor, preview/save/export,
 history, practice isolation and tutorial behaviour. See
 [Camera Studio](native-camera-studio.md). No sibling paths or 2D hosting changed.
+
+## Native animation preset library
+
+Reviewed pinned commit `6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd`, `js/animations.js` (movement, spin/turn, float, swing, scale pulse, gestures and library categories) and `js/activity-kits.js` (activity requirements and prop-contact workflows). The port adopts the catalogue, parameter editing, preview/apply distinction and editable generated results. Pixel distances, SVG paths, 2D property arrays, procedural effects and activity hand-contact code are not imported. Advanced activities are deferred until their native 3D rigs/contacts support them.
+
+`js/native3d/animation-presets.mjs` generates ordinary native action clips and metre/radian transform keys, with lock/contact/travel and interval-conflict guards. `animation-presets-ui.mjs` adds a searchable, categorized movable panel; destination and chair presets delegate to the established 3D setup tools. `window-preview.mjs` supports independent draft/range/editor-view previews; preview tabs do not read or write the editor recovery copy. No new scene-format fields or runtime dependency on the sibling repository are introduced.
+
+New 3D coverage: `scripts/smoke/native3d-animation-presets.mjs`, `--presets-only`, full native checks and authorized hosted acceptance. Covers categories/search, full-turn sampling, transform-key editing, gestures, conflicts, locked/contact objects, isolated preview/recovery, Apply/Undo/Redo, movie frames and native travel/chair handoffs. No 2D files or deployment target changed.
+
+The expanded native catalogue also adapts the pinned library's shake, jump/bounce, reverse-spin and combination ideas. Native orbit, figure-eight and zigzag paths use metre-based transform samples rather than SVG paths; greeting combinations use existing native action clips. Expanded checks sample path endpoints/extrema, bounce decay, reverse rotation, combined rise/spin and short sequence timings. No new 2D asset or effects engine is imported.
+
+## Object interaction presets (native version 18)
+
+Reviewed `js/activity-kits.js` at pinned source `6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd`, including follow-hand carrying, Push Cart, Carry Box, Carry File and existing prop ownership/timing. Adopted the coordinated activity workflow, contact requirements and ordinary editable motion results. No SVG anchors, draw-order layers, armature angles, 2D track format or sibling runtime import is used.
+
+Native `object-interactions.mjs` and `object-interactions-ui.mjs` build grip attachment or timed prop-surface contact, character travel and prop transform keys. `hand-contact.mjs` validates the new portable contract; the native renderer adapter adds bounded arm rotation. `world.mjs` samples contacts and couples blocked travel with the existing collision system. Holding reuses palm/edge grips. Group/custom-prop references are remapped, and release preserves pose/history.
+
+Regression: `scripts/smoke/native3d-object-interactions.mjs`, `--interactions-only`, full native and authorized hosted checks. See [supported interactions and limits](native-object-interactions.md). Two-handed holding, articulated finger grasp planning, physical force simulation and automatic pickup/reach trajectories are not implemented by this port. No 2D file or deployment target changed.

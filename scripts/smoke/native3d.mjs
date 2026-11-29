@@ -1,3 +1,5 @@
+import {checkObjectInteractions} from './native3d-object-interactions.mjs';
+import {checkAnimationPresets} from './native3d-animation-presets.mjs';
 import {runWorkspaceCheck,openSpeechExample} from './workspace-tools.mjs';
 import {checkToolWindows} from './native3d-tool-windows.mjs';
 import {installWebGLCounter} from './webgl-context-count.mjs';
@@ -64,6 +66,8 @@ try{
     if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--tool-windows-only')){await runWorkspaceCheck(page,checkToolWindows);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--camera-studio-only')){await runWorkspaceCheck(page,checkCameraStudio);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--interactions-only')){await runWorkspaceCheck(page,checkObjectInteractions);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--presets-only')){await runWorkspaceCheck(page,checkAnimationPresets);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--animation-tools-only')){await runWorkspaceCheck(page,checkAnimationTools);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--timeline-toolbar-only')){await runWorkspaceCheck(page,checkTimelineToolbar);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--clip-tools-only')){await runWorkspaceCheck(page,checkClipTools);assert.deepEqual(errors,[]);
@@ -191,6 +195,8 @@ try{
     await runWorkspaceCheck(page,checkClipTools);
     await runWorkspaceCheck(page,checkTimelineToolbar);
     await runWorkspaceCheck(page,checkAnimationTools);
+    await runWorkspaceCheck(page,checkAnimationPresets);
+    await runWorkspaceCheck(page,checkObjectInteractions);
     await runWorkspaceCheck(page,checkCameraStudio);
     await runWorkspaceCheck(page,checkToolWindows);
     await runWorkspaceCheck(page,checkNativeLayout);

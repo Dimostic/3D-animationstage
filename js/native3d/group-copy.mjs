@@ -10,7 +10,7 @@ export function copyGroup(project,id){
     for(const n of source){
         if(n.rest?.targetId&&!ids.has(n.rest.targetId))throw Error(`Include ${n.name}'s supporting surface before duplicating this group, or release the link.`);
         if(n.seat&&!ids.has(n.seat.chairId))throw Error(`Include ${n.name}'s linked chair in this group before duplicating it, or unlink the chair.`);
-        if(n.attachment&&!ids.has(n.attachment.actorId))throw Error(`Include ${n.name}'s holding character in this group before duplicating it, or detach the object.`);
+        if(n.handContact&&!ids.has(n.handContact.actorId))throw Error('Include the contact character, or clear the contact link for the whole scene.');if(n.attachment&&!ids.has(n.attachment.actorId))throw Error(`Include ${n.name}'s holding character in this group before duplicating it, or detach the object.`);
     }
     const remap=new Map(source.map(n=>[n.id,crypto.randomUUID()])),clone=value=>JSON.parse(JSON.stringify(value));
     const nodes=source.map(original=>{const n=clone(original);n.id=remap.get(original.id);n.parent=remap.get(n.parent)||n.parent;

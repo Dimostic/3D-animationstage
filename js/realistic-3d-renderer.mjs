@@ -1012,6 +1012,19 @@ export async function createWorldActor(id) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             const frame=measuredGrip(arm),contact=paperContact(arm);return {...frame,index:contact.index,thumb:contact.thumb,distance:contact.index.distanceTo(contact.thumb)};
         },
+        reachHand(hand,target,normal=null,style='palm') {
+            const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
+            if(!arm?.shoulder||!arm?.elbow)return {error:Infinity};
+            prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper);
+            group.updateWorldMatrix(true,true);const handPoint=()=>arm.wrist.localToWorld(arm.nativeFrame.point.clone());
+            // Bounded CCD changes only existing arm rotations, never bone lengths.
+            for(let pass=0;pass<32;pass++){
+                if(normal&&pass%2===0){const world=arm.wrist.getWorldQuaternion(new Quaternion()),palm=arm.palm.clone().applyQuaternion(world),turn=new Quaternion().setFromUnitVectors(palm.normalize(),normal.clone().normalize());arm.wrist.quaternion.copy(arm.wrist.parent.getWorldQuaternion(new Quaternion()).invert().multiply(turn.multiply(world)));arm.wrist.updateWorldMatrix(false,true);}
+                for(const bone of [arm.elbow,arm.shoulder]){const origin=bone.getWorldPosition(new Vector3()),from=handPoint().sub(origin),to=target.clone().sub(origin);if(from.lengthSq()<1e-10||to.lengthSq()<1e-10)continue;const turn=new Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),angle=turn.angleTo(new Quaternion());if(angle>.25)turn.identity().slerp(new Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),.25/angle);const world=bone.getWorldQuaternion(new Quaternion());bone.quaternion.copy(bone.parent.getWorldQuaternion(new Quaternion()).invert().multiply(turn.multiply(world)));bone.updateWorldMatrix(false,true);}
+                if(handPoint().distanceTo(target)<.002)break;
+            }
+            group.updateWorldMatrix(true,true);return {error:handPoint().distanceTo(target)};
+        },
         contact() {
             group.updateWorldMatrix(true,true);
             const c=state.seatCheck;if(!c?.contact)return null;

@@ -1,3 +1,4 @@
+import {contactActive,contactMotionActive} from './hand-contact.mjs';
 import {createCameraMonitor} from './camera-monitor.mjs';
 import {createAnimationAids} from './animation-aids.mjs';
 import {ease,routePoints,routeLength,actionProgress,cameraAngle,controlsFacing} from './motion-path.mjs';
@@ -124,7 +125,7 @@ export class World {
         this.audio.commit(project,audioBuffers);
         this.uniformIds=new Set();this.uprightIds=new Set();
         const mark=(id,uniform,upright)=>{let node=project.nodes.find(n=>n.id===id);while(node){if(uniform)this.uniformIds.add(node.id);if(upright)this.uprightIds.add(node.id);uniform=true;node=project.nodes.find(n=>n.id===node.parent);}};
-        for(const n of project.nodes){if(n.seat){mark(n.id,true,true);mark(n.seat.chairId,false,true);}if(n.attachment){mark(n.attachment.actorId,true,false);if(n.parent)mark(n.parent,true,false);}}
+        for(const n of project.nodes){if(n.seat){mark(n.id,true,true);mark(n.seat.chairId,false,true);}if(n.handContact)mark(n.handContact.actorId,true,false);if(n.attachment){mark(n.attachment.actorId,true,false);if(n.parent)mark(n.parent,true,false);}}
         for(const n of project.nodes)if(n.rest){for(let parent=n.parent?staged.get(n.parent)?.node:null;parent;parent=parent.parent?staged.get(parent.parent)?.node:null)this.uniformIds.add(parent.id);for(let support=n.rest.targetId?staged.get(n.rest.targetId)?.node:null;support;support=support.parent?staged.get(support.parent)?.node:null)this.uprightIds.add(support.id);}
         for(const e of staged.values())(e.node.parent?staged.get(e.node.parent).root:this.content).add(e.root);
         this.scene.background=new THREE.Color(project.background);this.ambient.intensity=project.ambient;
@@ -174,13 +175,19 @@ export class World {
         }
         this.applyAttachments();this.placement.applyRests();this.gripEditor?.sync();
         if(!this.playing&&!this.gizmo.dragging&&!this.exporting){this.gizmo.detach();if(this.selected&&!this.editLocked(this.selected)&&!this.drawingActive&&!this.cameraStudioEditing&&this.navigationMode==='orbit'&&!this.cameraView&&(!this.constrained(this.selected)||this.gripEditor?.id===this.selected))this.gizmo.attach(this.gripEditor?.id===this.selected?this.gripEditor.proxy:this.entries.get(this.selected).root);}
-        this.applyGaze();this.placement.protectPlayback();this.updateTravelCamera();if(this.activeTravelCamera)this.applyGaze();this.updateBox();if(!this.exporting&&!this.animationSampling)this.onTime(this.time);this.request();
+        this.applyGaze();this.applyHandContacts(true);this.placement.protectPlayback();this.applyHandContacts();this.updateTravelCamera();if(this.activeTravelCamera)this.applyGaze();this.updateBox();if(!this.exporting&&!this.animationSampling)this.onTime(this.time);this.request();
     }
     updateTravelCamera(){
         this.activeTravelCamera=null;if(!this.exporting&&(this.cameraDraft||this.cameraStudioPreview)||this.project.cameraShots.some(c=>this.time>=c.start&&this.time<c.start+c.duration))return;
         const candidates=[...this.entries.values()].filter(e=>e.actor&&visible(e.root)).flatMap(e=>(e.node.actionClips||[]).filter(c=>c.travel?.camera&&this.time>=c.start&&this.time<c.start+c.duration).map(c=>({e,c}))).sort((a,b)=>b.c.start-a.c.start);const selected=candidates[0];if(!selected)return;
         const {e,c}=selected,settings=c.travel.source?.route.camera||c.travel.camera,origin=e.root.getWorldPosition(new THREE.Vector3()),forward=new THREE.Vector3(0,0,1).transformDirection(e.root.matrixWorld);forward.y=0;if(forward.lengthSq()<1e-8)forward.set(0,0,1);forward.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraAngle(c.travel,(this.time-c.start)/c.duration,c.duration));
         const target=origin.clone().add(new THREE.Vector3(0,settings.targetHeight,0));this.shot.position.copy(origin).addScaledVector(forward,settings.distance);this.shot.position.y=origin.y+settings.height;this.shot.lookAt(target);this.shot.updateMatrixWorld(true);this.activeTravelCamera={actorId:e.node.id,clipId:c.id,target:target.toArray()};
+    }
+    applyHandContacts(capture=false){
+        if(capture)this.handContactMotion=[];
+        else for(const item of this.handContactMotion||[]){const object=this.entries.get(item.objectId),actor=this.entries.get(item.actorId);if(!object||!actor)continue;const actualObject=object.root.getWorldPosition(new THREE.Vector3()),actualActor=actor.root.getWorldPosition(new THREE.Vector3()),correction=Math.min(0,actualObject.clone().sub(item.object).dot(item.direction),actualActor.clone().sub(item.actor).dot(item.direction));if(correction<-.00001){for(const [entry,desired,actual]of [[object,item.object,actualObject],[actor,item.actor,actualActor]]){const position=desired.clone().addScaledVector(item.direction,correction);position.y=actual.y;entry.root.position.copy(entry.root.parent.worldToLocal(position));entry.root.updateWorldMatrix(true,true);if(!this.collisionCorrections.includes(entry.node.id))this.collisionCorrections.push(entry.node.id);}}}
+        this.handContactChecks=[];
+        for(const e of this.entries.values())if(e.node.handContact&&visible(e.root)){const c=e.node.handContact,actor=this.entries.get(c.actorId);if(!actor?.actor||!visible(actor.root))continue;const active=contactActive(e.node,this.time),motion=contactMotionActive(e.node,actor.node,this.time,sampleTransform);if(!active&&!motion)continue;e.root.updateWorldMatrix(true,true);if(capture&&motion){const direction=new THREE.Vector3(...c.normal).transformDirection(e.root.matrixWorld).multiplyScalar(c.mode==='pull'?1:-1);direction.y=0;direction.normalize();this.handContactMotion.push({objectId:e.node.id,actorId:c.actorId,object:e.root.getWorldPosition(new THREE.Vector3()),actor:actor.root.getWorldPosition(new THREE.Vector3()),direction});}if(!active)continue;for(const hand of c.hand==='both'?['left','right']:[c.hand]){const target=e.root.localToWorld(new THREE.Vector3(...c.anchors[hand])),normal=new THREE.Vector3(...c.normal).transformDirection(e.root.matrixWorld).negate(),result=actor.actor.reachHand(hand,target,normal,c.mode==='pull'?'edge':'palm');this.handContactChecks.push({objectId:e.node.id,actorId:c.actorId,hand,target:target.toArray(),error:result.error});}}
     }
     applyAttachments(){
         this.attachmentChecks=[];

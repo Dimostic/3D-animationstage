@@ -1,3 +1,5 @@
+import {checkObjectInteractions} from './native3d-object-interactions.mjs';
+import {checkAnimationPresets} from './native3d-animation-presets.mjs';
 import {runWorkspaceCheck,openSpeechExample} from './workspace-tools.mjs';
 import {checkToolWindows} from './native3d-tool-windows.mjs';
 import {installWebGLCounter} from './webgl-context-count.mjs';
@@ -214,6 +216,8 @@ try {
     await runWorkspaceCheck(native,checkClipTools);
     await runWorkspaceCheck(native,checkTimelineToolbar);
     await runWorkspaceCheck(native,checkAnimationTools);
+    await runWorkspaceCheck(native,checkAnimationPresets);
+    await runWorkspaceCheck(native,checkObjectInteractions);
     await runWorkspaceCheck(native,checkCameraStudio);
     await runWorkspaceCheck(native,checkToolWindows);
     assert.deepEqual(nativeErrors,[]);await native.close();
