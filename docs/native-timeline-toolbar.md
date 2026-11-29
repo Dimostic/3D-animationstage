@@ -1,6 +1,6 @@
 # Native timeline buttons
 
-Local implementation, not deployed. Open **Animation & Camera Timeline** below
+Available in the production 3D workspace. Open **Animation & Camera Timeline** below
 the stage. The transport row and clip-edit row are visible; expand **Timeline
 view & preview range** for the less frequent controls. Each control has hover
 help. Drag the stage/timeline divider upward for more timeline space.

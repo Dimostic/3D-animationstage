@@ -1,6 +1,6 @@
-﻿# Timeline editing and camera focus-frame controls
+# Timeline editing and camera focus-frame controls
 
-Local changes; not yet deployed. Open Animation & Camera Timeline and select a
+Available in the production 3D workspace. Open Animation & Camera Timeline and select a
 bar. Right-click it (or focus it and press Shift+F10 / the Context Menu key).
 
 ## Timeline menu

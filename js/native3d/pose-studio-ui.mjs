@@ -4,7 +4,7 @@ import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {emptyGrip,validateGrip,editableBone,samplePose} from './pose-data.mjs';
 const clone=v=>structuredClone(v),rad=Math.PI/180,axes=['X','Y','Z'],fingerNames=['Thumb','Index','Middle','Ring','Little'];
 export function mountPoseStudio({getWorld,getSelected,change,status}){
- const panel=document.createElement('details');panel.id='pose-studio';panel.innerHTML=`<summary>Grip &amp; Pose Studio</summary>
+ const panel=document.createElement('details');panel.id='pose-studio';panel.innerHTML=`<summary>Grip &amp; Pose Studio</summary><p><a href="tutorials/grip-pose.html" target="_blank" rel="noopener">Read the grip, pose and mirroring guide</a></p>
  <p class="hint">Pause and refine a contact or joint pose. Edits preview live; Apply saves them and Cancel discards them. Corrections sit above generated movement. Click an X/Y/Z field to activate its preview automatically. Apply grip or Save pose key keeps the edit. Switching editing modes cancels the current unsaved preview.</p><p class="hint" data-ps-active role="status"></p>
  <label>Character<select data-ps-actor></select></label>
  <details open><summary>Adjust Grip</summary><label>Saved contact<select data-ps-contact></select></label><button type="button" data-ps-grip>Adjust this grip</button><p class="hint">Move to a gripping frame first, or use Show contact. Offsets follow the hand contact axes. The object stays on its authored path.</p><button type="button" data-ps-show>Show contact / zoom to hand</button>

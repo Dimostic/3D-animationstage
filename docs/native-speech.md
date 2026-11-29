@@ -1,7 +1,9 @@
-# Native speech and captions — local milestone
+# Native speech and captions
 
 Open http://127.0.0.1:8783/assets/studio3d/index.html and refresh the tab.
-This milestone is local; staging and production have not been updated.
+Recording import, lip sync, captions and playback are available on production.
+Speech generation remains Windows-local only; the production VPS has no TTS
+service. See the [speech/export tutorial](../assets/studio3d/tutorials/speech-export.html).
 
 ## Common workflow
 
@@ -36,7 +38,7 @@ rollback and request/origin validation.
 
 ### Import recordings
 
-1. Select a character, then expand **Speech & Captions** under the timeline.
+1. Select a character, then open **Editing Panels > Speech & Captions**.
 2. Choose **Import Speech Audio** and select a WAV, MP3, OGG, WebM or M4A file.
    It is decoded/analyzed in the browser and embedded in the project, not uploaded.
 3. Set the speaker/start time and type caption text, then **Apply Speech**.

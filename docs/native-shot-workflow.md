@@ -5,7 +5,7 @@ For the new local visual Start/Finish workflow and tutorials, see
 deployed in release 20261128T010535Z; its original version notes are historical.
 
 
-The new shot composer and saved-shot list are local changes, not yet deployed.
+The shot composer and saved-shot list are available in the production workspace.
 The currently deployed Face Close-up / Full Body / Scene Overview buttons prepare
 the editor view only. On that version, choose Length and Add Camera Shot in the
 timeline toolbar to save a shot; clicking its bar opens Start and Length.

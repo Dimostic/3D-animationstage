@@ -1,7 +1,6 @@
 # Native animation tools
 
-Expand **Animation Tools · keys, ghost poses & trails** beneath Animation & Camera
-Timeline. These controls use the native shared 3D world. They are separate from
+Open **Editing Panels > Animation Tools** above the timeline tracks. These controls use the native shared 3D world. They are separate from
 the existing action, speech and camera-shot bars.
 
 ## Dope Sheet

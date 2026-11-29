@@ -1,39 +1,45 @@
 # Animation Stage 3D
 
-Local **42 native character gestures** adds communication, presentation,
+The refreshed **Tutorials** library covers workspace/navigation, building scenes,
+characters and activity kits, grip/pose editing and mirroring, timeline/keys,
+camera animation, advanced contact, speech/captions and export. It includes a
+searchable lesson index, diagrams, an interactive mirroring example and the
+existing camera practice scene, without audio. Open **Tutorials** in the app.
+
+**42 native character gestures** adds communication, presentation,
 pointing, listening, head movements and upper-body reactions in **Animation
 Presets**, with editable character timeline bars. See
 [character gestures](docs/native-character-gestures.md).
 
-Local **Grip & Pose Studio** adds fitted bottle/bag fingers, live hand/finger
+**Grip & Pose Studio** adds fitted bottle/bag fingers, live hand/finger
 corrections, automatic field activation, copy/paste and left/right mirroring,
 joint rotation rings, additive pose keys and reusable project
 presets. Open **Editing Panels ? Grip & Pose Studio**. See
 [manual grip and pose editing](docs/native-pose-studio.md).
 
-Local **Simple Activity Kits** offers prepared bag, chair, box and bottle
+**Simple Activity Kits** offers prepared bag, chair, box and bottle
 activities without contact-tag setup. Custom fitting remains advanced. See
 [using simple activities](docs/native-activity-kits.md).
 
-Local **Contact & Transfer** adds real surface/body tags, checked pickup/place,
+**Contact & Transfer** adds real surface/body tags, checked pickup/place,
 wearing, insertion, handover, hand switching and coordinated movement presets,
 plus tagged bottle/cap/glasses/pen/earpiece/bag/ball resources. See
 [contact and transfer guide](docs/native-contact-transfer.md).
 
-Local **flexible workspace** adds Timeline placement (bottom/left/right/floating),
+**flexible workspace** adds Timeline placement (bottom/left/right/floating),
 Float/Dock for Scene, Inspector and contextual sections, draggable app dialogs
 and menus, and resizing from every edge/corner. See
 [arranging the workspace](docs/flexible-workspace.md).
 
-Local **Object Interactions** adds hold/carry, push/pull, stationary hand contact
+**Object Interactions** adds hold/carry, push/pull, stationary hand contact
 and timed release, integrated with Animation Presets. See
 [supported interactions](docs/native-object-interactions.md).
 
-Local **Editing Panels > Animation Presets** adds a shared searchable library for
+**Editing Panels > Animation Presets** adds a shared searchable library for
 character actions, travel/chair setup and editable object motion, with isolated
 draft preview and Undo. See [animation presets](docs/native-animation-presets.md).
 
-Local **Walk to Chair & Sit** guides approach waypoints, chair-facing turns and linked
+**Walk to Chair & Sit** guides approach waypoints, chair-facing turns and linked
 Sit/Seated/Stand timing. Protected playback names blocking objects. See
 [chair contact](docs/chair-contact.md).
 
@@ -45,7 +51,7 @@ See [tool windows and compact timeline](docs/native-tool-windows.md).
 Camera Studio also includes a collapsed **Camera review & project checklist**: joins/gaps,
 draft Start matching, sampled subject framing and saved/draft comparison.
 
-Local **Camera Studio** adds Start/Finish composition, a live camera monitor,
+**Camera Studio** adds Start/Finish composition, a live camera monitor,
 aspect-aware preview, frame stepping, shot scrubbing and storyboard pictures.
 **Tutorials** opens visual camera/timeline lessons and a safe practice scene
 without audio. See [Camera Studio](docs/native-camera-studio.md).

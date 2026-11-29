@@ -1,9 +1,9 @@
-﻿# Native drawing
+# Native drawing
 
 Available locally through **Draw** in the stage toolbar, **Draw on a plane** in
 Scene, or **Add > Drawing**. Build with `npm.cmd run build` and open
 http://127.0.0.1:8783/assets/studio3d/index.html after starting `npm start`.
-This milestone has not been deployed.
+Also available in the production 3D workspace. See [scene-building lessons](../assets/studio3d/tutorials/scene-building.html#drawing).
 
 1. Choose Freehand, Line, Arrow, Rectangle, Ellipse or Polyline.
 2. Choose Floor (XZ), Front (XY), Side (YZ) or Facing editor view. Offset moves

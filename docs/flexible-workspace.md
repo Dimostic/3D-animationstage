@@ -1,6 +1,6 @@
 # Arrange the workspace
 
-These changes are local until an explicitly requested deployment.
+Available in the production 3D workspace. See [all tutorials](../assets/studio3d/tutorials/index.html#lessons).
 
 ## Timeline beside the stage
 

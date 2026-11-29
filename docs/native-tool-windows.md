@@ -1,6 +1,6 @@
 # Compact timeline and separate tool windows
 
-Local UI changes; not deployed. The timeline now keeps Play/Start, current time,
+Available in the production 3D workspace. The timeline now keeps Play/Start, current time,
 duration, tracks and an Editing Panels heading visible. Add, Playback, Edit,
 View & Range, Editing Panels, and Time & Keys are collapsed by default.
 The existing timeline divider still changes the stage/timeline balance.

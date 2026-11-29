@@ -1,9 +1,8 @@
-# Native movie export (local)
+# Native movie export
 
 Open the native workspace at http://127.0.0.1:8783/assets/studio3d/index.html.
 Choose **Movie · video & audio** beside **Export**, then **Export**. Use
-**Preview Camera** to check framing, choose the range and export. This milestone
-is local; staging and production have not been updated.
+**Preview Camera** to check framing, choose the range and export. Movie export is available on production. See the [speech/export tutorial](../assets/studio3d/tutorials/speech-export.html).
 
 Automatic selects MP4 (AVC/AAC) when the browser supports the requested video
 and soundtrack, otherwise WebM (VP9/Opus). Use a current Chrome or Edge on

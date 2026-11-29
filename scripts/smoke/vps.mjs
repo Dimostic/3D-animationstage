@@ -1,3 +1,4 @@
+import {checkTutorials} from './native3d-tutorials.mjs';
 import {checkGestures} from './native3d-gestures.mjs';
 import {checkPoseStudio} from './native3d-pose-studio.mjs';
 import {checkTableContact} from './native3d-table-contact.mjs';
@@ -232,6 +233,7 @@ try {
     await runWorkspaceCheck(native,checkContactQuality);
     await runWorkspaceCheck(native,checkTableContact);
     await runWorkspaceCheck(native,checkCameraStudio);
+    await checkTutorials(native);
     await runWorkspaceCheck(native,checkToolWindows);
     await runWorkspaceCheck(native,checkFlexibleWorkspace);
     assert.deepEqual(nativeErrors,[]);await native.close();

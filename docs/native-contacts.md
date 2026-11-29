@@ -1,4 +1,4 @@
-# Native chair and document contact — local milestone
+# Native chair and document contact
 
 Open http://127.0.0.1:8783/assets/studio3d/index.html and refresh the tab.
 These changes are local. Staging and production retain their previous releases.

@@ -75,9 +75,11 @@ Keep the normal workflow visible and reveal advanced controls only when needed.
 - Local contact milestone: independent chair links with Sit/Stand timing, actual
   sampled garment/sole correction, document hand ownership with optional timed
   ranges, detach at current pose, and named gaze toward the held document.
-  These additions have not been deployed to staging or production.
+  These native editor additions are available on production; staging has an
+  independent release schedule. Planned migration gates remain distinct from
+  implemented capabilities.
   See [native contact controls and limits](native-contacts.md). Projects save as
-  native format v17; existing native v1-v16 files upgrade on open.
+  native format v20; existing native v1-v19 files upgrade on open.
 - Local speech milestone: embedded audio import, estimated visemes, optional
   gentle speech gestures, linked caption segments, trimming/volume/mute,
   audio-clock playback and a voiced Teacher & Colleague example. Caption overlays
