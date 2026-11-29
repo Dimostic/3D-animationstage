@@ -1,3 +1,10 @@
+# Start with simple activities
+
+**Simple Activity Kits** provides matching props and prepared hand placements.
+Use **Preview**, then **Apply activity**. Custom contact cards stay under a
+collapsed advanced heading until searched or selected by category. See
+[the simple workflow](native-activity-kits.md).
+
 # Animation Presets
 
 **Guided contact & transfer** now includes tagged pickup/place, wear, insert,
@@ -44,3 +51,9 @@ Expanded regressions sample decreasing bounce peaks, path extrema/endpoints, rev
 ## Object interaction cards
 
 Hold, Carry, Push, Pull/Drag, Hands on stationary object and Release open the shared **Object Interactions** setup tool. They require a character/prop pair and contact preview before applying. See [Object Interactions](native-object-interactions.md) for timing, hand support, collision behaviour and release limitations.
+
+## Native communication catalog
+
+42 new character motions appear in Communication, Head & attention, Gestures,
+Character poses and Reactions. They use normal editable action clips and work
+standing or on linked chairs. See [gesture names and limits](native-character-gestures.md).

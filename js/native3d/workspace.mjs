@@ -1,3 +1,5 @@
+import {mountPoseStudio} from './pose-studio-ui.mjs';
+import {mountActivityKits} from './activity-kits-ui.mjs';
 import {mountContactStudio} from './contact-studio-ui.mjs';
 import {interactionParticipants,removeInteraction} from './interaction-data.mjs';
 import {mountObjectInteractions} from './object-interactions-ui.mjs';
@@ -97,7 +99,7 @@ function contactControls(){
 }
 function refreshInspector(){
     contactUiState=selected+':'+!!world.constrained(selected);
-    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
+    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();activityKitsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();poseStudio.refresh();chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
     form.elements.name.value=n.name;form.elements.visible.checked=n.visible;form.elements.color.value=n.color;
     const transform=sampleTransform(n,world.time);for(const k of ['position','rotation','scale'])transform[k].forEach((v,i)=>form.elements[k+i].value=Number((k==='rotation'?v*180/Math.PI:v).toFixed(4)));
     form.elements.parent.replaceChildren(new Option('World',''));
@@ -156,12 +158,14 @@ const customPropsUI=mountCustomProps({getSelected:()=>selected,getWorld:()=>worl
 mountSceneContext({getWorld:()=>world,getSelected:()=>selected,change,select,status});
 const groupingUI=mountGroupingUI({getSelected:()=>selected,getWorld:()=>world,apply:async result=>{selected=result.selected;await change(p=>Object.assign(p,result.project));},status});
 const objectInteractionsUI=mountObjectInteractions({getWorld:()=>world,getSelected:()=>selected,change,status});
+const activityKitsUI=mountActivityKits({getWorld:()=>world,getSelected:()=>selected,change,status});
 const animationPresetsUI=mountAnimationPresets({getWorld:()=>world,getSelected:()=>selected,change,status});
+const poseStudio=mountPoseStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
 const contactStudio=mountContactStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
 const toolWindows=mountToolWindows();
 mountFlexibleWorkspace();
 try{
-    world=new World($('#viewport'),{onGripMode:()=>{gripUI.refresh(project?.nodes.find(n=>n.id===selected));$('#camera-view').setAttribute('aria-pressed',world.cameraView);$('#view-mode').textContent=world.cameraView?'· Camera':'· Editor';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===world.gizmo.getMode())));},onSelect:select,onChange:()=>{checkpoint();refreshInspector();refreshKeys();},onTime:t=>{$('#time').value=t;$('#time-label').textContent=t.toFixed(2)+' s';$('#play').textContent=world?.playing?'❚❚ Pause':'▶ Play';speechUI.renderCaptions();timelineUI.renderTime(t);animationToolsUI.renderTime();cameraStudioUI.renderTime();shapeUI.updateSize();contactStudio.render();placementUI.render();solidityUI.render();contactUI.render();authoringUI.render();chairSequenceUI.render();movementNotice.render();cameraRigUI.render();pathUI.render();if(project&&project===world?.project){const state=selected+':'+world.constrained(selected);if(state!==contactUiState){contactUiState=state;refreshInspector();}}},onError:text=>status(text,true),onStats:s=>{$('#stats').textContent=`${s.quality} · ${s.calls} draws · ${Math.round(s.triangles/1000)}k triangles`;$('#stats').title=s.hardware;contactStudio.render();chairSequenceUI.render();movementNotice.render();cameraRigUI.render();pathUI.render();cameraStudioUI.renderTime();}});
+    world=new World($('#viewport'),{onGripMode:()=>{gripUI.refresh(project?.nodes.find(n=>n.id===selected));$('#camera-view').setAttribute('aria-pressed',world.cameraView);$('#view-mode').textContent=world.cameraView?'· Camera':'· Editor';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===world.gizmo.getMode())));},onSelect:select,onChange:()=>{checkpoint();refreshInspector();refreshKeys();},onTime:t=>{$('#time').value=t;$('#time-label').textContent=t.toFixed(2)+' s';$('#play').textContent=world?.playing?'❚❚ Pause':'▶ Play';speechUI.renderCaptions();timelineUI.renderTime(t);animationToolsUI.renderTime();cameraStudioUI.renderTime();shapeUI.updateSize();contactStudio.render();poseStudio.render();placementUI.render();solidityUI.render();contactUI.render();authoringUI.render();chairSequenceUI.render();movementNotice.render();cameraRigUI.render();pathUI.render();if(project&&project===world?.project){const state=selected+':'+world.constrained(selected);if(state!==contactUiState){contactUiState=state;refreshInspector();}}},onError:text=>status(text,true),onStats:s=>{$('#stats').textContent=`${s.quality} · ${s.calls} draws · ${Math.round(s.triangles/1000)}k triangles`;$('#stats').title=s.hardware;contactStudio.render();poseStudio.render();chairSequenceUI.render();movementNotice.render();cameraRigUI.render();pathUI.render();cameraStudioUI.renderTime();}});
     try{if(!isolatedPreview)recovery=localStorage.getItem('animationstage.native3d.autosave.v1');}catch{}
     await install(cameraLessonMode?cameraLessonProject():demoProject(),{reset:true});dirty=false;$('#save-state').textContent='Example · save a copy';status('Native 3D workspace ready. Add objects, select them and edit their transforms.');
     if(!isolatedPreview)try{if(recovery)localStorage.setItem('animationstage.native3d.autosave.v1',recovery);else localStorage.removeItem('animationstage.native3d.autosave.v1');}catch{}

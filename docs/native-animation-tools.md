@@ -41,7 +41,9 @@ independent channel spline. Other component values are preserved when editing a
 single axis. The curve uses the same sampler as playback and movie export.
 Travel paths retain their own speed/facing sampling and cannot be reauthored by
 dragging their linked transform keys. Custom Bezier tangent handles, independent
-channel key times and skeletal bone-key authoring remain future work.
+channel key times remain future work. Native character joint corrections and pose
+keys are now available separately in [Grip & Pose Studio](native-pose-studio.md);
+they are not yet shown in the Dope Sheet / Graph Editor.
 
 The project format is **v17** to persist outgoing interpolation. Native v1-v16
 files upgrade without changing their linear transform interpolation. Custom prop

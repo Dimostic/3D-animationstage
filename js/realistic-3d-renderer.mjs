@@ -1,8 +1,9 @@
+import {solveContactArm,neededContactDrop} from './realistic-3d-contact.mjs';
 import { ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, DirectionalLight, Group, HemisphereLight, MathUtils, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera, Quaternion, Scene, TextureLoader, Vector3, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { groundPath, MAX_WAYPOINTS } from './realistic-3d-path.mjs';
-import {prepareHandSurface,measuredGrip} from './realistic-3d-grip.mjs';
+import {fitContactCylinder,prepareHandSurface,measuredGrip} from './realistic-3d-grip.mjs';
 import { footTarget, gaitBody, gaitHipDrop, gaitPelvisYaw, gaitSway, routeTracks, smooth, smoothSupportHeight, smoothWeightShift, steadyTorsoHeight, stepLength,
     supportHeightAt, walkBlend, walkCenter, walkingKneeDegrees, GAITS, SUPPORT_SAMPLES_PER_STEP, VIEW_ASPECT, VIEW_HEIGHT, WALK_PITCH } from './realistic-3d-walk.mjs';
 
@@ -121,7 +122,7 @@ function createInstance(template) {
     const actor = new Group();
     actor.add(root);
     const arms = ['L', 'R'].map(side => ({ side,
-        shoulder: nodes.get(`upperarm01_${side}`), elbow: nodes.get(`lowerarm01_${side}`),
+        shoulder: nodes.get(`upperarm01_${side}`), elbow: nodes.get(`lowerarm01_${side}`), twist: nodes.get(`lowerarm02_${side}`),
         wrist: nodes.get(`wrist_${side}`), middle: nodes.get(`finger3-1_${side}`),
         index: nodes.get(`finger2-1_${side}`), pinky: nodes.get(`finger5-1_${side}`),
         fingers: Array.from({ length: 5 }, (_, i) => [1, 2, 3].map(j => nodes.get(`finger${i + 1}-${j}_${side}`))) }));
@@ -901,7 +902,7 @@ function pose(state, obj, sceneObjects = [], origin = obj, namedGaze = true) {
     set('spine01', 3 * sitting + (gait?.pitch || 0)+speechWeight*bounded(voice?.lean,0,1.5)*2,
         gait?.yaw || 0,(gait?.roll || 0)+speechWeight*bounded(voice?.sway,-1.5,1.5)*1.5);
     set('head', bounded((obj.realistic3DHeadPitch || 0) + (voice?.nod || 0) * 8, -25, 25) + (gait?.headPitch || 0),
-        head - (gait?.yaw || 0) * 0.35, -(gait?.roll || 0) * 0.48);
+        head + bounded(obj.realistic3DHeadYaw||0,-30,30) - (gait?.yaw || 0) * 0.35, bounded(obj.realistic3DHeadRoll||0,-15,15) -(gait?.roll || 0) * 0.48);
     poseFace(state, voice, speak, set);
     const dress = config.outfit === 1 ? 1 : 0;
     for (let i = 0; i < 2; i++) for (const prefix of ['Body', 'Outfit']) nodes.get(`${prefix}${i}`).visible = dress === i;
@@ -1003,20 +1004,22 @@ export async function createWorldActor(id) {
             for (const key of Object.keys(object)) if (key.startsWith('realistic3D') && key !== 'realistic3D') delete object[key];
             Object.assign(object, channels);
             object._realistic3DSpeech=speech;
+            for(const arm of state.arms)arm.twist?.quaternion.identity();
             state.actor.removeFromParent();
-            try {pose(state, object);const owner=documentOwner(config);if(owner){const arm=state.arms.find(a=>a.side===owner);prepareHandSurface(state,arm,config.holdStyle||'palm',config.outfit||0,pinchPaper);}} finally { floor.add(state.actor); }
+            try {pose(state, object);for(const arm of state.arms){arm.nativeFrame=null;arm.contactSolvedWrist=null;arm.contactRestWrist=arm.wrist.quaternion.clone();arm.contactRestTwist=arm.twist?.quaternion.clone();}const owner=documentOwner(config);if(owner){const arm=state.arms.find(a=>a.side===owner);prepareHandSurface(state,arm,config.holdStyle||'palm',config.outfit||0,pinchPaper);}} finally { floor.add(state.actor); }
             group.updateMatrixWorld(true);
             if(!state.socketBasis){const owner=group.parent||group,inverse=owner.getWorldQuaternion(new Quaternion()).invert();state.socketBasis=new Map();for(const name of ['head','spine01','foot_L','foot_R','pelvis_L','pelvis_R']){const bone=state.nodes.get(name);if(bone)state.socketBasis.set(name,inverse.clone().multiply(bone.getWorldQuaternion(new Quaternion())));}state.socketPockets=['L','R'].map((side,i)=>state.nodes.get('pelvis_'+side).worldToLocal(owner.localToWorld(new Vector3(i===0?.13:-.13,.88,.23))));}
         },
         grip(hand) {
             group.updateWorldMatrix(true,true);
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
-            const frame=measuredGrip(arm),contact=paperContact(arm);return {...frame,index:contact.index,thumb:contact.thumb,distance:contact.index.distanceTo(contact.thumb)};
+            if(!arm.nativeFrame)prepareHandSurface(state,arm,'partial',object.realistic3D.outfit||0,pinchPaper,.05,0,true);const frame=measuredGrip(arm),contact=paperContact(arm);return {...frame,index:contact.index,thumb:contact.thumb,distance:contact.index.distanceTo(contact.thumb)};
         },
-        reachHand(hand,target,normal=null,style='palm',width=.05) {
+        reachHand(hand,target,normal=null,style='palm',width=.05,options={}) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm?.shoulder||!arm?.elbow)return {error:Infinity};
-            prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width);
+            if(!options.prepared)prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width);
+            if(options.bounded){const result=solveContactArm(arm,target,normal,group.parent||group,options.weight??1,options.grasp,options.fingerDirection);group.updateMatrixWorld(true);return result;}
             group.updateWorldMatrix(true,true);const handPoint=()=>arm.wrist.localToWorld(arm.nativeFrame.point.clone());
             // Bounded CCD changes only existing arm rotations, never bone lengths.
             for(let pass=0;pass<(['full','partial','hook','precision'].includes(style)?80:32);pass++){
@@ -1026,7 +1029,15 @@ export async function createWorldActor(id) {
             }
             group.updateWorldMatrix(true,true);return {error:handPoint().distanceTo(target)};
         },
-        prepareContactHands(style='partial',width=.05) {for(const arm of state.arms)prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width);group.updateWorldMatrix(true,true);},
+        prepareContactHands(style='partial',width=.05,hands=['left','right'],strength=1,grasp=null,adjustment=null) {for(const arm of state.arms)if(hands.includes(arm.side==='L'?'left':'right'))prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width,strength,true,grasp,adjustment);group.updateMatrixWorld(true,true);},
+        fitContactGrip(hand,center,axis,radius,strength=1,adjustment=null,normal=null){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));fitContactCylinder(state,arm,center,axis,radius,strength,pinchPaper,adjustment,normal);group.updateMatrixWorld(true);},
+        gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?[14,10,6][j]:shape==='point'?(f===1?0:[40,65,38][j]):shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
+        contactDrop(hands,targets){return neededContactDrop(hands.map(side=>state.arms.find(a=>a.side===(side==='left'?'L':'R'))),targets);},
+        contactStandingReach(hands,targets,strength=1){
+            const spine=state.nodes.get('spine05'),initial=spine.quaternion.clone();let best=0,bestError=Infinity;
+            for(let i=0;i<=16;i++){const angle=i*.025;spine.quaternion.copy(initial);spine.rotation.x+=angle;group.updateMatrixWorld(true);let error=-Infinity;for(let j=0;j<hands.length;j++){const arm=state.arms.find(a=>a.side===(hands[j]==='left'?'L':'R')),S=arm.shoulder.getWorldPosition(new Vector3()),E=arm.elbow.getWorldPosition(new Vector3()),W=arm.wrist.getWorldPosition(new Vector3()),length=S.distanceTo(E)+E.distanceTo(W)+arm.nativeFrame.point.length()*arm.wrist.getWorldScale(new Vector3()).x*.4;error=Math.max(error,S.distanceTo(targets[j])-length*.98);}if(error<bestError){best=angle;bestError=error;}if(error<=0)break;}
+            spine.quaternion.copy(initial);spine.rotation.x+=best*strength;group.updateMatrixWorld(true);
+        },
         contactPosture(drop=0,lean=0) {
             if(drop<=0&&lean===0)return;
             calibrateLegs(state);group.updateMatrixWorld(true);

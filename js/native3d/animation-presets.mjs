@@ -1,8 +1,12 @@
+import {characterGestures} from './character-gestures.mjs';
+import {activityKits} from './activity-kits.mjs';
 import {contactModes,interactionNames} from './interaction-data.mjs';
 import {sampleTransform,actionTrack,validateProject} from './project.mjs';
 import {keyEditReason} from './keyframe-tools.mjs';
 
 export const animationPresets=[
+ ...characterGestures.map(g=>({...g,type:"action",target:"character",action:g.id})),
+ ...activityKits.map(k=>({id:'kit-'+k.id,name:k.name,category:'Simple Activity Kits',type:'kit',target:'either',kitId:k.id,hint:k.hint})),
  ...contactModes.map(mode=>({id:'contact-'+mode,name:interactionNames[mode],category:'Guided contact & transfer',type:'interaction',target:'either',mode,guided:true,hint:'Tag actual grip and destination surfaces. Check reach, floor clearance and body contact before applying.'})),
  ...[['hold','Hold object'],['carry','Carry object'],['push','Push object'],['pull','Pull / drag object'],['brace','Hands on stationary object'],['release','Release object at current pose']].map(([mode,name])=>({id:'interact-'+mode,name,category:'Object interactions',type:'interaction',target:'either',mode:mode==='hold'?'support':mode,guided:mode!=='release',hint:'Choose a character and object in Object Interactions; preview contact before applying.'})),
  {id:'wave',name:'Wave',category:'Gestures',type:'action',target:'character',hint:'Wave with the existing character rig.'},
@@ -48,7 +52,7 @@ export function presetReason(project,node,preset){
 }
 export function planAnimationPreset(project,nodeId,presetId,options={}){
  const preset=animationPresets.find(p=>p.id===presetId);if(!preset)throw Error('Choose a supported animation preset.');const p=structuredClone(project),n=p.nodes.find(n=>n.id===nodeId),reason=presetReason(p,n,preset);if(reason)throw Error(reason);
- if(['travel','chair','interaction'].includes(preset.type))throw Error('This preset needs its destination or chair setup first.');
+ if(['travel','chair','interaction','kit'].includes(preset.type))throw Error('This preset needs its destination or chair setup first.');
  options={...preset.defaults,...options};
  const {start=0,duration=2,extend=true,replace=false,axis=1,distance=1,angle=90,factor=1.15,easing='easeInOut'}=options,end=start+duration;
  if(!Number.isFinite(start)||!Number.isFinite(duration)||start<0||duration<.1||end>600||!['linear','easeIn','easeOut','easeInOut'].includes(easing))throw Error('Choose valid timing within 0–600 seconds.');
@@ -56,6 +60,7 @@ export function planAnimationPreset(project,nodeId,presetId,options={}){
  if(preset.type==='action'){
   const clips=structuredClone(actionTrack(n,p.duration)),overlap=c=>c.start<end-1e-6&&c.start+c.duration>start+1e-6;
   if(clips.some(c=>overlap(c)&&c.travel))throw Error('A travel action owns this interval. Choose another start time.');
+  if(clips.some(c=>overlap(c)&&c.interactionId))throw Error('An object contact owns this interval. Edit or remove its complete interaction first.');
   if(!replace&&clips.some(overlap))throw Error('This preset overlaps an action. Choose another time or enable Replace.');
   const parts=preset.parts||[preset.action||preset.id];if(duration<parts.length*.1-1e-8)throw Error('Allow at least '+(parts.length*.1).toFixed(1)+' seconds for this sequence.');
   n.actionClips=clips.filter(c=>!overlap(c));for(const [i,name]of parts.entries()){const at=start+duration*i/parts.length,stop=i===parts.length-1?end:start+duration*(i+1)/parts.length;n.actionClips.push({id:crypto.randomUUID(),name,start:at,duration:Math.max(.1,stop-at)});}n.actionClips.sort((a,b)=>a.start-b.start);

@@ -1,3 +1,8 @@
+import {checkGestures} from './native3d-gestures.mjs';
+import {checkPoseStudio} from './native3d-pose-studio.mjs';
+import {checkTableContact} from './native3d-table-contact.mjs';
+import {checkContactQuality} from './native3d-contact-quality.mjs';
+import {checkActivityKits} from './native3d-activity-kits.mjs';
 import {checkContactSequences} from './native3d-contact-sequences.mjs';
 import {checkFlexibleWorkspace} from './native3d-flexible-workspace.mjs';
 import {checkObjectInteractions} from './native3d-object-interactions.mjs';
@@ -221,6 +226,11 @@ try {
     await runWorkspaceCheck(native,checkAnimationPresets);
     await runWorkspaceCheck(native,checkObjectInteractions);
     await runWorkspaceCheck(native,checkContactSequences);
+    await runWorkspaceCheck(native,checkActivityKits);
+    await runWorkspaceCheck(native,checkGestures);
+    await runWorkspaceCheck(native,checkPoseStudio);
+    await runWorkspaceCheck(native,checkContactQuality);
+    await runWorkspaceCheck(native,checkTableContact);
     await runWorkspaceCheck(native,checkCameraStudio);
     await runWorkspaceCheck(native,checkToolWindows);
     await runWorkspaceCheck(native,checkFlexibleWorkspace);

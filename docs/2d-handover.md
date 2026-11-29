@@ -130,3 +130,50 @@ Reviewed `js/activity-kits.js` at pinned source `6db5dfe504c7397764a8e7eed09b48a
 Native `object-interactions.mjs` and `object-interactions-ui.mjs` build grip attachment or timed prop-surface contact, character travel and prop transform keys. `hand-contact.mjs` validates the new portable contract; the native renderer adapter adds bounded arm rotation. `world.mjs` samples contacts and couples blocked travel with the existing collision system. Holding reuses palm/edge grips. Group/custom-prop references are remapped, and release preserves pose/history.
 
 Regression: `scripts/smoke/native3d-object-interactions.mjs`, `--interactions-only`, full native and authorized hosted checks. See [supported interactions and limits](native-object-interactions.md). Two-handed holding, articulated finger grasp planning, physical force simulation and automatic pickup/reach trajectories are not implemented by this port. No 2D file or deployment target changed.
+
+
+## Simple native activity kits
+
+Reviewed pinned commit `6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd`:
+`js/activity-kits.js` (matching props, handGrip, existing-object selection,
+follow-hand carry and coordinated cart/box activities),
+`js/joint-armature-panel.js` (named pose/movement categories) and
+`js/joint-universal-char.js` (semantic pose/movement catalogue selection).
+The SVG authored-control entry point was also inspected. Adopted the named
+scenario and prepared-object workflow, rather than the full 2D pose catalogue.
+No SVG artwork, pixel coordinates, armature angles, depth-layer keys or sibling
+runtime imports are used. The pinned read-only reference command was used; no
+2D source or hosting target changed.
+
+`activity-kits.mjs` and `activity-kits-ui.mjs` compile a compact form into native
+contact sequences, ordinary linked timeline blocks and embedded GLB props.
+Advanced contact cards are progressively disclosed. New regression coverage in
+`scripts/smoke/native3d-activity-kits.mjs` covers both native rigs, actual checked
+contacts, standard resources, labelled timing, portable saves and atomic Undo.
+See [simple activities and current limits](native-activity-kits.md).
+
+## Native communication and gesture catalog
+
+Reviewed the pinned commit `6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd`
+using `npm run reference -- js/joint-armature-core.js` and
+`npm run reference -- js/joint-armature-panel.js`. Relevant sections are
+`_addScenarioMovements` (forward/alternating emphasis and twelve conversational
+beats), the communication semantic families, and the head/utility pose catalog.
+
+Intent, alternating-hand timing, stationary legs and neutral entry/exit are
+adapted into `js/native3d/character-gestures.mjs`. Native runtime evaluation uses
+metre-based shoulder-relative targets, bounded arm IK, native hand shapes and
+head channels. No 2D joint angles, SVG contact coordinates, front/side layer
+orders, view swaps, source imports or asset synchronization are reused.
+
+The 42 motions are normal action clips through `animation-presets.mjs`,
+`project.mjs`, `world.mjs` and labelled timeline controls. Prop/contact-dependent
+phone, microphone, prayer/clap, reading/writing and locomotion stunts are not
+claimed as newly ported. Existing contact and travel tools retain ownership.
+
+Regression: `scripts/smoke/native3d-gestures.mjs` checks every new motion on both
+native rigs, standing and linked seated (both outfits), leg stability, finite
+rotations, bounded elbows, deterministic reverse seeks, catalog/Apply/Undo,
+portable saving and movie frames. `native3d-pose-studio.mjs` covers automatic field
+activation, copying and mirrored corrections. These join local/hosted acceptance
+for future authorized releases; no 2D files or deployment targets were changed.

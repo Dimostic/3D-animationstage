@@ -1,3 +1,8 @@
+import {checkGestures} from './native3d-gestures.mjs';
+import {checkPoseStudio} from './native3d-pose-studio.mjs';
+import {checkTableContact} from './native3d-table-contact.mjs';
+import {checkContactQuality} from './native3d-contact-quality.mjs';
+import {checkActivityKits} from './native3d-activity-kits.mjs';
 import {checkContactSequences} from './native3d-contact-sequences.mjs';
 import {checkFlexibleWorkspace} from './native3d-flexible-workspace.mjs';
 import {checkObjectInteractions} from './native3d-object-interactions.mjs';
@@ -65,11 +70,17 @@ try{
     await installWebGLCounter(page);
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/studio3d/index.html`);
     await page.waitForFunction(()=>window.Native3D?.project?.nodes.length===11,null,{timeout:60000});
-    if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
+    if(process.argv.includes('--gestures-only')){await runWorkspaceCheck(page,checkGestures);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--pose-studio-only')){await runWorkspaceCheck(page,checkPoseStudio);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--editor-tools-only')){for(const check of [checkTravelViews,checkTimingCamera,checkShotWorkflow,checkClipTools,checkTimelineToolbar,checkAnimationTools,checkAnimationPresets,checkCameraStudio,checkToolWindows,checkNativeLayout,checkFlexibleWorkspace]){await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}
     }else if(process.argv.includes('--flexible-layout-only')){await runWorkspaceCheck(page,checkFlexibleWorkspace);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--tool-windows-only')){await runWorkspaceCheck(page,checkToolWindows);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--camera-studio-only')){await runWorkspaceCheck(page,checkCameraStudio);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--grasp-quality-only')){await runWorkspaceCheck(page,p=>checkContactQuality(p,{graspOnly:true}));assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--table-contact-only')){await runWorkspaceCheck(page,checkTableContact);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--contact-quality-only')){await runWorkspaceCheck(page,checkContactQuality);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--activity-kits-only')){await runWorkspaceCheck(page,checkActivityKits);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--contact-sequences-only')){await runWorkspaceCheck(page,checkContactSequences);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--interactions-only')){await runWorkspaceCheck(page,checkObjectInteractions);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--presets-only')){await runWorkspaceCheck(page,checkAnimationPresets);assert.deepEqual(errors,[]);
@@ -203,6 +214,11 @@ try{
     await runWorkspaceCheck(page,checkAnimationPresets);
     await runWorkspaceCheck(page,checkObjectInteractions);
     await runWorkspaceCheck(page,checkContactSequences);
+    await runWorkspaceCheck(page,checkActivityKits);
+    await runWorkspaceCheck(page,checkGestures);
+    await runWorkspaceCheck(page,checkPoseStudio);
+    await runWorkspaceCheck(page,checkContactQuality);
+    await runWorkspaceCheck(page,checkTableContact);
     await runWorkspaceCheck(page,checkCameraStudio);
     await runWorkspaceCheck(page,checkToolWindows);
     await runWorkspaceCheck(page,checkNativeLayout);

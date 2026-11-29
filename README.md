@@ -1,5 +1,20 @@
 # Animation Stage 3D
 
+Local **42 native character gestures** adds communication, presentation,
+pointing, listening, head movements and upper-body reactions in **Animation
+Presets**, with editable character timeline bars. See
+[character gestures](docs/native-character-gestures.md).
+
+Local **Grip & Pose Studio** adds fitted bottle/bag fingers, live hand/finger
+corrections, automatic field activation, copy/paste and left/right mirroring,
+joint rotation rings, additive pose keys and reusable project
+presets. Open **Editing Panels ? Grip & Pose Studio**. See
+[manual grip and pose editing](docs/native-pose-studio.md).
+
+Local **Simple Activity Kits** offers prepared bag, chair, box and bottle
+activities without contact-tag setup. Custom fitting remains advanced. See
+[using simple activities](docs/native-activity-kits.md).
+
 Local **Contact & Transfer** adds real surface/body tags, checked pickup/place,
 wearing, insertion, handover, hand switching and coordinated movement presets,
 plus tagged bottle/cap/glasses/pen/earpiece/bag/ball resources. See

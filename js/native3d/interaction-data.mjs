@@ -1,3 +1,4 @@
+import {validateGrip} from './pose-data.mjs';
 // Portable contact tags and authored interaction ownership. No editor dependencies.
 export const contactModes=['place','wear','insert','handover','switch','support','carry','brace','lift','tilt','push','pull','kick'];
 export const bodySockets=['head','face','leftEar','rightEar','leftPocket','rightPocket','leftShoulder','rightShoulder','leftPalm','rightPalm','leftFoot','rightFoot'];
@@ -21,6 +22,12 @@ export function validateInteractions(p,ids){
    const pathValid=path=>Array.isArray(path)&&path.length>=4&&path.length<=8&&path[0].u===0&&path.at(-1).u===1&&path.every((k,i)=>finite(k.u,0,1)&&(!i||k.u>path[i-1].u)&&vec(k.position)&&vec(k.rotation));
    if(c.phases&&(!finite(c.phases.grip,.05,.5)||!finite(c.phases.lift,c.phases.grip+.01,.9)||!finite(c.phases.align,c.phases.lift+.01,.94)||!finite(c.phases.release,c.phases.align+.01,.95)))throw Error('Invalid interaction phase timing');
    if(c.bodyMatrixOffset!==null&&c.bodyMatrixOffset!==undefined&&(!Array.isArray(c.bodyMatrixOffset)||c.bodyMatrixOffset.length!==16||!c.bodyMatrixOffset.every(v=>finite(v,-1e6,1e6))))throw Error('Invalid contact body frame');
+   if(c.gripAdjustment!==undefined)validateGrip(c.gripAdjustment);
+   if(c.keepFacing!==undefined&&typeof c.keepFacing!=='boolean')throw Error('Invalid contact facing');
+   if(c.grasp!=null&&(!finite(c.grasp.radius,.005,.15)||!vec(c.grasp.axis)||Math.hypot(...c.grasp.axis)<.5))throw Error('Invalid cylindrical grip');
+   if(c.posture!==undefined&&!['reach','upright'].includes(c.posture))throw Error('Invalid contact posture');
+   if(c.stanceLateral!==undefined&&!finite(c.stanceLateral,0,.5)||c.direction!==undefined&&!['face','away'].includes(c.direction))throw Error('Invalid contact facing or side spacing');
+   if(c.stanceDistance!==undefined&&!finite(c.stanceDistance,.3,.65))throw Error('Invalid contact stance distance');
    if(c.supportFrame!==undefined&&c.supportFrame!=='body')throw Error('Invalid contact support frame');
    if(c.mode==='kick'&&c.hand==='both')throw Error('Choose one foot for a kick');
    if(!finite(c.gripWidth??.05,.01,.25)||!['hand',...bodySockets].includes(c.contactPart)||!vec(c.bodyOffset)||!pathValid(c.actorPath)||c.receiverPath!==undefined&&!pathValid(c.receiverPath)||c.fromFrame!==undefined&&(!Array.isArray(c.fromFrame)||c.fromFrame.length!==16||!c.fromFrame.every(v=>finite(v,-1e6,1e6)))||c.mode==='tilt'&&!vec(c.pivot)||c.mode==='insert'&&(!vec(c.approach)||!finite(c.insertion,0,.5))||['support','carry','lift'].includes(c.mode)&&(!vec(c.supportPoint)||!vec(c.supportRotation))||['handover','switch'].includes(c.mode)&&(!vec(c.receiveAnchor)||!vec(c.receiveNormal)||!vec(c.transferRotation))||c.hand==='both'&&(!vec(c.anchors?.left)||!vec(c.anchors?.right)))throw Error('Invalid contact path, grip pair, pivot or fitting');
