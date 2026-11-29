@@ -1006,24 +1006,59 @@ export async function createWorldActor(id) {
             state.actor.removeFromParent();
             try {pose(state, object);const owner=documentOwner(config);if(owner){const arm=state.arms.find(a=>a.side===owner);prepareHandSurface(state,arm,config.holdStyle||'palm',config.outfit||0,pinchPaper);}} finally { floor.add(state.actor); }
             group.updateMatrixWorld(true);
+            if(!state.socketBasis){const owner=group.parent||group,inverse=owner.getWorldQuaternion(new Quaternion()).invert();state.socketBasis=new Map();for(const name of ['head','spine01','foot_L','foot_R','pelvis_L','pelvis_R']){const bone=state.nodes.get(name);if(bone)state.socketBasis.set(name,inverse.clone().multiply(bone.getWorldQuaternion(new Quaternion())));}state.socketPockets=['L','R'].map((side,i)=>state.nodes.get('pelvis_'+side).worldToLocal(owner.localToWorld(new Vector3(i===0?.13:-.13,.88,.23))));}
         },
         grip(hand) {
             group.updateWorldMatrix(true,true);
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             const frame=measuredGrip(arm),contact=paperContact(arm);return {...frame,index:contact.index,thumb:contact.thumb,distance:contact.index.distanceTo(contact.thumb)};
         },
-        reachHand(hand,target,normal=null,style='palm') {
+        reachHand(hand,target,normal=null,style='palm',width=.05) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm?.shoulder||!arm?.elbow)return {error:Infinity};
-            prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper);
+            prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width);
             group.updateWorldMatrix(true,true);const handPoint=()=>arm.wrist.localToWorld(arm.nativeFrame.point.clone());
             // Bounded CCD changes only existing arm rotations, never bone lengths.
-            for(let pass=0;pass<32;pass++){
-                if(normal&&pass%2===0){const world=arm.wrist.getWorldQuaternion(new Quaternion()),palm=arm.palm.clone().applyQuaternion(world),turn=new Quaternion().setFromUnitVectors(palm.normalize(),normal.clone().normalize());arm.wrist.quaternion.copy(arm.wrist.parent.getWorldQuaternion(new Quaternion()).invert().multiply(turn.multiply(world)));arm.wrist.updateWorldMatrix(false,true);}
+            for(let pass=0;pass<(['full','partial','hook','precision'].includes(style)?80:32);pass++){
+                if(normal&&pass%2===0){const world=arm.wrist.getWorldQuaternion(new Quaternion()),palm=(style==='precision'?arm.hand:arm.palm).clone().applyQuaternion(world),turn=new Quaternion().setFromUnitVectors(palm.normalize(),normal.clone().normalize());arm.wrist.quaternion.copy(arm.wrist.parent.getWorldQuaternion(new Quaternion()).invert().multiply(turn.multiply(world)));arm.wrist.updateWorldMatrix(false,true);}
                 for(const bone of [arm.elbow,arm.shoulder]){const origin=bone.getWorldPosition(new Vector3()),from=handPoint().sub(origin),to=target.clone().sub(origin);if(from.lengthSq()<1e-10||to.lengthSq()<1e-10)continue;const turn=new Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),angle=turn.angleTo(new Quaternion());if(angle>.25)turn.identity().slerp(new Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),.25/angle);const world=bone.getWorldQuaternion(new Quaternion());bone.quaternion.copy(bone.parent.getWorldQuaternion(new Quaternion()).invert().multiply(turn.multiply(world)));bone.updateWorldMatrix(false,true);}
                 if(handPoint().distanceTo(target)<.002)break;
             }
             group.updateWorldMatrix(true,true);return {error:handPoint().distanceTo(target)};
+        },
+        prepareContactHands(style='partial',width=.05) {for(const arm of state.arms)prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width);group.updateWorldMatrix(true,true);},
+        contactPosture(drop=0,lean=0) {
+            if(drop<=0&&lean===0)return;
+            calibrateLegs(state);group.updateMatrixWorld(true);
+            const feet=state.legs.map(l=>({point:l.ankle.getWorldPosition(new Vector3()),rotation:l.ankle.getWorldQuaternion(new Quaternion())}));
+            state.actor.position.y-=Math.min(.55,Math.max(0,drop))*10;
+            const spine=state.nodes.get('spine05');spine.rotation.x+=Math.max(-.5,Math.min(.65,lean));
+            state.actor.updateMatrixWorld(true);
+            state.legs.forEach((leg,i)=>{const target=feet[i].point;leg.knee.rotation.x+=.4;leg.knee.updateWorldMatrix(false,true);for(let pass=0;pass<70;pass++){for(const bone of [leg.knee,leg.hip]){const origin=bone.getWorldPosition(new Vector3()),from=leg.ankle.getWorldPosition(new Vector3()).sub(origin),to=target.clone().sub(origin);if(from.lengthSq()<1e-9||to.lengthSq()<1e-9)continue;const turn=new Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),world=bone.getWorldQuaternion(new Quaternion());bone.quaternion.copy(bone.parent.getWorldQuaternion(new Quaternion()).invert().multiply(turn.multiply(world)));bone.updateWorldMatrix(false,true);}if(leg.ankle.getWorldPosition(new Vector3()).distanceTo(target)<.001)break;}leg.ankle.quaternion.copy(leg.ankle.parent.getWorldQuaternion(new Quaternion()).invert().multiply(feet[i].rotation));leg.ankle.updateWorldMatrix(false,true);});
+            group.updateMatrixWorld(true);const shoes=state.nodes.get('Shoes');shoes.skeleton.update();const vertex=new Vector3();let bottom=Infinity;for(const leg of state.legs)for(const i of leg.soleIndices||[])bottom=Math.min(bottom,shoes.getVertexPosition(i,vertex).applyMatrix4(shoes.matrixWorld).y);if(bottom<0){state.actor.position.y-=bottom/group.getWorldScale(new Vector3()).y;group.updateMatrixWorld(true);}
+        },
+        bodyFrame(){group.updateMatrixWorld(true);const owner=group.parent||group,point=state.actor.localToWorld(new Vector3(0,state.ground,0)),rotation=state.actor.getWorldQuaternion(new Quaternion()),scale=owner.getWorldScale(new Vector3());return {point,rotation,matrix:new Matrix4().compose(point,rotation,scale)};},
+        socket(name,offset=[0,0,0]) {
+            group.updateWorldMatrix(true,true);
+            const owner=group.parent||group,rotation=owner.getWorldQuaternion(new Quaternion()),scale=owner.getWorldScale(new Vector3());
+            let point,extra=new Vector3();
+            const head=state.nodes.get('head');
+            if(['head','face','leftEar','rightEar'].includes(name)){
+                point=head.getWorldPosition(new Vector3());
+                rotation.copy(head.getWorldQuaternion(new Quaternion()).multiply((state.socketBasis?.get('head')||new Quaternion()).clone().invert()));
+                extra.fromArray(name==='head'?[0,.18,0]:name==='face'?[0,.07,.105]:[name==='leftEar'?.085:-.085,.08,0]);
+            }else if(name.endsWith('Palm')){const frame=this.grip(name.startsWith('left')?'left':'right');point=frame.point;rotation.copy(frame.rotation);}
+            else if(name.endsWith('Foot')){const leg=state.legs.find(l=>l.side===(name.startsWith('left')?'L':'R'));point=leg.ankle.getWorldPosition(new Vector3());rotation.copy(leg.ankle.getWorldQuaternion(new Quaternion()).multiply((state.socketBasis?.get('foot_'+leg.side)||new Quaternion()).clone().invert()));extra.set(0,-.045,.07);}
+            else if(name.endsWith('Shoulder')){point=state.arms.find(a=>a.side===(name.startsWith('left')?'L':'R')).shoulder.getWorldPosition(new Vector3());rotation.copy(state.nodes.get('spine01').getWorldQuaternion(new Quaternion()).multiply((state.socketBasis?.get('spine01')||new Quaternion()).clone().invert()));extra.set(0,.04,0);}
+            else{const side=name==='leftPocket'?'L':'R',bone=state.nodes.get('pelvis_'+side);point=bone.localToWorld(state.socketPockets[name==='leftPocket'?0:1].clone());rotation.copy(bone.getWorldQuaternion(new Quaternion()).multiply(state.socketBasis.get('pelvis_'+side).clone().invert()));}
+            point.add(extra.add(new Vector3(...offset)).multiply(scale).applyQuaternion(rotation));
+            return {point,rotation,normal:new Vector3(...(name==='head'||name.endsWith('Shoulder')||name.endsWith('Pocket')||name.endsWith('Foot')?[0,1,0]:name==='leftEar'?[1,0,0]:name==='rightEar'?[-1,0,0]:[0,0,1])).applyQuaternion(rotation)};
+        },
+        reachFoot(hand,target) {
+            const leg=state.legs.find(l=>l.side===(hand==='left'?'L':'R'));
+            const contact=()=>leg.ankle.localToWorld(new Vector3(0,-.45,.7)),shoe=leg.ankle.getWorldQuaternion(new Quaternion());
+            calibrateLegs(state);for(let pass=0;pass<80;pass++){for(const bone of [leg.knee,leg.hip]){const origin=bone.getWorldPosition(new Vector3()),from=contact().sub(origin),to=target.clone().sub(origin);if(from.lengthSq()<1e-8||to.lengthSq()<1e-8)continue;const turn=new Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),world=bone.getWorldQuaternion(new Quaternion());bone.quaternion.copy(bone.parent.getWorldQuaternion(new Quaternion()).invert().multiply(turn.multiply(world)));bone.updateWorldMatrix(false,true);}leg.ankle.quaternion.copy(leg.ankle.parent.getWorldQuaternion(new Quaternion()).invert().multiply(shoe));leg.ankle.updateWorldMatrix(false,true);if(contact().distanceTo(target)<.003)break;}
+            return {error:contact().distanceTo(target)};
         },
         contact() {
             group.updateWorldMatrix(true,true);

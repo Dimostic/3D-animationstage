@@ -1,3 +1,4 @@
+import {interactionParticipants} from './interaction-data.mjs';
 import {remapExceptions} from './solidity.mjs';
 import {validateProject} from './project.mjs';
 
@@ -8,6 +9,7 @@ export function copyGroup(project,id){
     const source=project.nodes.filter(n=>ids.has(n.id)),speech=project.speech.filter(c=>ids.has(c.actorId));
     if(project.nodes.length+source.length>300||project.speech.length+speech.length>100)throw Error('This copy would exceed the scene limit of 300 objects or 100 speech clips');
     for(const n of source){
+        if(interactionParticipants(n).some(id=>!ids.has(id))||n.actionClips?.some(c=>c.interactionId&&!source.some(o=>o.interactions?.some(s=>s.id===c.interactionId))))throw Error('Include all interaction participants and the object before duplicating this group');
         if(n.rest?.targetId&&!ids.has(n.rest.targetId))throw Error(`Include ${n.name}'s supporting surface before duplicating this group, or release the link.`);
         if(n.seat&&!ids.has(n.seat.chairId))throw Error(`Include ${n.name}'s linked chair in this group before duplicating it, or unlink the chair.`);
         if(n.handContact&&!ids.has(n.handContact.actorId))throw Error('Include the contact character, or clear the contact link for the whole scene.');if(n.attachment&&!ids.has(n.attachment.actorId))throw Error(`Include ${n.name}'s holding character in this group before duplicating it, or detach the object.`);

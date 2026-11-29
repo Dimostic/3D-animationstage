@@ -30,17 +30,25 @@ export function skinnedBounds(mesh){
 
 // Opt-in contact bounds: measure the posed skin rather than bone influence envelopes.
 const contactCache=new WeakMap();
-export function contactBounds(entry){
-    const result=new Map(bodyParts.map(part=>[part,new Box3()]));entry.root.updateWorldMatrix(true,false);entry.root.updateMatrixWorld(true);
+export function contactBounds(entry,{hands=false}={}){
+    const regions=hands?[...bodyParts,'leftHand','rightHand','leftFoot','rightFoot']:bodyParts,result=new Map(regions.map(part=>[part,new Box3()])),fine=[];
+    const contactRegion=name=>{const base=region(name);if(hands&&/wrist|finger/i.test(name))return base.startsWith('left')?'leftHand':'rightHand';if(hands&&/foot|toe/i.test(name))return base.startsWith('left')?'leftFoot':'rightFoot';return base;};
+    entry.root.updateWorldMatrix(true,false);entry.root.updateMatrixWorld(true);
     entry.root.traverse(mesh=>{if(!mesh.isMesh)return;for(let o=mesh;o;o=o.parent)if(!o.visible)return;
         if(mesh.isSkinnedMesh){
-            const relative=mesh.skeleton.bones.map(b=>new Matrix4().multiplyMatrices(mesh.bindMatrixInverse,b.matrixWorld).elements.map(v=>Math.round(v*1e8)).join(',')).join(';')+'|'+(mesh.morphTargetInfluences||[]).join(',');
+            const signature=mesh.skeleton.bones.map(b=>new Matrix4().multiplyMatrices(mesh.bindMatrixInverse,b.matrixWorld).elements.map(v=>Math.round(v*1e8)).join(',')).join(';')+'|'+(mesh.morphTargetInfluences||[]).join(',')+'|'+hands;
             let data=contactCache.get(mesh);
-            if(data?.signature!==relative){mesh.skeleton.update();const boxes=new Map(bodyParts.map(part=>[part,new Box3()])),indices=mesh.geometry.attributes.skinIndex,weights=mesh.geometry.attributes.skinWeight;
-                for(let i=0;i<mesh.geometry.attributes.position.count;i++){let dominant=0;for(let j=1;j<4;j++)if(weights.getComponent(i,j)>weights.getComponent(i,dominant))dominant=j;const part=region(mesh.skeleton.bones[indices.getComponent(i,dominant)]?.name);mesh.getVertexPosition(i,point);boxes.get(part).expandByPoint(point);}
-                data={signature:relative,boxes};contactCache.set(mesh,data);
+            if(data?.signature!==signature){mesh.skeleton.update();const boxes=new Map(regions.map(part=>[part,new Box3()])),cells=new Map(),indices=mesh.geometry.attributes.skinIndex,weights=mesh.geometry.attributes.skinWeight;
+                for(let i=0;i<mesh.geometry.attributes.position.count;i++){let dominant=0;for(let j=1;j<4;j++)if(weights.getComponent(i,j)>weights.getComponent(i,dominant))dominant=j;const part=contactRegion(mesh.skeleton.bones[indices.getComponent(i,dominant)]?.name);mesh.getVertexPosition(i,point);boxes.get(part).expandByPoint(point);
+                    if(hands){const x=Math.floor(point.x/.6),y=Math.floor(point.y/.6),key=part+':'+x+':'+y;if(!cells.has(key))cells.set(key,{part,x,y,box:new Box3()});cells.get(key).box.expandByPoint(point);}
+                }
+                // Solid slices follow the posed skin rather than filling the air between
+                // raised arms and the torso. XY cells retain front-to-back thickness.
+                for(const cell of cells.values()){cell.box.min.x=cell.x*.6;cell.box.max.x=(cell.x+1)*.6;cell.box.min.y=Math.max(cell.y*.6,cell.box.min.y-.06);cell.box.max.y=Math.min((cell.y+1)*.6,cell.box.max.y+.06);}
+                data={signature,boxes,cells};contactCache.set(mesh,data);
             }
             for(const [part,box]of data.boxes)if(!box.isEmpty())result.get(part).union(box.clone().applyMatrix4(mesh.matrixWorld));
-        }else{if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();let bone=mesh.parent;while(bone&&!bone.isBone)bone=bone.parent;result.get(region(bone?.name)).union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));}
-    });return [...result].filter(([,box])=>!box.isEmpty()).map(([part,box])=>({part,box:box.expandByScalar(.001)}));
+            if(hands)for(const cell of data.cells.values())fine.push({part:cell.part,box:cell.box.clone().applyMatrix4(mesh.matrixWorld).expandByScalar(.002)});
+        }else{if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();let bone=mesh.parent;while(bone&&!bone.isBone)bone=bone.parent;const part=contactRegion(bone?.name),box=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);result.get(part).union(box);if(hands)fine.push({part,box:box.expandByScalar(.001)});}
+    });return hands?fine:[...result].filter(([,box])=>!box.isEmpty()).map(([part,box])=>({part,box:box.expandByScalar(.001)}));
 }

@@ -19,7 +19,7 @@ export function setupPanelSizes(saved={},onChange=()=>{}){
         }
         if(sizes.timeline)center.style.setProperty('--preferred-timeline-height',clamp(sizes.timeline,...limits('timeline'))+'px');else center.style.removeProperty('--preferred-timeline-height');
         for(const [key,handle]of Object.entries(handles)){
-            handle.hidden=panels[key].hidden;const vertical=mobile.matches||key==='timeline',[min,max]=limits(key);
+            handle.hidden=panels[key].hidden||panels[key].dataset.panelPlacement==='floating'||key==='timeline'&&['left','right'].includes(center.dataset.timelineEffective)&&!mobile.matches;const vertical=mobile.matches||key==='timeline',[min,max]=limits(key);
             handle.setAttribute('aria-orientation',vertical?'horizontal':'vertical');handle.setAttribute('aria-valuemin',Math.round(min));handle.setAttribute('aria-valuemax',Math.round(Math.max(min,max)));handle.setAttribute('aria-valuenow',Math.round(measure(key)));handle.setAttribute('aria-valuetext',Math.round(measure(key))+' pixels '+(vertical?'high':'wide'));
         }
     }

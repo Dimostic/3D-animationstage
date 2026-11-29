@@ -1,3 +1,5 @@
+import {checkContactSequences} from './native3d-contact-sequences.mjs';
+import {checkFlexibleWorkspace} from './native3d-flexible-workspace.mjs';
 import {checkObjectInteractions} from './native3d-object-interactions.mjs';
 import {checkAnimationPresets} from './native3d-animation-presets.mjs';
 import {runWorkspaceCheck,openSpeechExample} from './workspace-tools.mjs';
@@ -218,8 +220,10 @@ try {
     await runWorkspaceCheck(native,checkAnimationTools);
     await runWorkspaceCheck(native,checkAnimationPresets);
     await runWorkspaceCheck(native,checkObjectInteractions);
+    await runWorkspaceCheck(native,checkContactSequences);
     await runWorkspaceCheck(native,checkCameraStudio);
     await runWorkspaceCheck(native,checkToolWindows);
+    await runWorkspaceCheck(native,checkFlexibleWorkspace);
     assert.deepEqual(nativeErrors,[]);await native.close();
     console.log('PASS live native 3D workspace: shared world, models, hierarchy, metre units, 3D objects, quality, native speech and captions');
     console.log('PASS live HTTPS studio: example discovery, named gaze, both rigs, chair seat/sole contact, document, nonce policy, sandbox preview, speech/captions, save/reopen and MP4 video/audio');

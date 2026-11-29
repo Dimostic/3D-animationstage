@@ -1,3 +1,4 @@
+import {validateInteractions} from './interaction-data.mjs';
 import {validateHandContacts} from './hand-contact.mjs';
 import {sampleRoute,sampleTravel,validateRoute,ease,easingNames,controlsFacing} from './motion-path.mjs';
 import {validateDrawings} from './drawing-data.mjs';
@@ -16,7 +17,7 @@ function interpolationRotation(rotation){
     return [0,Math.atan2(forward.x,forward.z),0];
 }
 export const FORMAT = 'animationstage-world';
-export const VERSION = 18;
+export const VERSION = 19;
 export const kinds = ['box','sphere','cylinder','plane','chair','table','document','emoji','text','character','camera','light','group','model','drawing'];
 export const actions = ['idle','walk','natural','stroll','strut','jog','run','wave','sit','stand','nod'];
 export const grippableKinds=['document','box','sphere','cylinder','emoji','text','model','chair','table'];
@@ -38,7 +39,7 @@ export function createProject() {
         viewerStart:{position:[0,0,4],yaw:0,eyeHeight:1.65},assets:{},nodes:[],speech:[],cameraShots:[],captionSettings:{enabled:true,showSpeaker:true}};
 }
 export function validateProject(input) {
-    if (!input || input.format!==FORMAT || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,VERSION].includes(input.version)) throw Error('This is not a supported native 3D project. Legacy .animstage files stay in the existing editor.');
+    if (!input || input.format!==FORMAT || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,VERSION].includes(input.version)) throw Error('This is not a supported native 3D project. Legacy .animstage files stay in the existing editor.');
     if (input.units!=='metres'||input.up!=='Y'||!label(input.name)||!finite(input.duration,.1,600)||!color(input.background)||!finite(input.ambient,0,5)) throw Error('Invalid scene settings');
     if (!vector(input.view?.position)||!vector(input.view?.target)||!vector(input.camera?.position)||!vector(input.camera?.target)||!finite(input.camera?.fov,10,100)) throw Error('Invalid camera');
     if(!vector(input.viewerStart?.position)||!finite(input.viewerStart?.yaw,-1000,1000)||!finite(input.viewerStart?.eyeHeight,.5,2.5))throw Error('Invalid viewer start');
@@ -88,7 +89,7 @@ export function validateProject(input) {
         if(!n.action||!actions.includes(n.action.name)||!finite(n.action.start,0,p.duration)||!finite(n.action.duration,.1,600))throw Error('Invalid character action');
         if(n.actionClips!==undefined){
             if(n.kind!=='character'||!Array.isArray(n.actionClips)||n.actionClips.length>200)throw Error('Only characters can have action tracks (up to 200 clips)');
-            let end=0;const clipIds=new Set();for(const clip of n.actionClips){if(clip?.activity!==undefined&&!['hold','carry','push','pull','brace'].includes(clip.activity))throw Error('Unknown object interaction label');if(!clip||!label(clip.id)||!clip.id||clipIds.has(clip.id)||!actions.includes(clip.name)||!finite(clip.start,Math.max(0,end-.000001),p.duration)||!finite(clip.duration,.1,p.duration)||clip.start+clip.duration>p.duration+.000001||n.seat&&['sit','stand'].includes(clip.name))throw Error('Actions on one character cannot overlap or exceed the scene; linked chairs control Sit/Stand');if(clip.travel!==undefined&&(!clip.travel||!['walk','natural','stroll','strut','jog','run'].includes(clip.name)||!vector(clip.travel.from)||!vector(clip.travel.to)))throw Error('Invalid travel target');if(clip.phase!==undefined&&(!Array.isArray(clip.phase)||clip.phase.length!==2||!clip.phase.every(v=>finite(v,0,1))||clip.phase[1]<=clip.phase[0]))throw Error('Invalid split animation phase');if(clip.travel)validateRoute(clip.travel);end=clip.start+clip.duration;clipIds.add(clip.id);}
+            let end=0;const clipIds=new Set();for(const clip of n.actionClips){if(clip?.activity!==undefined&&!['hold','carry','push','pull','brace','transfer'].includes(clip.activity))throw Error('Unknown object interaction label');if(!clip||!label(clip.id)||!clip.id||clipIds.has(clip.id)||!actions.includes(clip.name)||!finite(clip.start,Math.max(0,end-.000001),p.duration)||!finite(clip.duration,.1,p.duration)||clip.start+clip.duration>p.duration+.000001||n.seat&&['sit','stand'].includes(clip.name))throw Error('Actions on one character cannot overlap or exceed the scene; linked chairs control Sit/Stand');if(clip.travel!==undefined&&(!clip.travel||!['walk','natural','stroll','strut','jog','run'].includes(clip.name)||!vector(clip.travel.from)||!vector(clip.travel.to)))throw Error('Invalid travel target');if(clip.phase!==undefined&&(!Array.isArray(clip.phase)||clip.phase.length!==2||!clip.phase.every(v=>finite(v,0,1))||clip.phase[1]<=clip.phase[0]))throw Error('Invalid split animation phase');if(clip.travel)validateRoute(clip.travel);end=clip.start+clip.duration;clipIds.add(clip.id);}
         }
         // Earlier Travel to Point authored two ordinary keys plus a gait action.
         // Recognise only an unambiguous, moving two-endpoint segment when upgrading.
@@ -136,6 +137,7 @@ export function validateProject(input) {
         }
     }
     validateHandContacts(p,ids);
+    validateInteractions(p,ids);
     validateSurfaceLinks(p,ids);
     validateDrawings(p);
     validateSolidity(p);

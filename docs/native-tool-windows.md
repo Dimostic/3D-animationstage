@@ -30,7 +30,8 @@ window and expands its sections before focusing the found control.
 - Drag the title to move it. Default placement leaves project controls and tracks
   accessible. **Place → Left side / Right side / Floating** positions the overlay;
   side placement does not reserve a new column or shrink the 3D renderer.
-- Drag the gripped bottom-right corner to resize. Contents scroll independently.
+- Drag any edge or corner to resize. The gripped bottom-right corner remains
+  available. Contents scroll independently.
 - **Collapse** leaves a compact title bar. Expand restores the contents.
 - **Minimize** moves the window to a bottom restore tab; its draft/content stays
   alive. A minimized Camera Studio can keep its monitor/preview active.

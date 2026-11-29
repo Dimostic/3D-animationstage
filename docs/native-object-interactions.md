@@ -1,5 +1,11 @@
 # Object Interactions
 
+For tagged, checked interaction planning use **Contact & Transfer**. New
+Hold/Push/Pull/Carry/Stationary creation redirects there. See the
+[contact and transfer guide](native-contact-transfer.md). Existing quick Hold/Release
+links and surface-contact adjustments below remain compatible; their saved
+semantics are described here for older projects.
+
 Open **Editing Panels > Object Interactions**, or choose an Object interactions card in **Animation Presets**. Choose a character, object, start time, duration and hand. The movable tool window supports preview, Apply and Undo.
 
 ## Activities

@@ -1,5 +1,15 @@
 # Animation Stage 3D
 
+Local **Contact & Transfer** adds real surface/body tags, checked pickup/place,
+wearing, insertion, handover, hand switching and coordinated movement presets,
+plus tagged bottle/cap/glasses/pen/earpiece/bag/ball resources. See
+[contact and transfer guide](docs/native-contact-transfer.md).
+
+Local **flexible workspace** adds Timeline placement (bottom/left/right/floating),
+Float/Dock for Scene, Inspector and contextual sections, draggable app dialogs
+and menus, and resizing from every edge/corner. See
+[arranging the workspace](docs/flexible-workspace.md).
+
 Local **Object Interactions** adds hold/carry, push/pull, stationary hand contact
 and timed release, integrated with Animation Presets. See
 [supported interactions](docs/native-object-interactions.md).

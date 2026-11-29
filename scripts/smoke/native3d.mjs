@@ -1,3 +1,5 @@
+import {checkContactSequences} from './native3d-contact-sequences.mjs';
+import {checkFlexibleWorkspace} from './native3d-flexible-workspace.mjs';
 import {checkObjectInteractions} from './native3d-object-interactions.mjs';
 import {checkAnimationPresets} from './native3d-animation-presets.mjs';
 import {runWorkspaceCheck,openSpeechExample} from './workspace-tools.mjs';
@@ -64,8 +66,11 @@ try{
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/studio3d/index.html`);
     await page.waitForFunction(()=>window.Native3D?.project?.nodes.length===11,null,{timeout:60000});
     if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--editor-tools-only')){for(const check of [checkTravelViews,checkTimingCamera,checkShotWorkflow,checkClipTools,checkTimelineToolbar,checkAnimationTools,checkAnimationPresets,checkCameraStudio,checkToolWindows,checkNativeLayout,checkFlexibleWorkspace]){await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}
+    }else if(process.argv.includes('--flexible-layout-only')){await runWorkspaceCheck(page,checkFlexibleWorkspace);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--tool-windows-only')){await runWorkspaceCheck(page,checkToolWindows);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--camera-studio-only')){await runWorkspaceCheck(page,checkCameraStudio);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--contact-sequences-only')){await runWorkspaceCheck(page,checkContactSequences);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--interactions-only')){await runWorkspaceCheck(page,checkObjectInteractions);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--presets-only')){await runWorkspaceCheck(page,checkAnimationPresets);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--animation-tools-only')){await runWorkspaceCheck(page,checkAnimationTools);assert.deepEqual(errors,[]);
@@ -197,9 +202,11 @@ try{
     await runWorkspaceCheck(page,checkAnimationTools);
     await runWorkspaceCheck(page,checkAnimationPresets);
     await runWorkspaceCheck(page,checkObjectInteractions);
+    await runWorkspaceCheck(page,checkContactSequences);
     await runWorkspaceCheck(page,checkCameraStudio);
     await runWorkspaceCheck(page,checkToolWindows);
     await runWorkspaceCheck(page,checkNativeLayout);
+    await runWorkspaceCheck(page,checkFlexibleWorkspace);
     assert.deepEqual(errors,[]);console.log('PASS native 3D: one shared renderer, metre-scaled rigs, hierarchy, transforms, reversible keyframes, undo/redo, save/reopen, embedded GLB import/export, external URI rejection, resource cleanup, quality, PNG and mobile layout');
     }
 }finally{await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

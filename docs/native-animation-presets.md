@@ -1,5 +1,9 @@
 # Animation Presets
 
+**Guided contact & transfer** now includes tagged pickup/place, wear, insert,
+handover, hand switching, support, carry, stationary contact, push/pull, tilt
+and kick. Setup opens Contact & Transfer; a passing contact check is required before applying. See [the guide](native-contact-transfer.md).
+
 Open **Editing Panels > Animation Presets** above the timeline. The panel is movable, resizable and collapsible. Select a character or object, search by name or choose a category, then select a preset. Inapplicable cards explain their selection requirement on hover.
 
 ## First library

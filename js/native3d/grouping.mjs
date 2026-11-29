@@ -1,3 +1,4 @@
+import {rebaseContactParents} from './contact-reparent.mjs';
 import {Matrix4,Vector3,Quaternion,Euler} from 'three';
 import {createNode,validateProject} from './project.mjs';
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -11,7 +12,7 @@ export function groupObjects(project,selection,name,pivot=[0,0,0]){
     if(project.nodes.length>=300)throw Error('The scene limit is 300 objects; remove an object before creating a group');
     const group=createNode('group',{name:name.trim()||'New group',parent:nodes[0].parent,position:[...pivot]}),p=copy(project);
     for(const n of p.nodes)if(ids.has(n.id)){n.parent=group.id;for(const t of [n,...n.keys])t.position=t.position.map((v,i)=>v-pivot[i]);}
-    p.nodes.push(group);return {project:validateProject(p),selected:group.id,count:nodes.length};
+    p.nodes.push(group);rebaseContactParents(project,p);return {project:validateProject(p),selected:group.id,count:nodes.length};
 }
 
 export function ungroupObjects(project,id){
@@ -34,5 +35,5 @@ export function ungroupObjects(project,id){
         n.parent=group.parent;n.visible=n.visible&&group.visible;
     }
     p.nodes=p.nodes.filter(n=>n.id!==id);
-    return {project:validateProject(p),selected:children[0]?.id||group.parent,count:children.length};
+    rebaseContactParents(project,p);return {project:validateProject(p),selected:children[0]?.id||group.parent,count:children.length};
 }

@@ -1,8 +1,10 @@
+import {contactModes,interactionNames} from './interaction-data.mjs';
 import {sampleTransform,actionTrack,validateProject} from './project.mjs';
 import {keyEditReason} from './keyframe-tools.mjs';
 
 export const animationPresets=[
- ...[['hold','Hold object'],['carry','Carry object'],['push','Push object'],['pull','Pull / drag object'],['brace','Hands on stationary object'],['release','Release object at current pose']].map(([mode,name])=>({id:'interact-'+mode,name,category:'Object interactions',type:'interaction',target:'either',mode,hint:'Choose a character and object in Object Interactions; preview contact before applying.'})),
+ ...contactModes.map(mode=>({id:'contact-'+mode,name:interactionNames[mode],category:'Guided contact & transfer',type:'interaction',target:'either',mode,guided:true,hint:'Tag actual grip and destination surfaces. Check reach, floor clearance and body contact before applying.'})),
+ ...[['hold','Hold object'],['carry','Carry object'],['push','Push object'],['pull','Pull / drag object'],['brace','Hands on stationary object'],['release','Release object at current pose']].map(([mode,name])=>({id:'interact-'+mode,name,category:'Object interactions',type:'interaction',target:'either',mode:mode==='hold'?'support':mode,guided:mode!=='release',hint:'Choose a character and object in Object Interactions; preview contact before applying.'})),
  {id:'wave',name:'Wave',category:'Gestures',type:'action',target:'character',hint:'Wave with the existing character rig.'},
  {id:'nod',name:'Nod',category:'Gestures',type:'action',target:'character',hint:'A short head-nodding gesture.'},
  {id:'greet',name:'Greet: wave then nod',category:'Character sequences',type:'action',target:'character',parts:['wave','nod'],hint:'A wave followed by a nod, created as two editable action clips.'},

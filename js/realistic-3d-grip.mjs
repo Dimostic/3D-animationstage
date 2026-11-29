@@ -5,7 +5,7 @@ function handVertices(mesh,arm){
     for(let i=0;i<index.count;i++){let hand=0,thumb=0;for(let j=0;j<4;j++){const name=mesh.skeleton.bones[index.getComponent(i,j)]?.name||'',weight=weights.getComponent(i,j);if(name==='wrist_'+arm.side||name.startsWith('finger')&&name.endsWith('_'+arm.side))hand+=weight;if(name.startsWith('finger1-')&&name.endsWith('_'+arm.side))thumb+=weight;}if(hand>.35&&thumb<.15)list.push(i);}
     arm.surfaceIndices.set(mesh,list);return list;
 }
-export function prepareHandSurface(state,arm,style,outfit,pinch){
+export function prepareHandSurface(state,arm,style,outfit,pinch,width=.05){
     arm.wrist.updateWorldMatrix(true,true);
     // This is the anatomical curl direction used by bindFingers. Inferring it
     // from wrist-to-knuckle versus fingertip directions can select the dorsum.
@@ -14,6 +14,7 @@ export function prepareHandSurface(state,arm,style,outfit,pinch){
     // A sheet is supported by the palmar surfaces, not by curled fingers which
     // would pass through it. Edge hold retains a little finger flexion.
     for(const finger of arm.fingers.slice(1))for(const bone of finger)bone.quaternion.slerp(new Quaternion(),style==='edge'?.8:1);
+    if(['full','partial','hook','precision'].includes(style))for(const {bone,shape}of arm.handShape||[]){const finger=arm.fingers.findIndex(f=>f.includes(bone));if(finger===0)continue;const amount=(style==='full'?2.1:style==='partial'?1.1:style==='hook'?1.8:finger===1?.5:1.5)*Math.max(.4,Math.min(1.5,.05/width));const q=shape.clone(),angle=2*Math.acos(Math.max(-1,Math.min(1,q.w))),axis=new Vector3(q.x,q.y,q.z).normalize();bone.quaternion.setFromAxisAngle(axis,angle*amount);}
     state.actor.updateMatrixWorld(true);
     const mesh=state.nodes.get(outfit===1?'Body1':'Body0'),samples=[];
     for(const i of handVertices(mesh,arm)){const p=arm.wrist.worldToLocal(mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld));if(p.dot(y)>.08)samples.push(p);}
@@ -27,6 +28,7 @@ export function prepareHandSurface(state,arm,style,outfit,pinch){
     // outside the nearby paper edge; the fingers support the opposite face.
     const target=arm.wrist.localToWorld(center.clone().addScaledVector(z,.14));pinch(arm,target);state.actor.updateMatrixWorld(true);
     arm.nativeFrame.edge=thumbPlaneEdge(mesh,arm,center,style==='edge'?y:x,z,style==='edge'?1:direction);
+    if(style==='precision'){const end=arm.fingers[1][2],tip=end.localToWorld(end.position.clone().multiplyScalar(.65));pinch(arm,tip);state.actor.updateMatrixWorld(true);const thumb=arm.fingers[0][2],pad=thumb.localToWorld(thumb.position.clone().multiplyScalar(.6));arm.nativeFrame.point=arm.wrist.worldToLocal(tip.add(pad).multiplyScalar(.5));}
 }
 function thumbPlaneEdge(mesh,arm,center,x,normal,direction){
     arm.thumbTriangles??=new WeakMap();let triangles=arm.thumbTriangles.get(mesh);const g=mesh.geometry,index=g.index,skin=g.attributes.skinIndex,weights=g.attributes.skinWeight;

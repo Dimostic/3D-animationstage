@@ -4,6 +4,7 @@ export const sameTime=(a,b)=>Math.abs(a-b)<1e-6;
 export function keyEditReason(p,n,key){
  if(!n)return 'Object no longer exists';
  for(let at=n;at;at=p.nodes.find(o=>o.id===at.parent))if(at.locked)return 'Unlock this object or its group in the Scene panel first';
+ if(n.interactions?.length||key?.interactionId)return 'Guided interaction owns these keys. Edit its timeline block or Contact & Transfer controls';
  if(n.rest||n.attachment||n.seat)return 'This object uses a surface, hand or chair link. Edit its owning controls first';
  if(key?.travelRefs?.length||n.actionClips?.some(c=>c.travel&&key&&key.time>=c.start-1e-6&&key.time<=c.start+c.duration+1e-6))return 'Travel owns these movement keys. Edit the travel action timing or path instead';
  return '';

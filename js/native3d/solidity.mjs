@@ -1,3 +1,4 @@
+import {remapInteractions} from './interaction-data.mjs';
 export const bodyParts=['head','torso','leftArm','rightArm','leftLeg','rightLeg'];
 export function solidNow(node,time){
     const c=node.collision;if(!c)return node.solid!==false;if(c.parts&&c.parts.length===0)return false;
@@ -30,6 +31,7 @@ export function exceptionActive(node,targetId,time,nodes){
     return !!clip&&clip.name!=='idle'&&time>=clip.start&&time<clip.start+clip.duration;
 }
 export function remapExceptions(source,copies,ids){
+    remapInteractions(source,copies,ids);
     const originals=new Map(source.map(n=>[n.id,n])),targets=new Map(copies.map(n=>[n.id,n]));
     for(const original of source){const n=targets.get(ids.get(original.id));if(!n)continue;if(n.handContact){if(ids.has(n.handContact.actorId))n.handContact.actorId=ids.get(n.handContact.actorId);else delete n.handContact;}const clips=new Map((original.actionClips||[]).map((c,i)=>[c.id,n.actionClips?.[i]?.id]));for(const key of n.keys||[]){if(key.travelId&&clips.get(key.travelId))key.travelId=clips.get(key.travelId);if(key.travelRefs)key.travelRefs=key.travelRefs.map(r=>({...r,id:clips.get(r.id)||r.id}));}if(!n.collision)continue;
         if(original.collision.ignore)n.collision.ignore=original.collision.ignore.map(id=>ids.get(id)||id);
