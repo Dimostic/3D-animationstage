@@ -100,3 +100,5 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 #contact-studio form{display:grid;gap:8px}#contact-studio fieldset{min-width:0}#contact-studio .contact-studio-actions{display:flex;flex-wrap:wrap;gap:6px}#contact-studio output{display:block;white-space:pre-wrap;padding:9px;margin-top:8px;background:#0c2430;color:#9df1c1}#contact-studio output.contact-error{color:#ffb9b9;background:#331c25}.contact-marker-label{position:absolute;z-index:6;background:#112a3ee6;color:#ffd879;padding:2px 5px;font-size:10px;pointer-events:none;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.contact-marker-label.selected{color:#a6ffc6;border:1px solid #6adba3}
 
 .preset-grid>.preset-advanced{grid-column:1/-1}.preset-advanced>button{margin:4px}
+
+.camera-start-help{font-size:12px;line-height:1.5;padding:9px;border:1px solid #9b8050;border-radius:5px;color:#f5d693;background:#302a20}

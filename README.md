@@ -3,7 +3,8 @@
 The refreshed **Tutorials** library covers workspace/navigation, building scenes,
 characters and activity kits, grip/pose editing and mirroring, timeline/keys,
 camera animation, advanced contact, speech/captions and export. It includes a
-searchable lesson index, diagrams, an interactive mirroring example and the
+searchable lesson index, 65 actual app screenshots with highlighted controls,
+enlargeable step pictures, diagrams, an interactive mirroring example and the
 existing camera practice scene, without audio. Open **Tutorials** in the app.
 
 **42 native character gestures** adds communication, presentation,

@@ -1,0 +1,790 @@
+{
+  "capturedAt": "2026-11-30T18:53:39.493Z",
+  "source": "Actual repository app, Playwright viewport/region screenshots with temporary DOM callouts; no image synthesis",
+  "viewport": {
+    "width": 1600,
+    "height": 1200
+  },
+  "pictures": [
+    {
+      "id": "workspace-add",
+      "file": "workspace-add.png",
+      "caption": "Scene → choose a character or object, then Add.",
+      "targets": [
+        {
+          "selector": "#add-kind",
+          "label": "1. Choose what to add"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "workspace-save",
+      "file": "workspace-save.png",
+      "caption": "Save Project downloads your editable .stage3d file.",
+      "targets": [
+        {
+          "selector": "#save",
+          "label": "2. Save Project"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "workspace-navigation",
+      "file": "workspace-navigation.png",
+      "caption": "Pan the working view",
+      "targets": [
+        {
+          "selector": "[data-nav=pan]",
+          "label": "Pan the working view"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "workspace-frame",
+      "file": "workspace-frame.png",
+      "caption": "Select the object in Scene, then Frame; Home fits the scene.",
+      "targets": [
+        {
+          "selector": "#frame",
+          "label": "Frame the selection (F)"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "workspace-transform",
+      "file": "workspace-transform.png",
+      "caption": "Select an object to reveal transform fields in the Inspector.",
+      "targets": [
+        {
+          "selector": "#transform-fields",
+          "label": "Position / Rotation / Size"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "workspace-layout",
+      "file": "workspace-layout.png",
+      "caption": "Timeline placement",
+      "targets": [
+        {
+          "selector": "#timeline-placement",
+          "label": "Timeline placement"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "workspace-help",
+      "file": "workspace-help.png",
+      "caption": "Hover explanations and tool search",
+      "targets": [
+        {
+          "selector": "#help-mode",
+          "label": "Hover explanations and tool search"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "workspace-quality",
+      "file": "workspace-quality.png",
+      "caption": "Draft / Balanced quality",
+      "targets": [
+        {
+          "selector": "#quality",
+          "label": "Draft / Balanced quality"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "workspace-selection",
+      "file": "workspace-selection.png",
+      "caption": "Selection Tools contains Clone, Lock and facing controls.",
+      "targets": [
+        {
+          "selector": "#clone-selection",
+          "label": "Clone / lock / facing"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "camera-open",
+      "file": "camera-open.png",
+      "caption": "1. Open Camera Studio",
+      "targets": [
+        {
+          "selector": "#open-camera-studio",
+          "label": "1. Open Camera Studio"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "camera-choose",
+      "file": "camera-choose.png",
+      "caption": "Create or select a shot first: the endpoint form is hidden without one.",
+      "targets": [
+        {
+          "selector": "[data-cs-new]",
+          "label": "2. New Camera Move / choose saved shot"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-cut",
+      "file": "camera-cut.png",
+      "caption": "Choose Move Start → Finish to reveal Edit Start View.",
+      "targets": [
+        {
+          "selector": "[data-cs-form] [name=transition]",
+          "label": "Cut / hold hides the Start card"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-start",
+      "file": "camera-start.png",
+      "caption": "In the “1 · Start view” card, click Edit Start View.",
+      "targets": [
+        {
+          "selector": "[data-cs-edit=from]",
+          "label": "3. Edit Start View"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-capture-start",
+      "file": "camera-capture-start.png",
+      "caption": "Orbit/Pan/Zoom the working camera, then Use Current Editor View on the Start card.",
+      "targets": [
+        {
+          "selector": "[data-cs-capture=from]",
+          "label": "4. Capture the Start view"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "camera-finish",
+      "file": "camera-finish.png",
+      "caption": "The “2 · Finish view” card has its own edit and capture buttons.",
+      "targets": [
+        {
+          "selector": "[data-cs-edit=to]",
+          "label": "5. Edit Finish View"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-capture-finish",
+      "file": "camera-capture-finish.png",
+      "caption": "6. Capture the Finish view",
+      "targets": [
+        {
+          "selector": "[data-cs-capture=to]",
+          "label": "6. Capture the Finish view"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-timing",
+      "file": "camera-timing.png",
+      "caption": "Timing is above the endpoint cards. Move duration can leave a hold at the end.",
+      "targets": [
+        {
+          "selector": "[data-cs-form] [name=moveDuration]",
+          "label": "7. Start / End / Move duration"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-preview",
+      "file": "camera-preview.png",
+      "caption": "Play This Shot, frame steps and Scrub this shot review the draft.",
+      "targets": [
+        {
+          "selector": "[data-cs-action=play]",
+          "label": "8. Preview this shot"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-save",
+      "file": "camera-save.png",
+      "caption": "Scroll below the scrub control to save; previewing alone does not save.",
+      "targets": [
+        {
+          "selector": "[data-cs-form] button[type=submit]",
+          "label": "9. Save Camera Move / Changes"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-storyboard",
+      "file": "camera-storyboard.png",
+      "caption": "Refresh Storyboard: five frames",
+      "targets": [
+        {
+          "selector": "[data-cs-action=storyboard]",
+          "label": "Refresh Storyboard: five frames"
+        }
+      ],
+      "region": "[data-workspace-tool=camera-studio]"
+    },
+    {
+      "id": "camera-timeline",
+      "file": "camera-timeline.png",
+      "caption": "Saved shots appear on the camera track. Click a bar to edit its timing and framing.",
+      "targets": [
+        {
+          "selector": "#animation-panel",
+          "label": "Saved purple camera bars"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "scene-props",
+      "file": "scene-props.png",
+      "caption": "Choose a prop, dimensions and placement",
+      "targets": [
+        {
+          "selector": "#prop-kind",
+          "label": "Choose a prop, dimensions and placement"
+        }
+      ],
+      "region": "#prop-dialog"
+    },
+    {
+      "id": "scene-dimensions",
+      "file": "scene-dimensions.png",
+      "caption": "Select the object: edit its properties",
+      "targets": [
+        {
+          "selector": "#shape-panel",
+          "label": "Select the object: edit its properties"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "scene-import",
+      "file": "scene-import.png",
+      "caption": "Import an embedded GLB model",
+      "targets": [
+        {
+          "selector": "#import",
+          "label": "Import an embedded GLB model"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "scene-material",
+      "file": "scene-material.png",
+      "caption": "Materials and textures",
+      "targets": [
+        {
+          "selector": "#surface-preset",
+          "label": "Materials and textures"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "scene-surface",
+      "file": "scene-surface.png",
+      "caption": "Surface Placement: choose support",
+      "targets": [
+        {
+          "selector": "#surface-target",
+          "label": "Surface Placement: choose support"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "scene-solid",
+      "file": "scene-solid.png",
+      "caption": "Solid Object: choose protection",
+      "targets": [
+        {
+          "selector": "#solid-mode",
+          "label": "Solid Object: choose protection"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "drawing-setup",
+      "file": "drawing-setup.png",
+      "caption": "Choose tool, plane and Start Drawing",
+      "targets": [
+        {
+          "selector": "#draw-tool",
+          "label": "Choose tool, plane and Start Drawing"
+        }
+      ],
+      "region": "#drawing-panel"
+    },
+    {
+      "id": "drawing-points",
+      "file": "drawing-points.png",
+      "caption": "Use Edit / Select Points, then click a numbered handle.",
+      "targets": [
+        {
+          "selector": "#stroke-edit",
+          "label": "Edit / Select Points"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "drawing-repair",
+      "file": "drawing-repair.png",
+      "caption": "Show Crossing Segments, Delete Selected Point and Repair & Fill are in the Drawing inspector.",
+      "targets": [
+        {
+          "selector": "#stroke-repair",
+          "label": "Crossings: inspect or Repair & Fill"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "character-kits",
+      "file": "character-kits.png",
+      "caption": "Choose activity, character and object",
+      "targets": [
+        {
+          "selector": "#activity-kits [name=kit]",
+          "label": "Choose activity, character and object"
+        }
+      ],
+      "region": "[data-workspace-tool=activity-kits]"
+    },
+    {
+      "id": "character-kit-apply",
+      "file": "character-kit-apply.png",
+      "caption": "Preview first, then Apply activity",
+      "targets": [
+        {
+          "selector": "#activity-kits button[type=submit]",
+          "label": "Preview first, then Apply activity"
+        }
+      ],
+      "region": "[data-workspace-tool=activity-kits]"
+    },
+    {
+      "id": "grip-open",
+      "file": "grip-open.png",
+      "caption": "Choose a saved single-hand contact",
+      "targets": [
+        {
+          "selector": "[data-ps-contact]",
+          "label": "Choose a saved single-hand contact"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "grip-fields",
+      "file": "grip-fields.png",
+      "caption": "Click X / Y / Z to edit the hand",
+      "targets": [
+        {
+          "selector": "[data-pose-field=offset0]",
+          "label": "Click X / Y / Z to edit the hand"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "grip-fingers",
+      "file": "grip-fingers.png",
+      "caption": "Individual finger joints",
+      "targets": [
+        {
+          "selector": "[data-pose-field=finger10]",
+          "label": "Individual finger joints"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "grip-apply",
+      "file": "grip-apply.png",
+      "caption": "Apply grip keeps the correction",
+      "targets": [
+        {
+          "selector": "[data-ps-apply-grip]",
+          "label": "Apply grip keeps the correction"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "grip-copy",
+      "file": "grip-copy.png",
+      "caption": "Copy / paste a whole grip",
+      "targets": [
+        {
+          "selector": "[data-grip-copy=\"Paste mirrored grip\"]",
+          "label": "Copy / paste a whole grip"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "pose-joint",
+      "file": "pose-joint.png",
+      "caption": "Choose a joint, then edit its local axes",
+      "targets": [
+        {
+          "selector": "[data-ps-bone]",
+          "label": "Choose a joint, then edit its local axes"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "pose-mirror",
+      "file": "pose-mirror.png",
+      "caption": "Mirror to the opposite joint or whole side",
+      "targets": [
+        {
+          "selector": "[data-pose-mirror=joint]",
+          "label": "Mirror to the opposite joint or whole side"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "pose-save",
+      "file": "pose-save.png",
+      "caption": "Save pose key at the playhead",
+      "targets": [
+        {
+          "selector": "[data-ps-key]",
+          "label": "Save pose key at the playhead"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "pose-presets",
+      "file": "pose-presets.png",
+      "caption": "Name and save a reusable correction",
+      "targets": [
+        {
+          "selector": "[data-ps-save-preset]",
+          "label": "Name and save a reusable correction"
+        }
+      ],
+      "region": "[data-workspace-tool=pose-studio]"
+    },
+    {
+      "id": "character-gestures",
+      "file": "character-gestures.png",
+      "caption": "Search or choose Communication",
+      "targets": [
+        {
+          "selector": "[data-preset-category]",
+          "label": "Search or choose Communication"
+        }
+      ],
+      "region": "[data-workspace-tool=animation-presets]"
+    },
+    {
+      "id": "character-gesture-apply",
+      "file": "character-gesture-apply.png",
+      "caption": "Preview / Apply a timed gesture",
+      "targets": [
+        {
+          "selector": "[data-preset-apply]",
+          "label": "Preview / Apply a timed gesture"
+        }
+      ],
+      "region": "[data-workspace-tool=animation-presets]"
+    },
+    {
+      "id": "character-travel",
+      "file": "character-travel.png",
+      "caption": "Travel to Point: destination, gait and duration",
+      "targets": [
+        {
+          "selector": "#walk-duration",
+          "label": "Travel to Point: destination, gait and duration"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "character-facing",
+      "file": "character-facing.png",
+      "caption": "Body facing and camera direction",
+      "targets": [
+        {
+          "selector": "#show-facing",
+          "label": "Body facing and camera direction"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "character-chair",
+      "file": "character-chair.png",
+      "caption": "Choose the real chair and preview its approach",
+      "targets": [
+        {
+          "selector": "#chair-sequence [data-chair]",
+          "label": "Choose the real chair and preview its approach"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "character-waypoints",
+      "file": "character-waypoints.png",
+      "caption": "Travel Path: show and edit numbered waypoints",
+      "targets": [
+        {
+          "selector": "#path-show",
+          "label": "Travel Path: show and edit numbered waypoints"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "character-follow",
+      "file": "character-follow.png",
+      "caption": "Body heading and follow-camera controls",
+      "targets": [
+        {
+          "selector": "#path-follow",
+          "label": "Body heading and follow-camera controls"
+        }
+      ],
+      "region": ".inspector"
+    },
+    {
+      "id": "timeline-main",
+      "file": "timeline-main.png",
+      "caption": "Playhead, keys, tracks and Editing Panels",
+      "targets": [
+        {
+          "selector": ".timeline-header",
+          "label": "Playhead, keys, tracks and Editing Panels"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "timeline-aids",
+      "file": "timeline-aids.png",
+      "caption": "Ghost Poses and Motion Trail",
+      "targets": [
+        {
+          "selector": "[data-aid=ghosts]",
+          "label": "Ghost Poses and Motion Trail"
+        }
+      ],
+      "region": "[data-workspace-tool=animation-tools]"
+    },
+    {
+      "id": "timeline-dope",
+      "file": "timeline-dope.png",
+      "caption": "Dope Sheet: transform keys",
+      "targets": [
+        {
+          "selector": "[data-key-view=dope]",
+          "label": "Dope Sheet: transform keys"
+        }
+      ],
+      "region": "#animation-key-editor"
+    },
+    {
+      "id": "timeline-graph",
+      "file": "timeline-graph.png",
+      "caption": "Graph Editor: choose a transform axis",
+      "targets": [
+        {
+          "selector": "[data-key-channel]",
+          "label": "Graph Editor: choose a transform axis"
+        }
+      ],
+      "region": "#animation-key-editor"
+    },
+    {
+      "id": "speech-generate",
+      "file": "speech-generate.png",
+      "caption": "Local Windows speech generation only",
+      "targets": [
+        {
+          "selector": "#generate-speech",
+          "label": "Local Windows speech generation only"
+        }
+      ],
+      "region": "[data-workspace-tool=speech-panel]"
+    },
+    {
+      "id": "speech-import",
+      "file": "speech-import.png",
+      "caption": "Import a recording in Speech & Captions",
+      "targets": [
+        {
+          "selector": "#import-speech",
+          "label": "Import a recording in Speech & Captions"
+        }
+      ],
+      "region": "[data-workspace-tool=speech-panel]"
+    },
+    {
+      "id": "speech-edit",
+      "file": "speech-edit.png",
+      "caption": "Assign speaker and edit source-relative captions",
+      "targets": [
+        {
+          "selector": ".speech-form [name=actorId]",
+          "label": "Assign speaker and edit source-relative captions"
+        }
+      ],
+      "region": "[data-workspace-tool=speech-panel]"
+    },
+    {
+      "id": "speech-apply",
+      "file": "speech-apply.png",
+      "caption": "Apply Speech saves this recording draft",
+      "targets": [
+        {
+          "selector": ".speech-form button[type=submit]",
+          "label": "Apply Speech saves this recording draft"
+        }
+      ],
+      "region": "[data-workspace-tool=speech-panel]"
+    },
+    {
+      "id": "speech-caption-style",
+      "file": "speech-caption-style.png",
+      "caption": "Caption Style / Pacing",
+      "targets": [
+        {
+          "selector": "#caption-pacing",
+          "label": "Caption Style / Pacing"
+        }
+      ],
+      "region": "[data-workspace-tool=speech-panel]"
+    },
+    {
+      "id": "preview-open",
+      "file": "preview-open.png",
+      "caption": "Preview in New Window",
+      "targets": [
+        {
+          "selector": "#preview-window",
+          "label": "Preview in New Window"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "movie-options",
+      "file": "movie-options.png",
+      "caption": "Choose camera, output size, range and sound",
+      "targets": [
+        {
+          "selector": "#native-movie [name=camera]",
+          "label": "Choose camera, output size, range and sound"
+        }
+      ],
+      "region": "#native-movie"
+    },
+    {
+      "id": "movie-preview",
+      "file": "movie-preview.png",
+      "caption": "Preview Camera before exporting",
+      "targets": [
+        {
+          "selector": "#native-movie [data-preview-button]",
+          "label": "Preview Camera before exporting"
+        }
+      ],
+      "region": "#native-movie"
+    },
+    {
+      "id": "movie-export",
+      "file": "movie-export.png",
+      "caption": "Export Movie",
+      "targets": [
+        {
+          "selector": "#native-movie [data-start]",
+          "label": "Export Movie"
+        }
+      ],
+      "region": "#native-movie"
+    },
+    {
+      "id": "contact-tags",
+      "file": "contact-tags.png",
+      "caption": "Advanced contact: tag a real surface",
+      "targets": [
+        {
+          "selector": "[data-tag-owner]",
+          "label": "Advanced contact: tag a real surface"
+        }
+      ],
+      "region": "[data-workspace-tool=contact-studio]"
+    },
+    {
+      "id": "contact-activity",
+      "file": "contact-activity.png",
+      "caption": "Choose activity, character, object and grip",
+      "targets": [
+        {
+          "selector": "#contact-studio [name=mode]",
+          "label": "Choose activity, character, object and grip"
+        }
+      ],
+      "region": "[data-workspace-tool=contact-studio]"
+    },
+    {
+      "id": "contact-check",
+      "file": "contact-check.png",
+      "caption": "Check contact, preview, then apply",
+      "targets": [
+        {
+          "selector": "[data-contact-check]",
+          "label": "Check contact, preview, then apply"
+        }
+      ],
+      "region": "[data-workspace-tool=contact-studio]"
+    },
+    {
+      "id": "timeline-context",
+      "file": "timeline-context.png",
+      "caption": "Right-click a bar: edit, split, duplicate or delete",
+      "targets": [
+        {
+          "selector": "#timeline-context-menu",
+          "label": "Right-click a bar: edit, split, duplicate or delete"
+        }
+      ],
+      "region": "#timeline-context-menu"
+    }
+  ]
+}

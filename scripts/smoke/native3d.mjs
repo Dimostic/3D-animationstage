@@ -1,3 +1,4 @@
+import {captureTutorialPictures} from './native3d-tutorial-pictures.mjs';
 import {checkTutorials} from './native3d-tutorials.mjs';
 import {checkGestures} from './native3d-gestures.mjs';
 import {checkPoseStudio} from './native3d-pose-studio.mjs';
@@ -71,7 +72,8 @@ try{
     await installWebGLCounter(page);
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/studio3d/index.html`);
     await page.waitForFunction(()=>window.Native3D?.project?.nodes.length===11,null,{timeout:60000});
-    if(process.argv.includes('--tutorials-only')){await checkTutorials(page);assert.deepEqual(errors,[]);
+    if(process.argv.includes('--capture-tutorial-pictures')){await captureTutorialPictures(page);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--tutorials-only')){await checkTutorials(page);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--gestures-only')){await runWorkspaceCheck(page,checkGestures);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-studio-only')){await runWorkspaceCheck(page,checkPoseStudio);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);

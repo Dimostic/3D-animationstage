@@ -1,0 +1,52 @@
+# Maintaining the tutorial control pictures
+
+The eight tutorial pages use actual native-editor browser captures, with
+temporary yellow DOM outlines and labels showing the control to click. They
+are example projects, not the user's project and not AI-generated UI mockups.
+Pictures are static references, not live video or automatically synchronized
+views of a user's workspace. Captions explain state-dependent controls.
+
+In particular, **Edit Start View** is inside Camera Studio after creating or
+choosing a shot, and is hidden for **Cut / hold Finish view**. The camera guide
+shows these states separately, plus editing/capture, timing, preview and save.
+The editor also explains the current state and offers **Show Start / Finish
+controls** for moving shots. Start view (preview) and Edit Start View (compose)
+are different buttons.
+
+To intentionally refresh the screenshots after changing the interface:
+
+```sh
+npm run build
+node scripts/smoke/native3d.mjs --capture-tutorial-pictures
+node scripts/link-tutorial-pictures.mjs
+npm run build
+node scripts/smoke/native3d.mjs --tutorials-only
+node scripts/smoke/native3d.mjs --camera-studio-only
+```
+
+Use `npm.cmd` on Windows. Do not build while a browser smoke/capture run is
+still using `dist/`. The capture command creates an isolated browser and native
+fixtures, follows real interface controls, and writes tracked PNGs plus
+`assets/studio3d/tutorials/pictures/manifest.json`. It records the viewport,
+capture time, target selectors, callout text and image captions. It makes no
+VPS requests and uses no user projects or beta credentials. Review the pictures
+visually before committing them. A changed selector fails capture rather than
+inventing a picture of a nonexistent control.
+
+The link script maps pictures to numbered steps and relevant explanatory cards,
+and can be rerun without duplicating figures. Update that map when adding or
+reordering tutorial steps. It fails on a missing capture or changed step count.
+Not every picture needs a unique step: a control group can explain more than
+one adjacent action. The manifest also retains useful reference captures.
+
+Pictures load lazily in lessons. Enlarge picture opens an accessible modal;
+Actual size enables scrolling over native-size labels, Fit picture scales it
+back, and Escape or Close returns focus to the opener. The original camera
+practice scene and schematic remain separate, labelled demonstrations.
+
+Normal smoke tests and deploys only validate the checked-in pictures and pages;
+they never regenerate source assets during validation. The tutorial checks cover
+all lesson routes/assets/anchors, pictures on numbered steps, enlargement,
+keyboard closing, mobile layout, search, both demonstrations and editor-state
+isolation. The camera regression separately checks empty, cut and moving-shot
+discovery states.
