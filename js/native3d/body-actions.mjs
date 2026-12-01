@@ -1,0 +1,107 @@
+import {Vector3} from 'three';
+export const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10);};
+const hold=p=>smooth(p/.28)*smooth((1-p)/.28);
+const definitions=[
+ ['squat','Squat and rise','Fitness','squat',true,4],
+ ['squat-hold','Squat with a hold','Fitness','squat-hold',true,6],
+ ['jump','Jump and land','Fitness','jump',true,3],
+ ['star-jump','Star jump','Fitness','star-jump',true,3],
+ ['jumping-jacks','Jumping jacks','Fitness','jacks',true,6],
+ ['bow','Bow from the waist','Body & waist','bow',true,4],
+ ['deep-bow','Deep bow and rise','Body & waist','deep-bow',true,5],
+ ['bend-forward','Bend forward and return','Body & waist','bend',true,5],
+ ['kick-right','Kick forward: right leg','Fitness','kick-right',true,3],
+ ['kick-left','Kick forward: left leg','Fitness','kick-left',true,3],
+ ['lunge-right','Lunge: right leg forward','Fitness','lunge-right',true,5],
+ ['lunge-left','Lunge: left leg forward','Fitness','lunge-left',true,5],
+ ['kneel','Kneel and rise','Resting','kneel',true,6],
+ ['sit-floor','Sit on the floor and rise','Resting','floor-sit',true,7],
+ ['lie-back','Lie on back and rise','Resting','lie-back',true,8],
+ ['lie-front','Lie face down and rise','Resting','lie-front',true,8],
+ ['sleep-side','Sleep on side and rise','Resting','sleep-side',true,10],
+ ['sleep-back','Sleep on back and rise','Resting','sleep-back',true,10],
+ ['waist-twist-left','Turn waist to the left','Body & waist','twist-left',true,4],
+ ['waist-twist-right','Turn waist to the right','Body & waist','twist-right',true,4],
+ ['side-stretch-left','Side stretch: left','Fitness','stretch-left',true,5],
+ ['side-stretch-right','Side stretch: right','Fitness','stretch-right',true,5],
+ ['dance-sway','Gentle dance: knees and waist','Fitness','dance',true,6],
+ ['thinking-right','Thinking: right hand at chin','Everyday actions','thinking-right',false,5],
+ ['thinking-left','Thinking: left hand at chin','Everyday actions','thinking-left',false,5],
+ ['phone-call-right','Phone call: right ear','Everyday actions','phone-right',false,6],
+ ['phone-call-left','Phone call: left ear','Everyday actions','phone-left',false,6],
+ ['phone-ready-right','Raise hand towards right ear','Everyday actions','phone-ready-right',false,4],
+ ['phone-ready-left','Raise hand towards left ear','Everyday actions','phone-ready-left',false,4],
+ ['hands-on-shoulders','Hands on own shoulders','Everyday actions','shoulders',false,5],
+ ['hands-on-hips','Hands on hips','Everyday actions','hips',false,5],
+ ['fold-arms','Fold arms across chest','Everyday actions','fold',false,5],
+ ['handshake-right','Handshake gesture: right hand','Social gestures','handshake-right',false,5],
+ ['handshake-left','Handshake gesture: left hand','Social gestures','handshake-left',false,5],
+ ['read-book','Read a book: pose','Everyday actions','read',false,6],
+ ['drink-right','Drink: right hand','Everyday actions','drink-right',false,5],
+ ['drink-left','Drink: left hand','Everyday actions','drink-left',false,5],
+ ['eat-right','Eat: right hand','Everyday actions','eat-right',false,5],
+ ['write-right','Write: right hand','Everyday actions','write-right',false,6],
+ ['write-left','Write: left hand','Everyday actions','write-left',false,6],
+ ['clap','Clap gesture','Social gestures','clap',false,5]
+];
+export const bodyActions=definitions.map(([id,name,category,profile,fullBody,duration])=>({id,name,category,profile,fullBody,head:true,minDuration:fullBody?(['lie-back','lie-front','sleep-side','sleep-back','floor-sit','kneel'].includes(profile)?4:1.5):1,defaults:{duration},hint:(fullBody?'Legs, waist and body movement with floor support. Unlink a chair first. ':'An upper-body pose; works standing or seated. ')+(profile.startsWith('handshake')?'Single-character gesture: position a partner manually; no automatic hand-to-hand contact. ':profile.startsWith('phone')||['read','drink-right','drink-left','eat-right','write-right','write-left'].includes(profile)?'Pose only: attach your chosen prop separately. ':'')+'Eases in, holds/moves, then returns to neutral. Extend Duration for a longer hold.'}));
+const catalog=new Map(bodyActions.map(a=>[a.id,a]));
+export const bodyActionDefinition=id=>catalog.get(id);
+export function bodyActionSample(id,p){
+ const d=catalog.get(id);if(!d)return null;const w=hold(p),joints={},sample={weight:w,joints,rotation:[0,0,0],lift:0,wholeFloor:false,sleep:0};
+ const joint=(name,x=0,y=0,z=0)=>joints[name]=[x,y,z];
+ const leg=(side,hip,knee,foot,roll=0)=>{joint('upperleg01_'+side,hip,0,roll);joint('lowerleg01_'+side,knee);joint('foot_'+side,foot);};
+ const h=d.profile;let arms=null;
+ if(h==='squat'||h==='squat-hold'){const v=h==='squat'?Math.sin(Math.PI*smooth(p))**2:w;leg('L',-54*v,108*v,-54*v);leg('R',-54*v,108*v,-54*v);joint('spine05',16*v);arms={profile:'balance',weight:v};}
+ else if(['jump','star-jump','jacks'].includes(h)){
+  const q=h==='jacks'?(p*2)%1:p,air=smooth((q-.22)/.18)*(1-smooth((q-.60)/.18)),crouch=(smooth(q/.13)*(1-smooth((q-.13)/.16))+smooth((q-.74)/.12)*(1-smooth((q-.86)/.14)))*.65,open=h==='jump'?0:Math.sin(Math.PI*air/2)*w;
+  sample.lift=.30*air;for(const side of ['L','R'])leg(side,-30*crouch,60*crouch,-30*crouch,(side==='L'?-1:1)*16*open);joint('spine05',6*crouch);arms={profile:h==='jump'?'jump-arms':'star-arms',weight:h==='jump'?air:open};
+ }
+ else if(['bow','deep-bow','bend'].includes(h)){joint('spine05',(h==='bow'?32:h==='deep-bow'?58:48)*w);joint('head',-8*w);arms={profile:'low',weight:w};}
+ else if(h.startsWith('kick')){const v=hold(p),side=h.endsWith('left')?'L':'R',t=smooth((p-.12)/.25)*(1-smooth((p-.62)/.23));leg(side,-68*t,30*t*(1-smooth((p-.3)/.15)),-6*t);joint('spine05',-7*v);arms={profile:'balance',weight:w};}
+ else if(h.startsWith('lunge')){const side=h.endsWith('left')?'L':'R',other=side==='L'?'R':'L';leg(side,-65*w,100*w,-35*w);leg(other,18*w,25*w,-43*w);joint('spine05',8*w);arms={profile:'balance',weight:w};}
+ else if(h==='kneel'||h==='floor-sit'){for(const side of ['L','R'])leg(side,(h==='kneel'?-18:-100)*w,(h==='kneel'?125:140)*w,-25*w);joint('spine05',h==='kneel'?5*w:15*w);sample.wholeFloor=true;arms={profile:'low',weight:w};}
+ else if(['lie-back','lie-front','sleep-side','sleep-back'].includes(h)){
+  const edge=Math.min(p,1-p),settle=smooth((edge-.12)/.22),prepare=smooth(edge/.12)*(1-smooth((edge-.18)/.16)),curl=h==='sleep-side'?settle:0;
+  sample.rotation=h==='sleep-side'?[0,0,90*settle]:[(h==='lie-front'?90:-90)*settle,0,0];
+  for(const side of ['L','R'])leg(side,-55*curl-50*prepare,105*curl+100*prepare,-25*curl-40*prepare);joint('spine05',12*curl+12*prepare);joint('head',5*curl);sample.wholeFloor=true;sample.sleep=h.startsWith('sleep')?settle:0;arms={profile:h==='sleep-side'?'sleep-hands':'low',weight:w};
+ }
+ else if(h.startsWith('twist'))joint('spine05',0,(h.endsWith('left')?25:-25)*w);
+ else if(h.startsWith('stretch')){joint('spine05',0,0,(h.endsWith('left')?-18:18)*w);arms={profile:'stretch',weight:w};}
+ else if(h==='dance'){const beat=Math.sin(p*Math.PI*4)*w;for(const side of ['L','R'])leg(side,-10*w,20*w,-10*w);joint('spine05',0,8*beat,5*beat);arms={profile:'dance',weight:w};}
+ else arms={profile:h,weight:w};
+ sample.arms=arms;return sample;
+}
+
+export function applyBodyAction(entry,id,p,heldHand=null){
+ const d=catalog.get(id),s=bodyActionSample(id,p);if(!d||!s||s.weight<1e-8)return;
+ const {actor,root}=entry;if(d.fullBody)actor.poseBody(s);
+ const a=s.arms;if(!a||a.weight<1e-8)return;
+ const rotation=d.profile.startsWith('sleep')?actor.bodyFrame().rotation:root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x,world=v=>new Vector3(...v).multiplyScalar(scale).applyQuaternion(rotation),profile=a.profile,beat=Math.sin(p*Math.PI*4);
+ for(const hand of ['right','left']){
+  if(hand===heldHand)continue;
+  const side=hand==='left'?1:-1,suffix=hand==='left'?'left':'right',single=/(right|left)$/.test(profile);if(single&&!profile.endsWith(suffix))continue;
+  let target,normal=[0,1,0],offset=[side*.06,-.32,.25],shape='open',fingerDirection=[0,0,1];
+  if(profile.startsWith('thinking')){target=actor.socket('face',[side*.025,-.12,.03]).point;normal=[0,0,-1];shape='soft-fist';}
+  else if(profile.startsWith('phone')){target=actor.socket(hand+'Ear',[side*(profile.includes('ready')?.10:.045),-.015,.015]).point;normal=[-side,0,0];shape='phone';fingerDirection=[0,-1,0];}
+  else if(profile==='shoulders'){target=actor.socket((hand==='left'?'right':'left')+'Shoulder',[0,.005,.035]).point;normal=[0,-1,0];fingerDirection=[0,0,-1];shape='rest';}
+  else if(profile==='hips'){target=actor.socket(hand+'Pocket',[side*.035,.09,-.03]).point;normal=[-side,0,0];}
+  else if(profile==='fold'){offset=[-side*.24,-.19,.20+(hand==='left'?.04:0)];normal=[0,0,-1];}
+  else if(profile.startsWith('handshake')){offset=[side*.025,-.22+beat*.014,.36];normal=[-side,0,0];shape='soft-fist';}
+  else if(profile==='read'){offset=[-side*.11,-.21,.30];normal=[0,1,0];}
+  else if(profile.startsWith('drink')||profile.startsWith('eat')){target=actor.socket('face',[side*.045,-.01,.075]).point;normal=[-side,0,0];shape=profile.startsWith('drink')?'soft-fist':'point';}
+  else if(profile.startsWith('write')){offset=[side*.03+beat*.012,-.37,.35];normal=[0,-1,0];shape='point';}
+  else if(profile==='clap'){offset=[-side*(.12+.025*Math.cos(p*Math.PI*8)),-.15,.32];normal=[-side,0,0];}
+  else if(profile==='balance'){offset=[side*.04,-.18,.37];normal=[0,-1,0];}
+  else if(profile==='jump-arms'){offset=[side*.03,.05,.27];normal=[0,0,1];}
+  else if(profile==='star-arms'||profile==='stretch'){offset=[side*.12,.27,.13];normal=[0,0,1];}
+  else if(profile==='dance'){offset=[side*.09,-.21+side*beat*.025,.28];}
+  else if(profile==='sleep-hands'){target=actor.socket('face',[side*.015,-.06,.035+(hand==='left'?.025:0)]).point;normal=[0,0,-1];shape='rest';fingerDirection=[0,1,0];}
+  else if(profile==='low'){continue;}
+  target??=actor.socket(hand+'Shoulder').point.add(world(offset));
+  actor.prepareContactHands('palm',.05,[hand],a.weight);
+  actor.reachHand(hand,target,world(normal).normalize(),'palm',.05,{bounded:true,prepared:true,weight:a.weight,fingerDirection:world(fingerDirection).normalize()});
+  actor.gestureHand(hand,shape,a.weight,beat);
+ }
+ if(s.wholeFloor)actor.groundBody(true);
+}

@@ -1,5 +1,32 @@
 # Porting between studios
 
+## Full-body / everyday preset expansion and speech motion
+
+Reviewed through the read-only reference command at pinned commit
+`6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd`:
+`js/joint-armature-panel.js` (squat, kick, jump, bow, think, phone and daily
+activity poses/movements), `js/joint-armature-core.js` (full-body/resting/core,
+phone/face contact, handshake and utility semantic catalog), and
+`js/joint-universal-char.js` (shared named pose/movement catalogue selection).
+Intent, naming, categories and staged neutral/pose transitions are adapted.
+SVG angles, pixel offsets, front/side layer orders, semantic view swapping and
+2D contact solvers are not copied into the 3D runtime.
+
+Native `body-actions.mjs` adds 41 action definitions and stateless joint/hand
+samples. The native adapter in `realistic-3d-renderer.mjs` evaluates body/leg
+rotations and measured skin/shoe support. Native speech motion is smoothed
+separately from mouth visemes; authored gestures/gaze blend at their boundaries.
+No renderer in a sibling workspace, automatic source sync, hosting target or
+new runtime dependency on the 2D project is introduced.
+
+New regression: `scripts/smoke/native3d-body-actions.mjs`, exposed by
+`--body-actions-only` and included in the full local/future authorized hosted
+checks. It covers both rigs/outfits, floor support, seated everyday actions,
+knee/waist/jump/lying movement, neutral recovery, reverse seeking, audio-driven
+arm continuity and gesture priority, preset UI/Undo, save/reopen and movie frames.
+The existing gesture regression also checks fine frame-to-frame arm continuity.
+See [workflows and explicit contact limits](native-body-actions.md).
+
 Baseline: Animation Stage release 20261122c, commit 6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd. This is a source snapshot, not a link or merge subscription.
 
 | Concern | Start here in this workspace |

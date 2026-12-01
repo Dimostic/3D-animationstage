@@ -1,3 +1,4 @@
+import {checkBodyActions} from './native3d-body-actions.mjs';
 import {checkPlaybackClarity} from './native3d-playback-clarity.mjs';
 import {checkCameraAlign} from './native3d-camera-align.mjs';
 import {captureTutorialPictures} from './native3d-tutorial-pictures.mjs';
@@ -75,6 +76,7 @@ try{
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/studio3d/index.html`);
     await page.waitForFunction(()=>window.Native3D?.project?.nodes.length===11,null,{timeout:60000});
     if(process.argv.includes('--capture-tutorial-pictures')){await captureTutorialPictures(page);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--body-actions-only')){await runWorkspaceCheck(page,checkBodyActions);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--playback-clarity-only')){await runWorkspaceCheck(page,checkPlaybackClarity);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--camera-align-only')){await runWorkspaceCheck(page,checkCameraAlign);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--tutorials-only')){await checkTutorials(page);assert.deepEqual(errors,[]);
@@ -227,6 +229,7 @@ try{
     await runWorkspaceCheck(page,checkPoseStudio);
     await runWorkspaceCheck(page,checkContactQuality);
     await runWorkspaceCheck(page,checkTableContact);
+    await runWorkspaceCheck(page,checkBodyActions);
     await runWorkspaceCheck(page,checkPlaybackClarity);
     await runWorkspaceCheck(page,checkCameraAlign);
     await runWorkspaceCheck(page,checkCameraStudio);

@@ -1,5 +1,11 @@
 # Animation Stage 3D
 
+**Full-body & everyday presets** adds 41 character actions, including squats,
+jumps, waist bows/twists, kicks, lunges, kneeling, floor sitting, lying/sleeping,
+thinking, phone calls and social gestures. Speech arm motion is smoothed
+independently of lip sync and blends with authored gestures. Open **Editing
+Panels → Animation Presets**. See [body actions](docs/native-body-actions.md).
+
 **Align with Camera** above the stage matches the working perspective to the
 camera at the playhead. Orbit, pan or zoom freely afterward; click again to
 restore alignment. Saved camera animation is unchanged.

@@ -1,4 +1,5 @@
 import {characterGestures} from './character-gestures.mjs';
+import {bodyActions} from './body-actions.mjs';
 import {activityKits} from './activity-kits.mjs';
 import {contactModes,interactionNames} from './interaction-data.mjs';
 import {sampleTransform,actionTrack,validateProject} from './project.mjs';
@@ -6,6 +7,7 @@ import {keyEditReason} from './keyframe-tools.mjs';
 
 export const animationPresets=[
  ...characterGestures.map(g=>({...g,type:"action",target:"character",action:g.id})),
+ ...bodyActions.map(g=>({...g,type:'action',target:'character',action:g.id})),
  ...activityKits.map(k=>({id:'kit-'+k.id,name:k.name,category:'Simple Activity Kits',type:'kit',target:'either',kitId:k.id,hint:k.hint})),
  ...contactModes.map(mode=>({id:'contact-'+mode,name:interactionNames[mode],category:'Guided contact & transfer',type:'interaction',target:'either',mode,guided:true,hint:'Tag actual grip and destination surfaces. Check reach, floor clearance and body contact before applying.'})),
  ...[['hold','Hold object'],['carry','Carry object'],['push','Push object'],['pull','Pull / drag object'],['brace','Hands on stationary object'],['release','Release object at current pose']].map(([mode,name])=>({id:'interact-'+mode,name,category:'Object interactions',type:'interaction',target:'either',mode:mode==='hold'?'support':mode,guided:mode!=='release',hint:'Choose a character and object in Object Interactions; preview contact before applying.'})),
@@ -41,6 +43,7 @@ export const animationPresets=[
 export function presetReason(project,node,preset){
  if(!node)return 'Select a character or object first.';
  if(preset.target==='character'&&node.kind!=='character')return 'Select a character.';
+ if(preset.fullBody&&node.seat)return 'Unlink the chair before using a full-body preset. Seated characters can use Everyday actions and communication gestures.';
  if(preset.target==='object'&&['character','camera','light'].includes(node.kind))return 'Select a prop, shape, text, drawing or group.';
  if(['camera','light'].includes(node.kind))return 'Use Camera Studio or the light controls for this selection.';
  for(let n=node;n;n=project.nodes.find(o=>o.id===n.parent))if(n.locked)return 'Unlock this selection or its parent group first.';
@@ -56,6 +59,7 @@ export function planAnimationPreset(project,nodeId,presetId,options={}){
  options={...preset.defaults,...options};
  const {start=0,duration=2,extend=true,replace=false,axis=1,distance=1,angle=90,factor=1.15,easing='easeInOut'}=options,end=start+duration;
  if(!Number.isFinite(start)||!Number.isFinite(duration)||start<0||duration<.1||end>600||!['linear','easeIn','easeOut','easeInOut'].includes(easing))throw Error('Choose valid timing within 0–600 seconds.');
+ if(preset.minDuration&&duration<preset.minDuration)throw Error('Allow at least '+preset.minDuration+' seconds for '+preset.name.toLowerCase()+'.');
  if(end>p.duration&&!extend)throw Error('Enable Extend scene to fit, or shorten the preset.');
  if(preset.type==='action'){
   const clips=structuredClone(actionTrack(n,p.duration)),overlap=c=>c.start<end-1e-6&&c.start+c.duration>start+1e-6;

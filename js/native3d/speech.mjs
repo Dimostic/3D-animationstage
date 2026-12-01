@@ -29,24 +29,32 @@ export function analyseSpeech(buffer){
     }
     return cues;
 }
+// Integrate a triangular 360 ms window over cue energy. Body motion must not
+// track individual mouth shapes. Sampling is stateless for scrubbing/export.
+export function speechMotionEnergy(asset,time){
+ const r=.18,F=x=>x<0?x+x*x/(2*r):x-x*x/(2*r),cues=asset.cues;let lo=0,hi=cues.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(cues[m].end<=time-r)lo=m+1;else hi=m;}
+ let energy=0;for(let i=lo;i<cues.length&&cues[i].start<time+r;i++){const c=cues[i],a=Math.max(-r,c.start-time),b=Math.min(r,c.end-time);if(b>a)energy+=(F(b)-F(a))/r*clamp((VISEMES[c.viseme].jaw||0)*c.strength*2);}
+ return clamp(energy);
+}
 export function speechFrame(asset,time,performance=false){
     if(time<0||time>=asset.duration)return null;
     const cues=asset.cues;let low=0,high=cues.length-1,index=-1;
     while(low<=high){const mid=(low+high)>>1;if(cues[mid].start<=time){index=mid;low=mid+1;}else high=mid-1;}
-    const cue=cues[index];if(!cue||time>=cue.end)return {jaw:0,wide:0,round:0,press:0,upper:0,lower:0};
+    const cue=cues[index]&&time<cues[index].end?cues[index]:{start:time,end:time,viseme:'rest',strength:0};
     const frame={};for(const key of Object.keys(VISEMES.rest))frame[key]=(VISEMES[cue.viseme][key]||0)*cue.strength;
     const before=cues[index-1],blend=clamp((time-cue.start)/.025);
     if(blend<1)for(const key of Object.keys(frame))frame[key]=(before&&before.end>=cue.start-.001?(VISEMES[before.viseme][key]||0)*before.strength:0)*(1-blend)+frame[key]*blend;
     const tail=clamp((asset.duration-time)/.04);for(const key of Object.keys(frame))frame[key]*=tail;
     frame.viseme=cue.viseme;frame.tongue=cue.viseme==='L'?cue.strength:0;
-    if(performance){const e=clamp(frame.jaw*2);Object.assign(frame,{blink:Math.max(0,1-Math.abs((time%3.7)-3.5)/.1),nod:Math.sin(time*3)*.22*e,handA:Math.max(0,Math.sin(time*2.7))*.28*e,handB:Math.max(0,Math.sin(time*2.7+1.7))*.24*e,brow:.1*e,smile:.08*e});}
+    if(performance){const e=speechMotionEnergy(asset,time);Object.assign(frame,{blink:Math.max(0,1-Math.abs((time%3.7)-3.5)/.1),nod:Math.sin(time*2)*.16*e,handA:(1-Math.cos(time*1.8))*.09*e,handB:(1-Math.cos(time*1.8+1.7))*.075*e,brow:.1*e,smile:.08*e});}
     return frame;
 }
 export function speechAt(project,time,solo=null){
     const frames=new Map(),captions=[];
     for(const clip of project.speech||[]){if(solo&&clip.id!==solo)continue;const local=time-clip.start;if(local<0||local>=clipDuration(clip))continue;
         const source=local+clip.sourceStart,asset=project.assets[clip.assetId];
-        if(clip.actorId)frames.set(clip.actorId,speechFrame(asset,source,clip.performance));
+        if(clip.actorId){const frame=speechFrame(asset,source,clip.performance);if(frame&&clip.performance){const smooth=t=>{t=clamp(t);return t*t*(3-2*t);},w=smooth(local/.4)*smooth((clipDuration(clip)-local)/.4);for(const key of ['handA','handB','nod','brow','smile'])frame[key]=(frame[key]||0)*w;}frames.set(clip.actorId,frame);}
         if(project.captionSettings.enabled)for(const cap of clip.captions)if(source>=cap.start&&source<cap.end){const actor=project.nodes.find(n=>n.id===clip.actorId);captions.push({clipId:clip.id,speaker:actor?.name||'Narration',text:captionText(cap,source,project.captionSettings)});}
     }return {frames,captions};
 }

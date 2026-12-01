@@ -997,6 +997,9 @@ export async function createWorldActor(id) {
         group,
         pose(config = {}, channels = {}, seat = null, speech = null) {
             state.externalDocument=true;
+            // Native body actions may rotate the whole rig; reset before each
+            // stateless sample so reverse seeks and later actions cannot inherit it.
+            state.actor.rotation.x=0;state.actor.rotation.z=0;
             group.updateWorldMatrix(true,true);
             state.externalSeatFrame=null;
             if(seat){const point=floor.worldToLocal(seat.floor.clone()),top=floor.worldToLocal(seat.top.clone()),forward=seat.forward.clone().transformDirection(floor.matrixWorld.clone().invert());state.externalSeatFrame={point,height:top.y-point.y,yaw:Math.atan2(forward.x,forward.z)};}
@@ -1031,7 +1034,21 @@ export async function createWorldActor(id) {
         },
         prepareContactHands(style='partial',width=.05,hands=['left','right'],strength=1,grasp=null,adjustment=null) {for(const arm of state.arms)if(hands.includes(arm.side==='L'?'left':'right'))prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width,strength,true,grasp,adjustment);group.updateMatrixWorld(true,true);},
         fitContactGrip(hand,center,axis,radius,strength=1,adjustment=null,normal=null){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));fitContactCylinder(state,arm,center,axis,radius,strength,pinchPaper,adjustment,normal);group.updateMatrixWorld(true);},
-        gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?[14,10,6][j]:shape==='point'?(f===1?0:[40,65,38][j]):shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
+        gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?[14,10,6][j]:shape==='point'?(f===1?0:[40,65,38][j]):shape==='phone'?(f===4?4:[35,55,30][j]):shape==='soft-fist'?[35,52,28][j]:shape==='rest'?[18,25,15][j]:shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
+        poseBody(sample){
+            for(const [name,angles]of Object.entries(sample.joints)){const bone=state.nodes.get(name);if(bone){bone.rotation.x+=radians(angles[0]);bone.rotation.y+=radians(angles[1]);bone.rotation.z+=radians(angles[2]);}}
+            state.actor.rotation.x+=radians(sample.rotation[0]);state.actor.rotation.z+=radians(sample.rotation[2]);group.updateWorldMatrix(true,true);
+            this.groundBody(sample.wholeFloor,sample.lift);
+        },
+        groundBody(wholeFloor=false,lift=0){
+            // Measure actual posed skin in the rig's floor coordinates. The
+            // scene node and its authored transform keys remain untouched.
+            const inverse=floor.matrixWorld.clone().invert(),vertex=new Vector3();let bottom=Infinity;
+            const measure=mesh=>{if(!mesh.isMesh||!mesh.geometry?.attributes.position)return;const matrix=new Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);for(let i=0;i<mesh.geometry.attributes.position.count;i++)bottom=Math.min(bottom,mesh.getVertexPosition(i,vertex).applyMatrix4(matrix).y);};
+            if(wholeFloor)state.actor.traverseVisible(measure);else measure(state.nodes.get('Shoes'));
+            if(Number.isFinite(bottom))state.actor.position.y+=state.ground-bottom;
+            state.actor.position.y+=lift*10;group.updateMatrixWorld(true);
+        },
         contactDrop(hands,targets){return neededContactDrop(hands.map(side=>state.arms.find(a=>a.side===(side==='left'?'L':'R'))),targets);},
         contactStandingReach(hands,targets,strength=1){
             const spine=state.nodes.get('spine05'),initial=spine.quaternion.clone();let best=0,bestError=Infinity;

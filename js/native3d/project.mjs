@@ -1,4 +1,5 @@
 import {characterGestures} from './character-gestures.mjs';
+import {bodyActions,bodyActionDefinition} from './body-actions.mjs';
 import {validatePoseData} from './pose-data.mjs';
 import {validateInteractions} from './interaction-data.mjs';
 import {validateHandContacts} from './hand-contact.mjs';
@@ -21,7 +22,7 @@ function interpolationRotation(rotation){
 export const FORMAT = 'animationstage-world';
 export const VERSION = 20;
 export const kinds = ['box','sphere','cylinder','plane','chair','table','document','emoji','text','character','camera','light','group','model','drawing'];
-export const actions = ['idle','walk','natural','stroll','strut','jog','run','wave','sit','stand','nod',...characterGestures.map(g=>g.id)];
+export const actions = ['idle','walk','natural','stroll','strut','jog','run','wave','sit','stand','nod',...characterGestures.map(g=>g.id),...bodyActions.map(g=>g.id)];
 export const grippableKinds=['document','box','sphere','cylinder','emoji','text','model','chair','table'];
 const clone = value => JSON.parse(JSON.stringify(value));
 const finite = (n,min,max) => typeof n === 'number' && Number.isFinite(n) && n>=min && n<=max;
@@ -90,6 +91,7 @@ export function validateProject(input) {
             last=k.time;
         }
         if(!n.action||!actions.includes(n.action.name)||!finite(n.action.start,0,p.duration)||!finite(n.action.duration,.1,600))throw Error('Invalid character action');
+        if(n.seat&&[n.action,...(n.actionClips||[])].some(c=>bodyActionDefinition(c.name)?.fullBody))throw Error('Unlink the chair before using a full-body action');
         if(n.actionClips!==undefined){
             if(n.kind!=='character'||!Array.isArray(n.actionClips)||n.actionClips.length>200)throw Error('Only characters can have action tracks (up to 200 clips)');
             let end=0;const clipIds=new Set();for(const clip of n.actionClips){if(clip?.activity!==undefined&&!['hold','carry','push','pull','brace','transfer'].includes(clip.activity))throw Error('Unknown object interaction label');if(!clip||!label(clip.id)||!clip.id||clipIds.has(clip.id)||!actions.includes(clip.name)||!finite(clip.start,Math.max(0,end-.000001),p.duration)||!finite(clip.duration,.1,p.duration)||clip.start+clip.duration>p.duration+.000001||n.seat&&['sit','stand'].includes(clip.name))throw Error('Actions on one character cannot overlap or exceed the scene; linked chairs control Sit/Stand');if(clip.travel!==undefined&&(!clip.travel||!['walk','natural','stroll','strut','jog','run'].includes(clip.name)||!vector(clip.travel.from)||!vector(clip.travel.to)))throw Error('Invalid travel target');if(clip.phase!==undefined&&(!Array.isArray(clip.phase)||clip.phase.length!==2||!clip.phase.every(v=>finite(v,0,1))||clip.phase[1]<=clip.phase[0]))throw Error('Invalid split animation phase');if(clip.travel)validateRoute(clip.travel);end=clip.start+clip.duration;clipIds.add(clip.id);}

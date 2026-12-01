@@ -1,6 +1,7 @@
 import {Vector3} from 'three';
+import {bodyActionDefinition} from './body-actions.mjs';
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-const envelope=p=>smooth(p/.18)*smooth((1-p)/.18);
+const envelope=p=>smooth(p/.32)*smooth((1-p)/.32);
 // Authored native 3D targets in metres, relative to each actual shoulder.
 // Adapted intent/timing, not SVG angles or view-specific 2D layer ordering.
 const definitions=[
@@ -50,7 +51,8 @@ const definitions=[
 export const characterGestures=definitions.map(([id,name,category,profile,hands,head])=>({id,name,category,profile,hands,head,defaults:{duration:hands==='alternate'?6:4},hint:'Native 3D '+name.toLowerCase()+'. Stationary upper-body movement; eases back to neutral. Also works on a linked seated character. No automatic speech or prop attachment.'}));
 const catalog=new Map(characterGestures.map(g=>[g.id,g]));
 export const gestureDefinition=id=>catalog.get(id);
-export const actionLabel=id=>catalog.get(id)?.name||id;
+export const gestureWeight=(id,p)=>catalog.has(id)?envelope(p):0;
+export const actionLabel=id=>catalog.get(id)?.name||bodyActionDefinition(id)?.name||id;
 export function gestureChannels(id,p){
  const d=catalog.get(id);if(!d)return {};const w=envelope(p),head=d.head||(['thank-you','acknowledge-response'].includes(id)?'agree':null),pitch=head==='agree'?Math.sin(p*Math.PI*4)*7:head==='up'?-12:head==='down'?14:head==='bow'?16:0,yaw=head==='no'?Math.sin(p*Math.PI*5)*17:head==='look'?Math.sin(p*Math.PI*2)*24:head==='left'?25:head==='right'?-25:0;
  return {realistic3DHeadPitch:pitch*w,realistic3DHeadYaw:yaw*w,realistic3DHeadRoll:head==='curious'?8*w:0};
@@ -59,7 +61,7 @@ export function gestureSample(id,p){
  const d=catalog.get(id);if(!d||d.hands==='none')return [];const result=[];
  for(const hand of d.hands==='both'||d.hands==='alternate'?['right','left']:[d.hands]){
   const phase=d.hands==='alternate'?(p-(hand==='left'?.5:0))*2:p,w=envelope(phase);if(w<=.00001)continue;
-  const beat=Math.sin(phase*Math.PI*6),out=hand==='left'?1:-1;let offset=[out*.10,-.27,.30],normal=[0,1,0],shape='open';
+  const beat=Math.sin(phase*Math.PI*4),out=hand==='left'?1:-1;let offset=[out*.10,-.27,.30],normal=[0,1,0],shape='open';
   switch(d.profile){
    case 'beats':offset=[out*.08,-.23+beat*.035,.30+beat*.025];break;
    case 'present':offset=[out*(.13+beat*.025),-.27,.32+beat*.025];break;

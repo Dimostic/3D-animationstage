@@ -1,4 +1,5 @@
-import {gestureDefinition,gestureChannels,applyCharacterGesture} from './character-gestures.mjs';
+import {gestureDefinition,gestureWeight,gestureChannels,applyCharacterGesture} from './character-gestures.mjs';
+import {bodyActionDefinition,bodyActionSample,applyBodyAction} from './body-actions.mjs';
 import {applyPoseCorrections,resetPoseCorrections} from './pose-data.mjs';
 import {checkContactDraft} from './contact-check.mjs';
 import {interactionPoseInfo,applyContactSequences,refreshCompletedBindings} from './interaction-runtime.mjs';
@@ -170,12 +171,14 @@ export class World {
                 if(a.name==='wave')channels.realistic3DWave=p;
                 if(a.name==='sit')channels.realistic3DSit=p;
                 if(a.name==='stand')channels.realistic3DSit=this.time<a.start?1:1-p;
-                if(a.name==='nod')channels.realistic3DHeadPitch=Math.sin(p*Math.PI*4)*12;Object.assign(channels,gestureChannels(a.name,p));e.gestureHead=!!gestureDefinition(a.name)?.head||['thank-you','acknowledge-response'].includes(a.name);
+                if(a.name==='nod')channels.realistic3DHeadPitch=Math.sin(p*Math.PI*4)*12;Object.assign(channels,gestureChannels(a.name,p));e.gestureHead=!!gestureDefinition(a.name)?.head||!!bodyActionDefinition(a.name)?.head||['thank-you','acknowledge-response'].includes(a.name);
                 let seat=null;
                 if(n.seat){const chair=this.entries.get(n.seat.chairId).root;seat={floor:chair.localToWorld(new THREE.Vector3()),top:chair.localToWorld(new THREE.Vector3(0,.4875,0)),forward:new THREE.Vector3(0,0,1).transformDirection(chair.matrixWorld)};channels.realistic3DSit=seatBlend(seatForActions(n),this.time);e.actionSample.sitting=channels.realistic3DSit;}
                 const guided=interactionPoseInfo(this,n.id);if(guided?.channels){const sitting=channels.realistic3DSit;for(const key of Object.keys(channels))delete channels[key];Object.assign(channels,guided.channels);if(sitting!==undefined)channels.realistic3DSit=sitting;}const held=hands.get(n.id),hand=held?.hand;
-                const voice=this.speechFrames.get(n.id);if(voice){const strength=n.lipSyncStrength??.65;voice.jaw*=strength;voice.lower*=strength;voice.upper*=Math.sqrt(strength);if(Number.isFinite(voice.tongue))voice.tongue*=strength;}
-                e.actor.pose({outfit:n.outfit||0,holdStyle:held?.gripStyle==='edge'?'edge':'palm',heldProp:hand==='left'?'documentLeft':hand==='right'?'documentRight':'none'},channels,seat,this.speechFrames.get(n.id)||null);if(!guided)applyCharacterGesture(e,a.name,p,hand);
+                const body=bodyActionSample(a.name,p),gestureBlend=Math.max(gestureWeight(a.name,p),body?.weight||0);e.gestureHeadWeight=e.gestureHead?gestureBlend:0;
+                let voice=this.speechFrames.get(n.id);if(voice){voice={...voice};const strength=n.lipSyncStrength??.65;voice.jaw*=strength;voice.lower*=strength;voice.upper*=Math.sqrt(strength);if(Number.isFinite(voice.tongue))voice.tongue*=strength;const free=guided?0:1-gestureBlend;voice.handA=(voice.handA||0)*free;voice.handB=(voice.handB||0)*free;if(e.gestureHead)voice.nod=(voice.nod||0)*(1-gestureBlend);}
+                if(body?.sleep)voice={...voice,blink:Math.max(voice?.blink||0,body.sleep)};
+                e.actor.pose({outfit:n.outfit||0,holdStyle:held?.gripStyle==='edge'?'edge':'palm',heldProp:hand==='left'?'documentLeft':hand==='right'?'documentRight':'none'},channels,seat,voice||null);if(!guided){applyBodyAction(e,a.name,p,hand);applyCharacterGesture(e,a.name,p,hand);}e.authoredGaze=['head','eye_L','eye_R'].map(name=>{const bone=e.actor.bone(name);return [bone,bone.quaternion.clone()];});
             }
             if(e.mixer){e.mixer.setTime(this.time);}
         }
@@ -218,7 +221,7 @@ export class World {
             if(n.gaze==='sceneCamera')point=this.shot.position.clone();
             if(n.gaze==='character'){const other=this.entries.get(n.gazeTarget);if(other?.actor&&visible(other.root))point=other.actor.bone('head').getWorldPosition(new THREE.Vector3());}
             if(n.gaze==='document'){const doc=[...(this.activeAttachments||[])].find(([,a])=>a.actorId===n.id);if(doc)point=this.entries.get(doc[0]).root.localToWorld(new THREE.Vector3(0,.1485,0));}
-            if(point&&!e.gestureHead&&![...(e.poseBase?.keys()||[])].some(b=>b.name==='head'||b.name.startsWith('neck')))e.actor.aim(point);
+            if(point&&!(e.gestureHeadWeight>=1)&&![...(e.poseBase?.keys()||[])].some(b=>b.name==='head'||b.name.startsWith('neck'))){const authored=e.authoredGaze||['head','eye_L','eye_R'].map(name=>{const bone=e.actor.bone(name);return [bone,bone.quaternion.clone()];});for(const [bone,q]of authored)bone.quaternion.copy(q);e.actor.aim(point);if(e.gestureHeadWeight)for(const [bone,q]of authored)bone.quaternion.slerp(q,e.gestureHeadWeight);e.root.updateMatrixWorld(true);}
         }
     }
     async play(){if(this.poseEditing)throw Error('Apply or cancel the Grip / Pose Studio preview before playback');this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();this.gripPreview=null;this.gripEditor?.finish();if(this.exporting)throw Error('Finish or cancel movie export before playback');if(this.playing||this.starting){this.stop();return;}const bounds=this.previewBounds();if(this.time<bounds.start||this.time>=bounds.end)this.seek(bounds.start);this.playbackOrigin=this.time;const token=++this.playRequest;this.starting=true;

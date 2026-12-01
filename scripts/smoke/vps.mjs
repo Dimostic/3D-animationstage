@@ -1,3 +1,4 @@
+import {checkBodyActions} from './native3d-body-actions.mjs';
 import {checkTutorials} from './native3d-tutorials.mjs';
 import {checkGestures} from './native3d-gestures.mjs';
 import {checkPoseStudio} from './native3d-pose-studio.mjs';
@@ -228,6 +229,7 @@ try {
     await runWorkspaceCheck(native,checkObjectInteractions);
     await runWorkspaceCheck(native,checkContactSequences);
     await runWorkspaceCheck(native,checkActivityKits);
+    await runWorkspaceCheck(native,checkBodyActions);
     await runWorkspaceCheck(native,checkGestures);
     await runWorkspaceCheck(native,checkPoseStudio);
     await runWorkspaceCheck(native,checkContactQuality);

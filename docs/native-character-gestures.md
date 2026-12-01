@@ -1,5 +1,12 @@
 # Native character gestures
 
+The library also includes **41 full-body and everyday actions**: legs, waist,
+floor resting, phone/thinking and social gestures. See
+[full-body presets](native-body-actions.md) for categories, timing and limits.
+The original 42 gestures below now use gentler entry/exit and fewer repeated
+beats. Automatic speech arm/head motion blends out while an authored gesture
+takes priority and returns smoothly at its end.
+
 Select Amaka or Tunde, open **Editing Panels → Animation Presets**, then choose
 a category. Set Start and Duration, preview the draft, then Apply. The normal
 character timeline shows a named bar: move/resize it, edit timing, copy, repeat,
