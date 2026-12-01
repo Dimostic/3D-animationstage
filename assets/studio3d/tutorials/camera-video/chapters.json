@@ -1,0 +1,79 @@
+{
+  "voice": "Microsoft Zira Desktop - English (United States)",
+  "narration": "Synthesized locally with the named Windows desktop voice.",
+  "chapters": [
+    {
+      "title": "Three camera views",
+      "text": "We will create a camera animation in the real Animation Stage 3D editor. The editor view is where you work. The camera monitor shows the audience framing. A saved camera shot controls what the movie sees. Pause this lesson whenever you want to try a step. The yellow cursor and click rings show exactly which control is used.",
+      "start": 0,
+      "duration": 26.143
+    },
+    {
+      "title": "Open Camera Studio",
+      "text": "Click Camera Studio above the stage. You can also open it from Editing Panels. The panel is scrollable and resizable. At first, there is no camera shot selected. This is why Edit Start View may not be visible. The message at the top explains how to reveal the controls.",
+      "start": 26.143,
+      "duration": 23.404
+    },
+    {
+      "title": "Create a camera move",
+      "text": "Click New Camera Move. Timing fields and two camera cards now appear. The first card is Start view. The second is Finish view. You can also load an existing shot with the Saved shot list. Creating a draft does not save a camera animation yet.",
+      "start": 49.547,
+      "duration": 21.83
+    },
+    {
+      "title": "Why Start can be hidden",
+      "text": "Look at the Movement menu. Cut or hold Finish view deliberately hides the Start card, because a cut has no movement between two endpoints. Choose Move Start to Finish to show both cards. Click Show Start and Finish controls to jump directly to Edit Start View. The small Start view preview button is a different control.",
+      "start": 71.377,
+      "duration": 24.809
+    },
+    {
+      "title": "Set timing and speed",
+      "text": "For this example, set Start to zero seconds and End to eight seconds. Set Move duration to five seconds. The camera will move for five seconds, then hold its Finish view for three seconds. Choose Gentle start and stop for a smooth transition. Longer movement duration makes a large change easier to follow.",
+      "start": 96.18599999999999,
+      "duration": 25.07
+    },
+    {
+      "title": "Compose and capture Start",
+      "text": "Click Edit Start View on the first card. Orbit, Pan and Zoom now adjust the working camera while the monitor follows your composition. Keep a wide view for this starting frame. Click Use Current Editor View on the Start card. This captures the composition into the draft. Editing the view and capturing the view are separate steps.",
+      "start": 121.256,
+      "duration": 25.562
+    },
+    {
+      "title": "Compose and capture Finish",
+      "text": "Scroll to the second card and click Edit Finish View. Move the cursor over the stage and zoom closer. You can pan or orbit to improve the composition. When the framing is right, click Use Current Editor View on the Finish card. Capture on this card, rather than accidentally replacing the Start view.",
+      "start": 146.818,
+      "duration": 23.614
+    },
+    {
+      "title": "Fine tune position and lens",
+      "text": "Expand Exact position, target and lens under the Finish card. These optional fields give precise control. In this example, set position X to zero, Y to one point six five, and Z to two. Set the look at target to zero, one point five, zero, and the lens to thirty eight degrees. The monitor shows the resulting face close up. Coordinates are metres.",
+      "start": 170.43200000000002,
+      "duration": 30.644
+    },
+    {
+      "title": "Inspect every frame",
+      "text": "Use Scrub this shot to inspect the transition. Start view and Finish view inspect the endpoints. The minus Frame and plus Frame buttons move by the chosen step rate. Play This Shot previews this draft. Refresh Storyboard creates five inspection pictures. If the move looks too fast, increase Move duration. Review framing throughout the move, not just at the end.",
+      "start": 201.07600000000002,
+      "duration": 30.122
+    },
+    {
+      "title": "Save the camera animation",
+      "text": "Scroll below the scrub controls and click Save Camera Move. When editing an existing saved shot, this button says Save Camera Changes. A purple camera bar now appears on the timeline. The unsaved draft message should clear. Previewing or capturing endpoints alone does not save the shot. Save Project separately to keep your editable scene file.",
+      "start": 231.19800000000004,
+      "duration": 28.102
+    },
+    {
+      "title": "Review the saved scene",
+      "text": "Click Preview Saved Scene, then use the main Play button to review all saved camera shots. In this example, the view moves from wide to close and then holds. You can select the purple bar to edit its timing or reopen Camera Studio. A new move can follow this shot; avoid unwanted gaps and match endpoints when you want continuous movement.",
+      "start": 259.3,
+      "duration": 26.076
+    },
+    {
+      "title": "Preview before export",
+      "text": "Use Preview in New Window to inspect an independent snapshot of your saved scene. For a movie, choose Movie video and audio, then Export. Select Scene camera and the output aspect ratio you checked in the monitor. Click Preview Camera before exporting. Current editor view is a different export option. Apply or save wanted drafts first. Keep the stage 3D project file for later editing.",
+      "start": 285.37600000000003,
+      "duration": 32.05
+    }
+  ],
+  "duration": 317.42600000000004
+}

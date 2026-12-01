@@ -4,6 +4,34 @@ Camera Studio now opens as a separate movable/resizable tool window; it no longe
 occupies the timeline scroll area. See [window controls](native-tool-windows.md).
 Its longer explanations are under Camera Studio help.
 
+Local playback improvements: the timeline's **Playback view** defaults to Auto,
+which follows saved shots, draft shots and active travel cameras during Play.
+Choose Working View to watch from a free editor perspective, or Scene Camera to
+always use the audience view. Preview windows keep their chosen camera mode.
+
+Shots now **Hold final view** after their bars end, until the next shot. This is
+the default for projects without an explicit after-shot setting as well. Camera
+Studio's **After camera shots** can restore **Return to scene / follow camera**.
+An active travel-follow camera still takes priority outside explicit shot bars.
+To postpone that takeover, extend the shot End and keep Move duration short.
+For example, Start 0, End 10, Move duration 1 zooms for one second then holds nine.
+Preview windows and scene-camera movie export use the same policy.
+
+**Scene length** changes total timeline duration with Apply length, Enter or field
+blur. A successful change updates the ruler and scrub maximum and supports Undo.
+Shortening never silently deletes content. A message beside the field identifies
+clips/keys extending beyond the proposed end; shorten/move them first. The
+requested value remains for correction while the saved length stays unchanged.
+View & Range → Set Out is a separate, non-destructive shorter preview range.
+
+**Align with Camera** above the stage copies the current scene camera position,
+direction and lens into the working perspective view. It uses the camera at the
+playhead, including active Camera Studio previews and travel follow cameras.
+Playback pauses; you can immediately orbit, pan, zoom and edit, then click it again
+to restore alignment. This does not save or change camera shots. The working view
+uses the stage's aspect ratio; Camera View / the monitor remains the reference for
+exact output framing at a chosen export ratio.
+
 Available in the production 3D workspace. Open **Camera Studio** above the stage, or select a
 camera bar → **Edit Start / Finish in Camera Studio**. Existing shot composer,
 timeline timing and camera-inspector controls remain available.

@@ -102,3 +102,4 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 .preset-grid>.preset-advanced{grid-column:1/-1}.preset-advanced>button{margin:4px}
 
 .camera-start-help{font-size:12px;line-height:1.5;padding:9px;border:1px solid #9b8050;border-radius:5px;color:#f5d693;background:#302a20}
+.scene-duration-status{flex-basis:100%;font-size:12px;line-height:1.5;color:#a8d7e9;overflow-wrap:anywhere}.scene-duration-status:empty{display:none}.scene-duration-status[data-error=true]{color:#ffb5a5}.playback-view-choice{display:flex;align-items:center;gap:5px;font-size:11px}.playback-view-choice select{max-width:190px}#duration[aria-invalid=true]{border-color:#ffb5a5}

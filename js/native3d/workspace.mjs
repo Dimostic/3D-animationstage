@@ -1,3 +1,4 @@
+import {mountScenePlayback} from './scene-playback-ui.mjs';
 import {mountPoseStudio} from './pose-studio-ui.mjs';
 import {mountActivityKits} from './activity-kits-ui.mjs';
 import {mountContactStudio} from './contact-studio-ui.mjs';
@@ -76,7 +77,7 @@ function refresh(){ $('#project-name').value=project.name;$('#duration').value=p
     sf.elements.background.value=project.background;sf.elements.ambient.value=project.ambient;sf.elements.fov.value=project.camera.fov;
     ['X','Y','Z'].forEach((a,i)=>sf.elements['viewer'+a].value=project.viewerStart.position[i]);sf.elements.viewerYaw.value=project.viewerStart.yaw*180/Math.PI;sf.elements.eyeHeight.value=project.viewerStart.eyeHeight;
     select(project.nodes.some(n=>n.id===selected)?selected:null);$('#play').textContent=world.playing?'❚❚ Pause':'▶ Play';
-    cameraStudioUI.refresh();animationToolsUI.refresh();speechUI.refresh();speechUI.renderCaptions();captionStyleUI.refresh();cameraRigUI.refresh();timelineUI.refresh();
+    cameraStudioUI.refresh();animationToolsUI.refresh();speechUI.refresh();speechUI.renderCaptions();captionStyleUI.refresh();cameraRigUI.refresh();timelineUI.refresh();scenePlaybackUI.refresh();
 }
 function refreshHierarchy(){
     const tree=$('#hierarchy');tree.replaceChildren();$('#object-count').textContent=project.nodes.length;
@@ -162,6 +163,7 @@ const activityKitsUI=mountActivityKits({getWorld:()=>world,getSelected:()=>selec
 const animationPresetsUI=mountAnimationPresets({getWorld:()=>world,getSelected:()=>selected,change,status});
 const poseStudio=mountPoseStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
 const contactStudio=mountContactStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
+const scenePlaybackUI=mountScenePlayback({getWorld:()=>world,getProject:()=>project,change,status});
 const toolWindows=mountToolWindows();
 mountFlexibleWorkspace();
 try{
@@ -197,7 +199,6 @@ if(world){
     register('#key',()=>change(p=>{const n=p.nodes.find(n=>n.id===selected);if(!n)throw Error('Select an object first');const t=Number(world.time.toFixed(2)),transform=sampleTransform(n,t);if(!n.keys.length&&t>0)n.keys.push({time:0,position:[...n.position],rotation:[...n.rotation],scale:[...n.scale]});putTransformKey(n,transform,t);}));
     register('#clear-keys',()=>change(p=>{const n=p.nodes.find(n=>n.id===selected);if(n){const t=sampleTransform(n,world.time);Object.assign(n,t);n.keys=[];for(const clip of n.actionClips||[])delete clip.travel;}}));
     $('#project-name').onchange=()=>change(p=>p.name=$('#project-name').value).catch(error);
-    $('#duration').onchange=()=>change(p=>{const length=Number($('#duration').value);if(p.nodes.some(n=>n.keys.some(k=>k.time>length)||n.action.start>length))throw Error('Move or remove keys/actions beyond the new duration first');p.duration=length;}).catch(error);
     form.onsubmit=event=>{event.preventDefault();let blockedFeedback=null;change(p=>{const n=p.nodes.find(n=>n.id===selected);if(!n)return;solidityUI.applyPending(p);const f=form.elements;n.name=f.name.value;n.visible=f.visible.checked;n.parent=f.parent.value||null;n.color=f.color.value;
         for(const k of ['position','rotation','scale'])n[k]=[0,1,2].map(i=>Number(f[k+i].value)*(k==='rotation'?Math.PI/180:1));
         if(!n.rest){if(n.parent!==world.entries.get(n.id).node.parent&&(world.placement.settings.prevent||world.placement.settings.snap))throw Error('Turn off placement modes before changing Parent, or use Create Group to preserve placement.');Object.assign(n,world.placement.adjusted(n.id,n));blockedFeedback=world.placement.feedback;}

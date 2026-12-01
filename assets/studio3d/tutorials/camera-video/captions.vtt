@@ -1,0 +1,49 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:26.143
+We will create a camera animation in the real Animation Stage 3D editor. The editor view is where you work. The camera monitor shows the audience framing. A saved camera shot controls what the movie sees. Pause this lesson whenever you want to try a step. The yellow cursor and click rings show exactly which control is used.
+
+2
+00:00:26.143 --> 00:00:49.547
+Click Camera Studio above the stage. You can also open it from Editing Panels. The panel is scrollable and resizable. At first, there is no camera shot selected. This is why Edit Start View may not be visible. The message at the top explains how to reveal the controls.
+
+3
+00:00:49.547 --> 00:01:11.377
+Click New Camera Move. Timing fields and two camera cards now appear. The first card is Start view. The second is Finish view. You can also load an existing shot with the Saved shot list. Creating a draft does not save a camera animation yet.
+
+4
+00:01:11.377 --> 00:01:36.186
+Look at the Movement menu. Cut or hold Finish view deliberately hides the Start card, because a cut has no movement between two endpoints. Choose Move Start to Finish to show both cards. Click Show Start and Finish controls to jump directly to Edit Start View. The small Start view preview button is a different control.
+
+5
+00:01:36.186 --> 00:02:01.256
+For this example, set Start to zero seconds and End to eight seconds. Set Move duration to five seconds. The camera will move for five seconds, then hold its Finish view for three seconds. Choose Gentle start and stop for a smooth transition. Longer movement duration makes a large change easier to follow.
+
+6
+00:02:01.256 --> 00:02:26.818
+Click Edit Start View on the first card. Orbit, Pan and Zoom now adjust the working camera while the monitor follows your composition. Keep a wide view for this starting frame. Click Use Current Editor View on the Start card. This captures the composition into the draft. Editing the view and capturing the view are separate steps.
+
+7
+00:02:26.818 --> 00:02:50.432
+Scroll to the second card and click Edit Finish View. Move the cursor over the stage and zoom closer. You can pan or orbit to improve the composition. When the framing is right, click Use Current Editor View on the Finish card. Capture on this card, rather than accidentally replacing the Start view.
+
+8
+00:02:50.432 --> 00:03:21.076
+Expand Exact position, target and lens under the Finish card. These optional fields give precise control. In this example, set position X to zero, Y to one point six five, and Z to two. Set the look at target to zero, one point five, zero, and the lens to thirty eight degrees. The monitor shows the resulting face close up. Coordinates are metres.
+
+9
+00:03:21.076 --> 00:03:51.198
+Use Scrub this shot to inspect the transition. Start view and Finish view inspect the endpoints. The minus Frame and plus Frame buttons move by the chosen step rate. Play This Shot previews this draft. Refresh Storyboard creates five inspection pictures. If the move looks too fast, increase Move duration. Review framing throughout the move, not just at the end.
+
+10
+00:03:51.198 --> 00:04:19.300
+Scroll below the scrub controls and click Save Camera Move. When editing an existing saved shot, this button says Save Camera Changes. A purple camera bar now appears on the timeline. The unsaved draft message should clear. Previewing or capturing endpoints alone does not save the shot. Save Project separately to keep your editable scene file.
+
+11
+00:04:19.300 --> 00:04:45.376
+Click Preview Saved Scene, then use the main Play button to review all saved camera shots. In this example, the view moves from wide to close and then holds. You can select the purple bar to edit its timing or reopen Camera Studio. A new move can follow this shot; avoid unwanted gaps and match endpoints when you want continuous movement.
+
+12
+00:04:45.376 --> 00:05:17.426
+Use Preview in New Window to inspect an independent snapshot of your saved scene. For a movie, choose Movie video and audio, then Export. Select Scene camera and the output aspect ratio you checked in the monitor. Click Preview Camera before exporting. Current editor view is a different export option. Apply or save wanted drafts first. Keep the stage 3D project file for later editing.

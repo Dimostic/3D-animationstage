@@ -1,0 +1,210 @@
+{
+  "format": "animationstage-world",
+  "version": 20,
+  "name": "Camera practice · wide to close",
+  "units": "metres",
+  "up": "Y",
+  "duration": 10,
+  "background": "#172432",
+  "ambient": 0.8,
+  "collisionProtection": false,
+  "view": {
+    "position": [
+      3.1755299645246216,
+      2.1908237366967334,
+      3.969412455655777
+    ],
+    "target": [
+      0,
+      1,
+      0
+    ]
+  },
+  "camera": {
+    "position": [
+      4,
+      2.5,
+      5
+    ],
+    "target": [
+      0,
+      1,
+      0
+    ],
+    "fov": 45
+  },
+  "viewerStart": {
+    "position": [
+      0,
+      0,
+      4
+    ],
+    "yaw": 0,
+    "eyeHeight": 1.65
+  },
+  "assets": {},
+  "nodes": [
+    {
+      "id": "a643e755-ac54-4643-b9e3-39c514e8cbd1",
+      "name": "Practice floor",
+      "kind": "plane",
+      "parent": null,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "color": "#738a91",
+      "shape": {
+        "width": 10,
+        "depth": 10
+      },
+      "keys": [],
+      "action": {
+        "name": "idle",
+        "start": 0,
+        "duration": 3
+      }
+    },
+    {
+      "id": "camera-practice-actor",
+      "name": "Amaka · subject",
+      "kind": "character",
+      "parent": null,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "color": "#6495ed",
+      "preset": "amaka",
+      "solid": false,
+      "gaze": "sceneCamera",
+      "actionClips": [
+        {
+          "id": "practice-wave",
+          "name": "wave",
+          "start": 0,
+          "duration": 10
+        }
+      ],
+      "keys": [],
+      "action": {
+        "name": "idle",
+        "start": 0,
+        "duration": 3
+      }
+    },
+    {
+      "id": "7c103c0b-83dc-42d6-b50e-ab826f820736",
+      "name": "Practice light",
+      "kind": "light",
+      "parent": null,
+      "visible": true,
+      "position": [
+        3,
+        5,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "color": "#6495ed",
+      "intensity": 3,
+      "keys": [],
+      "action": {
+        "name": "idle",
+        "start": 0,
+        "duration": 3
+      }
+    }
+  ],
+  "speech": [],
+  "cameraShots": [
+    {
+      "id": "0a9aec46-d76e-4679-b474-3b1af234d853",
+      "name": "Wide to close — lesson",
+      "start": 0,
+      "duration": 8,
+      "transition": "smooth",
+      "easing": "easeInOut",
+      "moveDuration": 5,
+      "position": [
+        0,
+        1.65,
+        2
+      ],
+      "target": [
+        0,
+        1.5,
+        0
+      ],
+      "fov": 38,
+      "motion": {
+        "from": {
+          "position": [
+            3.9999999999999996,
+            2.5,
+            4.999999999999999
+          ],
+          "target": [
+            0,
+            1,
+            0
+          ],
+          "fov": 45
+        },
+        "to": {
+          "position": [
+            0,
+            1.65,
+            2
+          ],
+          "target": [
+            0,
+            1.5,
+            0
+          ],
+          "fov": 38
+        },
+        "range": [
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "captionSettings": {
+    "enabled": true,
+    "showSpeaker": true
+  }
+}

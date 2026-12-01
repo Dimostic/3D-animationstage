@@ -1,5 +1,14 @@
 # Animation Stage 3D
 
+**Align with Camera** above the stage matches the working perspective to the
+camera at the playhead. Orbit, pan or zoom freely afterward; click again to
+restore alignment. Saved camera animation is unchanged.
+
+A local narrated camera walkthrough adds a 5-minute recording of the actual UI,
+12 selectable chapters, visible clicks, captions, transcript, replay/speed controls
+and an optional pause between chapters. Open
+`assets/studio3d/tutorials/camera-video.html` through the local server.
+
 The refreshed **Tutorials** library covers workspace/navigation, building scenes,
 characters and activity kits, grip/pose editing and mirroring, timeline/keys,
 camera animation, advanced contact, speech/captions and export. It includes a

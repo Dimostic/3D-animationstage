@@ -37,7 +37,7 @@ export function createNode(kind, options={}) {
 export function createProject() {
     return {format:FORMAT,version:VERSION,name:'Untitled 3D scene',units:'metres',up:'Y',duration:10,
         background:'#172432',ambient:.8,collisionProtection:false,view:{position:[6,4,7],target:[0,1,0]},
-        camera:{position:[5,2.8,6],target:[0,1,0],fov:45},
+        camera:{position:[5,2.8,6],target:[0,1,0],fov:45},cameraAfterShot:'hold',
         viewerStart:{position:[0,0,4],yaw:0,eyeHeight:1.65},assets:{},nodes:[],speech:[],cameraShots:[],captionSettings:{enabled:true,showSpeaker:true}};
 }
 export function validateProject(input) {
@@ -48,6 +48,7 @@ export function validateProject(input) {
     if(!Array.isArray(input.nodes)||input.nodes.length>300||!input.assets||Array.isArray(input.assets)||typeof input.assets!=='object')throw Error('Invalid scene objects/assets');
     const p=clone(input), ids=new Map();p.version=VERSION;
     p.collisionProtection??=false;p.speech??=[];p.cameraShots??=[];p.captionSettings??={enabled:true,showSpeaker:true};
+    p.cameraAfterShot??='hold';if(!['hold','base'].includes(p.cameraAfterShot))throw Error('Choose Hold final view or Return to scene camera after shots');
     if(!Array.isArray(p.cameraShots)||p.cameraShots.length>200)throw Error('Invalid camera shots');
     const shotIds=new Set();let shotEnd=0;
     const cameraPose=pose=>pose&&vector(pose.position)&&vector(pose.target)&&finite(pose.fov,10,100)&&pose.position.some((v,i)=>v!==pose.target[i]);
@@ -168,8 +169,8 @@ export function sampleAction(node,time){
     const previous=node.actionClips.filter(c=>c.start+c.duration<=time).at(-1);
     return previous&&['sit','stand'].includes(previous.name)?previous:{name:'idle',start:0,duration:1};
 }
-export function sampleCameraShot(project,shot,localTime){if(shot.transition!=='smooth')return shot;const preceding=project.cameraShots.filter(s=>s.start<shot.start).at(-1),previous=shot.motion?.from||(preceding&&Math.abs(preceding.start+preceding.duration-shot.start)<.000001?preceding:project.camera),target=shot.motion?.to||shot,range=shot.motion?.range||[0,1],t=Math.max(0,Math.min(1,localTime/Math.min(shot.duration,shot.moveDuration||shot.duration))),a=ease(range[0]+(range[1]-range[0])*t,shot.easing||'easeInOut');return {...shot,position:target.position.map((v,i)=>previous.position[i]+(v-previous.position[i])*a),target:target.target.map((v,i)=>previous.target[i]+(v-previous.target[i])*a),fov:previous.fov+(target.fov-previous.fov)*a};}
-export function cameraAt(project,time){const shot=project.cameraShots?.find(c=>time>=c.start&&time<c.start+c.duration);return shot?sampleCameraShot(project,shot,time-shot.start):project.camera;}
+export function sampleCameraShot(project,shot,localTime){if(shot.transition!=='smooth')return shot;const preceding=project.cameraShots.filter(s=>s.start<shot.start).at(-1),previous=shot.motion?.from||(preceding&&(project.cameraAfterShot!=='base'||Math.abs(preceding.start+preceding.duration-shot.start)<.000001)?sampleCameraShot(project,preceding,preceding.duration):project.camera),target=shot.motion?.to||shot,range=shot.motion?.range||[0,1],t=Math.max(0,Math.min(1,localTime/Math.min(shot.duration,shot.moveDuration||shot.duration))),a=ease(range[0]+(range[1]-range[0])*t,shot.easing||'easeInOut');return {...shot,position:target.position.map((v,i)=>previous.position[i]+(v-previous.position[i])*a),target:target.target.map((v,i)=>previous.target[i]+(v-previous.target[i])*a),fov:previous.fov+(target.fov-previous.fov)*a};}
+export function cameraAt(project,time){const shot=project.cameraShots?.find(c=>time>=c.start&&time<c.start+c.duration);if(shot)return sampleCameraShot(project,shot,time-shot.start);const previous=project.cameraAfterShot!=='base'&&project.cameraShots?.filter(c=>c.start+c.duration<=time).at(-1);return previous?sampleCameraShot(project,previous,previous.duration):project.camera;}
 export function actionTrack(node,duration){
     if(!node)return [];
     if(node.actionClips)return node.actionClips;

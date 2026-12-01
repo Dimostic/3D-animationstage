@@ -4,12 +4,13 @@ import {cameraPose,draftCameraShot} from './camera-studio-data.mjs';
 
 export function cameraContinuity(project){
  const shots=[...project.cameraShots].sort((a,b)=>a.start-b.start),rows=[];let end=0,previous=null;
+ const gapText=()=>previous&&project.cameraAfterShot!=='base'?'Final camera view is held; an active travel-follow camera takes priority.':'Scene or travel-follow camera is used.';
  for(const shot of shots){
-  if(shot.start>end+1e-5)rows.push({time:end,text:`Camera gap ${end.toFixed(2)}–${shot.start.toFixed(2)} s: scene or travel-follow camera is used.`});
+  if(shot.start>end+1e-5)rows.push({time:end,text:`Camera gap ${end.toFixed(2)}–${shot.start.toFixed(2)} s: ${gapText()}`});
   if(previous&&Math.abs(end-shot.start)<1e-5){const a=sampleCameraShot(project,previous,previous.duration),b=sampleCameraShot(project,shot,0),distance=new Vector3(...a.position).distanceTo(new Vector3(...b.position)),angle=new Vector3(...a.target).sub(new Vector3(...a.position)).angleTo(new Vector3(...b.target).sub(new Vector3(...b.position)))*180/Math.PI,lens=Math.abs(a.fov-b.fov);if(distance>.01||angle>.5||lens>.5)rows.push({time:shot.start,text:`Review ${shot.transition==='cut'?'cut':'join'} into ${shot.name}: ${distance.toFixed(2)} m, ${angle.toFixed(1)}° direction, ${lens.toFixed(1)}° lens change. This may be intentional.`});}
   end=shot.start+shot.duration;previous=shot;
  }
- if(end<project.duration-1e-5)rows.push({time:end,text:`Camera gap ${end.toFixed(2)}–${project.duration.toFixed(2)} s: scene or travel-follow camera is used.`});return rows;
+ if(end<project.duration-1e-5)rows.push({time:end,text:`Camera gap ${end.toFixed(2)}–${project.duration.toFixed(2)} s: ${gapText()}`});return rows;
 }
 
 export function projectChecks(p){
