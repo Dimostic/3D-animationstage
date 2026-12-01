@@ -121,6 +121,7 @@ export function validateProject(input) {
     const upright=n=>{
         for(let item=n;item;item=item.parent?ids.get(item.parent):null){
             if([item,...item.keys].some(t=>Math.abs(t.rotation[0])>1e-6||Math.abs(t.rotation[2])>1e-6))throw Error('Chair contact needs upright characters, chairs and groups; use Y rotation to turn them');
+            if(Array.isArray(item.rest?.rotation)&&item.rest.rotation.length===4&&new Vector3(0,1,0).applyQuaternion(new Quaternion().fromArray(item.rest.rotation)).y<1-1e-6)throw Error('Chair contact needs an upright surface placement; turn the chair around Y only');
             if(item.kind!=='chair'&&[item,...item.keys].some(t=>Math.max(...t.scale)-Math.min(...t.scale)>1e-6))throw Error('Linked characters and their groups need uniform scale');
         }
     };

@@ -1022,7 +1022,7 @@ export async function createWorldActor(id) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm?.shoulder||!arm?.elbow)return {error:Infinity};
             if(!options.prepared)prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width);
-            if(options.bounded){const result=solveContactArm(arm,target,normal,group.parent||group,options.weight??1,options.grasp,options.fingerDirection);group.updateMatrixWorld(true);return result;}
+            if(options.bounded){const frame=arm.nativeFrame;if(options.point)arm.nativeFrame={...frame,style:'palm',point:options.point.clone()};try{const result=solveContactArm(arm,target,normal,group.parent||group,options.weight??1,options.grasp,options.fingerDirection);group.updateMatrixWorld(true);return result;}finally{arm.nativeFrame=frame;}}
             group.updateWorldMatrix(true,true);const handPoint=()=>arm.wrist.localToWorld(arm.nativeFrame.point.clone());
             // Bounded CCD changes only existing arm rotations, never bone lengths.
             for(let pass=0;pass<(['full','partial','hook','precision'].includes(style)?80:32);pass++){

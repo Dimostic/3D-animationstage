@@ -74,6 +74,19 @@ regressions while extending timed target switching and general prop interaction.
 
 ## Guided Walk to Chair & Sit
 
+Native chairs can keep their **Link to Surface** connection to a floor or native
+support while a character uses them. Preview samples the actual supported chair
+position at the chosen arrival time. Supported furniture is evaluated before
+Sit/Seated/Stand, so the seated character follows an upright moving support
+without a one-frame lag. The link is preserved through Create, Undo and saving.
+The same applies to supported furniture groups containing a chair, without
+characters inside the supported group.
+
+Surface-linked chairs still cannot have their own transform keys or hand
+attachments, and chair contact must stay upright. Animate the support to move a
+linked chair. If you change the support motion after creating the walk, preview
+and recreate the approach as needed; its travel endpoint is authored at creation.
+
 Select a character and expand **Walk to Chair & Sit** in its inspector. Choose a Chair object, gait, walk start and arrival time. Set Sit duration and an optional Stand time (blank stays seated). Approach settings control the short turn before Sit, distance in front of the chair, and Stand duration. Optional world-space waypoint rows guide the approach around furniture.
 
 **Preview approach & check route** draws a green route and a gold final-facing arrow without changing the project. Conservative body bounds flag current solid furniture along each route segment, including when Prevent Overlap is off. The check uses current obstacle positions; it does not plan a route or guarantee moving-obstacle clearance. Adjust the waypoints, clearance or furniture, or explicitly acknowledge a flagged approach when intentional. Preview guides stay out of scene exports and clear on editing, playback, selection/project changes or Clear Preview.

@@ -32,7 +32,18 @@ ownership. Use Grip & Pose Studio for joint/finger corrections at chosen frames.
 
 Phone, reading, drinking, eating and writing presets animate the character;
 they do not create or attach props. Attach the chosen object separately using
-the established grip tools. Handshake and clap are gestures, with no automatic
+the established grip tools. Compatible held hands now move during these use-object
+actions without changing their grips. A completed single-hand Hold/Carry bottle
+kit can be followed by Drink on the same hand: start Drink at or after the kit's
+end. Active transfer/interaction clips keep ownership until they finish.
+
+Drinking/eating aim at measured lip bones, thinking at the chin, and phone/hip
+poses use each rig's proportions. Empty-hand eating uses pinching fingertips.
+Attached drinking uses the object's top/rim, not its palm or centre. A custom
+contact tag whose ID/name includes Mouth, Rim or Opening overrides the default
+top-centre contact point. Grip orientation and prop dimensions still need to
+match the intended object; these templates do not open bottle caps or fit any
+arbitrary prop automatically. Handshake and clap are gestures, with no automatic
 two-character hand matching or physical hand collision. For a paired handshake,
 position two characters facing each other and fit their hands manually.
 
@@ -47,6 +58,10 @@ Validation: `npm.cmd run build`, then
 `--speech-only`. Coverage includes both rigs/outfits, actual floor contact,
 seated-leg preservation, flight/waist/knee motion, neutral recovery, speech-arm
 continuity and gesture priority, UI/Undo, portable files and movie samples.
+
+`--preset-quality-only` additionally audits all 83 presets in standing/seated
+and both-outfit cases, actual hand-feature target distances, arm continuity,
+left/right attached drink rims and use after a completed bottle activity kit.
 
 Pinned source intent and native implementation are documented in
 [2D porting notes](2d-handover.md). No 2D project files were changed.

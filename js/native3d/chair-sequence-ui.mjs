@@ -1,5 +1,5 @@
 import {Group,Line,BufferGeometry,LineBasicMaterial,Vector3,ArrowHelper,Box3} from 'three';
-import {planChairSequence,sceneMatrix} from './chair-sequence.mjs';
+import {planChairSequenceInWorld,sceneMatrix} from './chair-sequence.mjs';
 import {routePoints} from './motion-path.mjs';
 import {gaitNames} from './travel.mjs';
 import {sweepBox} from './placement.mjs';
@@ -9,7 +9,7 @@ export function mountChairSequence({getWorld,getSelected,change,status}){
  const $=s=>panel.querySelector(s);for(const gait of ['natural','walk','stroll','strut','jog','run'])$('[data-gait]').add(new Option(gaitNames[gait],gait));let actor=null,model=null,guide=null,previewOwner=null;
  function clear(){if(guide){guide.removeFromParent();guide.traverse(o=>{o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();});guide=null;getWorld()?.request();}previewOwner=null;}
  function options(){const num=q=>{const el=$(q);if(!el.value.trim()||!el.checkValidity())throw Error('Enter valid timing and approach values.');return Number(el.value);};return {chairId:$('[data-chair]').value,gait:$('[data-gait]').value,start:num('[data-start]'),arrival:num('[data-arrival]'),sitDuration:num('[data-sit]'),standAt:$('[data-stand]').value.trim()?num('[data-stand]'):null,standDuration:num('[data-stand-duration]'),turnDuration:num('[data-turn]'),distance:num('[data-distance]'),extend:$('[data-extend]').checked,replace:$('[data-replace]').checked,waypoints:[...panel.querySelectorAll('[data-waypoints] .triple')].map(row=>[...row.querySelectorAll('input')].map(el=>{if(!el.value.trim()||!el.checkValidity())throw Error('Enter three valid coordinates for each waypoint.');return Number(el.value);} ))};}
- function build(){return planChairSequence(getWorld().project,getSelected(),options());}
+ function build(){return planChairSequenceInWorld(getWorld(),getSelected(),options());}
  function show(result){clear();const w=getWorld(),n=result.project.nodes.find(n=>n.id===result.actorId),clip=n.actionClips.find(c=>c.id===result.clipId),points=routePoints(clip.travel).map(point=>new Vector3(...point).applyMatrix4(sceneMatrix(result.project,n.parent,result.arrival)));guide=new Group();guide.name='Chair approach preview';guide.add(new Line(new BufferGeometry().setFromPoints(points),new LineBasicMaterial({color:0x79ff84,depthTest:false})));guide.add(new ArrowHelper(new Vector3(...result.forward),new Vector3(...result.worldTarget).add(new Vector3(0,.15,0)),.65,0xffcc66));w.helpers.add(guide);previewOwner=w.project;w.request();
   const id=result.actorId,entry=w.entries.get(id),bounds=new Box3().setFromObject(entry.root),size=bounds.getSize(new Vector3()),radius=Math.max(size.x,size.z)/2,body=new Box3(new Vector3(-radius,.03,-radius),new Vector3(radius,Math.max(.1,size.y),radius)),excluded=w.placement.assembly(id),obstacles=w.placement.meshes().filter(o=>!excluded.has(o.id)&&w.entries.get(o.id).node.kind!=='plane'),hits=new Set();
   // Relative body envelope: conservative, advisory and never alters the world.

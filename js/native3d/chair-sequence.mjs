@@ -6,6 +6,12 @@ import {sampleTravel} from './motion-path.mjs';
 export function sceneMatrix(project,id,time){
  if(!id)return new Matrix4();const n=project.nodes.find(n=>n.id===id);if(!n)throw Error('Scene object is unavailable.');const t=sampleTransform(n,time),local=new Matrix4().compose(new Vector3(...t.position),new Quaternion().setFromEuler(new Euler(...t.rotation)),new Vector3(...t.scale));return sceneMatrix(project,n.parent,time).multiply(local);
 }
+export function planChairSequenceInWorld(w,actorId,options){
+ const time=w.time,sampling=w.animationSampling;let matrix;
+ try{w.animationSampling=true;w.seek(options.arrival,true);const chair=w.entries.get(options.chairId);if(!chair)throw Error('Choose an available Chair object.');chair.root.updateWorldMatrix(true,false);matrix=chair.root.matrixWorld.toArray();}
+ finally{try{w.seek(time,true);}finally{w.animationSampling=sampling;w.request();}}
+ return planChairSequence(w.project,actorId,{...options,chairWorldMatrix:matrix});
+}
 export function planChairSequence(project,actorId,options){
  const p=structuredClone(project),actor=p.nodes.find(n=>n.id===actorId),chair=p.nodes.find(n=>n.id===options.chairId);if(actor?.kind!=='character'||chair?.kind!=='chair')throw Error('Choose a character and a Chair object.');
  for(const n of [actor,chair])for(let item=n;item;item=p.nodes.find(n=>n.id===item.parent))if(item.locked)throw Error('Unlock the character, chair and their groups first.');
@@ -19,7 +25,9 @@ export function planChairSequence(project,actorId,options){
  if(actor.seat&&seatBlend(seatForActions(actor),start)>1e-6)throw Error('Start walking after the existing Stand finishes, or choose a start before the current Sit.');
  if(![start,arrival,sitDuration,standDuration,turnDuration,distance].every(Number.isFinite)||start<0||arrival-start<.1||sitDuration<.2||sitDuration>10||standDuration<.2||standDuration>10||turnDuration<.2||turnDuration>3||distance<.35||distance>2||standAt!==null&&(!Number.isFinite(standAt)||standAt<sitStart+sitDuration))throw Error('Choose arrival after start, a 0.2–3 s turn, valid Sit/Stand times and a 0.35–2 m approach distance.');
  const required=Math.max(sitStart+sitDuration,standAt===null?0:standAt+standDuration);if(required>600||!options.extend&&required>p.duration)throw Error('Sequence exceeds the scene. Enable Extend scene to fit, within 600 seconds.');
- const chairMatrix=sceneMatrix(p,chair.id,arrival),parent=sceneMatrix(p,actor.parent,arrival),chairOrigin=new Vector3().setFromMatrixPosition(chairMatrix),forward=new Vector3(0,0,1).transformDirection(chairMatrix),scale=new Vector3().setFromMatrixScale(sceneMatrix(p,actor.id,start)).x;
+ if(options.chairWorldMatrix&&(!Array.isArray(options.chairWorldMatrix)||options.chairWorldMatrix.length!==16||!options.chairWorldMatrix.every(Number.isFinite)))throw Error('Invalid evaluated chair position. Preview the chair approach again.');
+ if(!options.chairWorldMatrix){for(let n=chair;n;n=p.nodes.find(o=>o.id===n.parent))if(n.rest)throw Error('Evaluate the supported chair on stage before planning its approach.');}
+ const chairMatrix=options.chairWorldMatrix?new Matrix4().fromArray(options.chairWorldMatrix):sceneMatrix(p,chair.id,arrival),parent=sceneMatrix(p,actor.parent,arrival),chairOrigin=new Vector3().setFromMatrixPosition(chairMatrix),forward=new Vector3(0,0,1).transformDirection(chairMatrix),scale=new Vector3().setFromMatrixScale(sceneMatrix(p,actor.id,start)).x;
  const worldTarget=chairOrigin.clone().addScaledVector(forward,distance*scale),position=worldTarget.clone().applyMatrix4(parent.clone().invert()).toArray(),from=sampleTransform(actor,start),direction=new Vector3(...position).sub(new Vector3(...from.position)),heading=Math.atan2(direction.x,direction.z),chairLocal=forward.clone().transformDirection(sceneMatrix(p,actor.parent,sitStart).invert()),chairYaw=Math.atan2(chairLocal.x,chairLocal.z);
  if(p.nodes.some(n=>n.id===chair.id&&n.parent===actor.id))throw Error('The chair cannot be a child of its seated character.');
  if(options.replace){delete actor.seat;actor.actionClips=actor.actionClips?.filter(c=>!(c.start<required&&c.start+c.duration>start&&['sit','stand'].includes(c.name)));}

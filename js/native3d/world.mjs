@@ -1,5 +1,5 @@
 import {gestureDefinition,gestureWeight,gestureChannels,applyCharacterGesture} from './character-gestures.mjs';
-import {bodyActionDefinition,bodyActionSample,applyBodyAction} from './body-actions.mjs';
+import {bodyActionDefinition,bodyActionSample,applyBodyAction,applyHeldBodyActions,refreshBodyProps} from './body-actions.mjs';
 import {applyPoseCorrections,resetPoseCorrections} from './pose-data.mjs';
 import {checkContactDraft} from './contact-check.mjs';
 import {interactionPoseInfo,applyContactSequences,refreshCompletedBindings} from './interaction-runtime.mjs';
@@ -160,6 +160,8 @@ export class World {
             const n=e.node,t=sampleTransform(n,this.time);e.root.position.fromArray(t.position);e.root.rotation.fromArray(t.rotation);e.root.scale.fromArray(t.scale);e.root.visible=n.visible;
         }
         this.content.updateMatrixWorld(true);
+        // Resolve supported furniture before characters read their chair frames.
+        this.placement.applyRests();
         this.activeAttachments=new Map();const hands=new Map();
         for(const e of this.entries.values())if(attachmentActive(e.node,this.time)&&visible(e.root)){const actor=this.entries.get(e.node.attachment.actorId);if(actor&&visible(actor.root)){this.activeAttachments.set(e.node.id,e.node.attachment);hands.set(actor.node.id,{...e.node.attachment,gripStyle:e.node.attachment.gripStyle||(e.node.kind==='document'?'palm':'edge')});}}
         if(this.gripPreview){const current=hands.get(this.gripPreview.actorId);if(!current||this.activeAttachments.has(this.gripPreview.objectId))hands.set(this.gripPreview.actorId,this.gripPreview);}
@@ -176,15 +178,15 @@ export class World {
                 if(n.seat){const chair=this.entries.get(n.seat.chairId).root;seat={floor:chair.localToWorld(new THREE.Vector3()),top:chair.localToWorld(new THREE.Vector3(0,.4875,0)),forward:new THREE.Vector3(0,0,1).transformDirection(chair.matrixWorld)};channels.realistic3DSit=seatBlend(seatForActions(n),this.time);e.actionSample.sitting=channels.realistic3DSit;}
                 const guided=interactionPoseInfo(this,n.id);if(guided?.channels){const sitting=channels.realistic3DSit;for(const key of Object.keys(channels))delete channels[key];Object.assign(channels,guided.channels);if(sitting!==undefined)channels.realistic3DSit=sitting;}const held=hands.get(n.id),hand=held?.hand;
                 const body=bodyActionSample(a.name,p),gestureBlend=Math.max(gestureWeight(a.name,p),body?.weight||0);e.gestureHeadWeight=e.gestureHead?gestureBlend:0;
-                let voice=this.speechFrames.get(n.id);if(voice){voice={...voice};const strength=n.lipSyncStrength??.65;voice.jaw*=strength;voice.lower*=strength;voice.upper*=Math.sqrt(strength);if(Number.isFinite(voice.tongue))voice.tongue*=strength;const free=guided?0:1-gestureBlend;voice.handA=(voice.handA||0)*free;voice.handB=(voice.handB||0)*free;if(e.gestureHead)voice.nod=(voice.nod||0)*(1-gestureBlend);}
+                e.bodyTargets=[];let voice=this.speechFrames.get(n.id);if(voice){voice={...voice};const strength=n.lipSyncStrength??.65;voice.jaw*=strength;voice.lower*=strength;voice.upper*=Math.sqrt(strength);if(Number.isFinite(voice.tongue))voice.tongue*=strength;const free=guided?0:1-gestureBlend;voice.handA=(voice.handA||0)*free;voice.handB=(voice.handB||0)*free;if(e.gestureHead)voice.nod=(voice.nod||0)*(1-gestureBlend);}
                 if(body?.sleep)voice={...voice,blink:Math.max(voice?.blink||0,body.sleep)};
-                e.actor.pose({outfit:n.outfit||0,holdStyle:held?.gripStyle==='edge'?'edge':'palm',heldProp:hand==='left'?'documentLeft':hand==='right'?'documentRight':'none'},channels,seat,voice||null);if(!guided){applyBodyAction(e,a.name,p,hand);applyCharacterGesture(e,a.name,p,hand);}e.authoredGaze=['head','eye_L','eye_R'].map(name=>{const bone=e.actor.bone(name);return [bone,bone.quaternion.clone()];});
+                e.actor.pose({outfit:n.outfit||0,holdStyle:held?.gripStyle==='edge'?'edge':'palm',heldProp:hand==='left'?'documentLeft':hand==='right'?'documentRight':'none'},channels,seat,voice||null);if(!guided?.channels){const reserved=hand||guided?.hand;applyBodyAction(e,a.name,p,reserved);applyCharacterGesture(e,a.name,p,reserved);}e.authoredGaze=['head','eye_L','eye_R'].map(name=>{const bone=e.actor.bone(name);return [bone,bone.quaternion.clone()];});
             }
             if(e.mixer){e.mixer.setTime(this.time);}
         }
         this.applyAttachments();this.placement.applyRests();this.gripEditor?.sync();
         if(!this.playing&&!this.gizmo.dragging&&!this.exporting){this.gizmo.detach();if(this.selected&&!this.editLocked(this.selected)&&!this.poseEditing&&!this.drawingActive&&!this.cameraStudioEditing&&this.navigationMode==='orbit'&&!this.cameraView&&(!this.constrained(this.selected)||this.gripEditor?.id===this.selected))this.gizmo.attach(this.gripEditor?.id===this.selected?this.gripEditor.proxy:this.entries.get(this.selected).root);}
-        this.applyGaze();applyContactSequences(this,false);this.applyHandContacts(true);this.placement.protectPlayback();this.applyHandContacts();applyContactSequences(this,true);this.placement.applyRests();refreshCompletedBindings(this);applyPoseCorrections(this);if([...this.entries.values()].some(e=>e.poseBase?.size)){this.applyAttachments();refreshCompletedBindings(this);}this.updateTravelCamera();if(this.activeTravelCamera){this.applyGaze();refreshCompletedBindings(this);}this.updateBox();if(!this.exporting&&!this.animationSampling)this.onTime(this.time);this.request();
+        this.applyGaze();applyContactSequences(this,false);this.applyHandContacts(true);this.placement.protectPlayback();this.applyHandContacts();applyContactSequences(this,true);this.placement.applyRests();refreshCompletedBindings(this);this.bodyPropBindings=applyHeldBodyActions(this);applyPoseCorrections(this);if([...this.entries.values()].some(e=>e.poseBase?.size)){this.applyAttachments();refreshCompletedBindings(this);}refreshBodyProps(this.bodyPropBindings);this.updateTravelCamera();if(this.activeTravelCamera){this.applyGaze();refreshCompletedBindings(this);}this.updateBox();if(!this.exporting&&!this.animationSampling)this.onTime(this.time);this.request();
     }
     updateTravelCamera(){
         this.activeTravelCamera=null;if(!this.exporting&&(this.cameraDraft||this.cameraStudioPreview)||this.project.cameraShots.some(c=>this.time>=c.start&&this.time<c.start+c.duration))return;

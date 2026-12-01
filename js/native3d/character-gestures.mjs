@@ -88,5 +88,6 @@ export function applyCharacterGesture(entry,action,p,heldHand=null){
  for(const frame of gestureSample(action,p)){
   if(frame.hand===heldHand)continue;const shoulder=actor.socket(frame.hand+'Shoulder').point,target=shoulder.add(new Vector3(...frame.offset).multiplyScalar(scale).applyQuaternion(rotation)),normal=new Vector3(...frame.normal).applyQuaternion(rotation);
   actor.prepareContactHands('palm',.05,[frame.hand],frame.weight);actor.reachHand(frame.hand,target,normal,'palm',.05,{bounded:true,prepared:true,weight:frame.weight,fingerDirection:new Vector3(...frame.fingerDirection).applyQuaternion(rotation)});actor.gestureHand(frame.hand,frame.shape,frame.weight,frame.beat);
+  const actual=actor.grip(frame.hand).point;(entry.bodyTargets??=[]).push({hand:frame.hand,feature:'palm',target:target.toArray(),actual:actual.toArray(),error:actual.distanceTo(target)/scale,weight:frame.weight});
  }
 }

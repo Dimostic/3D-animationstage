@@ -1,4 +1,5 @@
-import {Vector3} from 'three';
+import {Vector3,Matrix4} from 'three';
+import {bodyLandmarks,propContactPoint,usesHeldHand,hipSurface} from './body-targets.mjs';
 export const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10);};
 const hold=p=>smooth(p/.28)*smooth((1-p)/.28);
 const definitions=[
@@ -73,35 +74,59 @@ export function bodyActionSample(id,p){
  sample.arms=arms;return sample;
 }
 
-export function applyBodyAction(entry,id,p,heldHand=null){
+export function applyBodyAction(entry,id,p,heldHand=null,context={}){
  const d=catalog.get(id),s=bodyActionSample(id,p);if(!d||!s||s.weight<1e-8)return;
- const {actor,root}=entry;if(d.fullBody)actor.poseBody(s);
+ const {actor,root}=entry;if(d.fullBody&&!context.onlyHand)actor.poseBody(s);
  const a=s.arms;if(!a||a.weight<1e-8)return;
  const rotation=d.profile.startsWith('sleep')?actor.bodyFrame().rotation:root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x,world=v=>new Vector3(...v).multiplyScalar(scale).applyQuaternion(rotation),profile=a.profile,beat=Math.sin(p*Math.PI*4);
+ if(!context.onlyHand){const pitch=profile==='read'||profile.startsWith('write')?12:profile.startsWith('drink')?-5:profile.startsWith('thinking')?5:0;actor.bone('head').rotation.x+=pitch*Math.PI/180*a.weight;root.updateMatrixWorld(true);}
+ const landmarks=bodyLandmarks(entry),shoulders=actor.socket('leftShoulder').point.add(actor.socket('rightShoulder').point).multiplyScalar(.5);
  for(const hand of ['right','left']){
-  if(hand===heldHand)continue;
+  if(context.onlyHand&&context.onlyHand!==hand)continue;
+  if(hand===heldHand&&!context.prop)continue;
   const side=hand==='left'?1:-1,suffix=hand==='left'?'left':'right',single=/(right|left)$/.test(profile);if(single&&!profile.endsWith(suffix))continue;
   let target,normal=[0,1,0],offset=[side*.06,-.32,.25],shape='open',fingerDirection=[0,0,1];
-  if(profile.startsWith('thinking')){target=actor.socket('face',[side*.025,-.12,.03]).point;normal=[0,0,-1];shape='soft-fist';}
-  else if(profile.startsWith('phone')){target=actor.socket(hand+'Ear',[side*(profile.includes('ready')?.10:.045),-.015,.015]).point;normal=[-side,0,0];shape='phone';fingerDirection=[0,-1,0];}
+  if(profile.startsWith('thinking')){target=landmarks.chin.clone().add(landmarks.delta([side*.008,0,.008]));normal=[0,0,-1];shape='soft-fist';}
+  else if(profile.startsWith('phone')){target=landmarks[hand+'Ear'].clone().add(landmarks.delta([side*(profile.includes('ready')?.10:.025),0,0]));normal=[-side,0,0];shape='phone';fingerDirection=[0,-1,0];}
   else if(profile==='shoulders'){target=actor.socket((hand==='left'?'right':'left')+'Shoulder',[0,.005,.035]).point;normal=[0,-1,0];fingerDirection=[0,0,-1];shape='rest';}
-  else if(profile==='hips'){target=actor.socket(hand+'Pocket',[side*.035,.09,-.03]).point;normal=[-side,0,0];}
+  else if(profile==='hips'){target=hipSurface(entry,actor.bone('upperleg01_'+(hand==='left'?'L':'R')).getWorldPosition(new Vector3()).add(world([side*.04,.18,.02])),side);normal=[-side,0,0];fingerDirection=[0,-1,0];shape='rest';}
   else if(profile==='fold'){offset=[-side*.24,-.19,.20+(hand==='left'?.04:0)];normal=[0,0,-1];}
   else if(profile.startsWith('handshake')){offset=[side*.025,-.22+beat*.014,.36];normal=[-side,0,0];shape='soft-fist';}
-  else if(profile==='read'){offset=[-side*.11,-.21,.30];normal=[0,1,0];}
-  else if(profile.startsWith('drink')||profile.startsWith('eat')){target=actor.socket('face',[side*.045,-.01,.075]).point;normal=[-side,0,0];shape=profile.startsWith('drink')?'soft-fist':'point';}
+  else if(profile==='read'){target=shoulders.clone().add(world([side*.065,-.23,.30]));normal=[0,1,0];}
+  else if(profile.startsWith('drink')||profile.startsWith('eat')){target=landmarks.mouth.clone().add(landmarks.delta([0,0,context.prop?.003:profile.startsWith('eat')?.004:.008]));normal=[-side,0,0];fingerDirection=[0,1,0];shape=profile.startsWith('drink')?'soft-fist':'point';}
   else if(profile.startsWith('write')){offset=[side*.03+beat*.012,-.37,.35];normal=[0,-1,0];shape='point';}
-  else if(profile==='clap'){offset=[-side*(.12+.025*Math.cos(p*Math.PI*8)),-.15,.32];normal=[-side,0,0];}
+  else if(profile==='clap'){const gap=.012+.11*(1-Math.cos(p*Math.PI*8))*.5;target=shoulders.clone().add(world([side*gap,-.15,.32]));normal=[-side,0,0];fingerDirection=[0,1,0];}
   else if(profile==='balance'){offset=[side*.04,-.18,.37];normal=[0,-1,0];}
   else if(profile==='jump-arms'){offset=[side*.03,.05,.27];normal=[0,0,1];}
   else if(profile==='star-arms'||profile==='stretch'){offset=[side*.12,.27,.13];normal=[0,0,1];}
   else if(profile==='dance'){offset=[side*.09,-.21+side*beat*.025,.28];}
-  else if(profile==='sleep-hands'){target=actor.socket('face',[side*.015,-.06,.035+(hand==='left'?.025:0)]).point;normal=[0,0,-1];shape='rest';fingerDirection=[0,1,0];}
+  else if(profile==='sleep-hands'){target=landmarks.chin.clone().add(landmarks.delta([side*.015,.02,.025+(hand==='left'?.025:0)]));normal=[0,0,-1];shape='rest';fingerDirection=[0,1,0];}
   else if(profile==='low'){continue;}
   target??=actor.socket(hand+'Shoulder').point.add(world(offset));
-  actor.prepareContactHands('palm',.05,[hand],a.weight);
-  actor.reachHand(hand,target,world(normal).normalize(),'palm',.05,{bounded:true,prepared:true,weight:a.weight,fingerDirection:world(fingerDirection).normalize()});
-  actor.gestureHand(hand,shape,a.weight,beat);
+  const eating=profile.startsWith('eat');if(!context.prop){actor.prepareContactHands(eating?'precision':'palm',eating?.015:.05,[hand],a.weight);if(!eating)actor.gestureHand(hand,shape,a.weight,beat);}
+  const sideId=hand==='left'?'L':'R',wrist=actor.bone('wrist_'+sideId);let point=null,feature='palm',palmNormal=world(normal).normalize(),direction=world(fingerDirection).normalize();
+  if(context.prop){point=wrist.worldToLocal(propContactPoint(context.prop,profile));feature=profile.startsWith('drink')?'prop rim':'prop contact';const grip=actor.grip(hand);palmNormal=grip.normal.clone();direction=new Vector3(0,1,0).applyQuaternion(grip.rotation);}
+  else if(eating){const tip=actor.bone('finger2-3_'+sideId),thumb=actor.bone('finger1-3_'+sideId);point=wrist.worldToLocal(tip.localToWorld(tip.position.clone().multiplyScalar(.6)).add(thumb.localToWorld(thumb.position.clone().multiplyScalar(.6))).multiplyScalar(.5));feature='pinch fingertips';}
+  else if(profile.startsWith('drink')||profile.startsWith('thinking')){point=wrist.worldToLocal(actor.bone('finger2-1_'+sideId).getWorldPosition(new Vector3()));feature='index knuckle';}
+  actor.reachHand(hand,target,palmNormal,'palm',.05,{bounded:true,prepared:true,weight:a.weight,fingerDirection:direction,point});
+  const actual=point?wrist.localToWorld(point.clone()):actor.grip(hand).point;
+  (entry.bodyTargets??=[]).push({hand,feature,target:target.toArray(),actual:actual.toArray(),error:actual.distanceTo(target)/scale,weight:a.weight});
  }
  if(s.wholeFloor)actor.groundBody(true);
 }
+
+// Completed carries and ordinary attachments retain grip/finger ownership, but
+// may follow a later explicit use-object action. No saved attachment is changed.
+export function applyHeldBodyActions(w){
+ const bindings=[];
+ for(const actor of w.entries.values()){
+  if(!actor.actor)continue;const sample=actor.actionSample,d=bodyActionDefinition(sample?.name);if(!d)continue;
+  const candidates=[];for(const [id,a]of w.activeAttachments||[])if(a.actorId===actor.node.id)candidates.push({prop:w.entries.get(id),hand:a.hand});
+  for(const prop of w.entries.values()){const c=(prop.node.interactions||[]).filter(c=>c.start<=w.time).at(-1);if(!c||w.time<c.start+c.duration)continue;const own=['support','carry','lift'].includes(c.mode)&&c.actorId===actor.node.id,receive=['handover','switch'].includes(c.mode)&&(c.mode==='switch'?c.actorId:c.receiverId)===actor.node.id;if(own||receive)candidates.push({prop,hand:receive?c.receiverHand:c.hand});}
+  for(const {prop,hand}of candidates){if(!prop||!prop.root.visible||!actor.root.visible||!usesHeldHand(d.profile,hand))continue;prop.root.updateWorldMatrix(true,false);const grip=actor.actor.grip(hand),before=new Matrix4().compose(grip.point,grip.rotation,new Vector3(1,1,1)),relative=before.invert().multiply(prop.root.matrixWorld);
+   applyBodyAction(actor,sample.name,sample.progress,hand,{onlyHand:hand,prop});bindings.push({actor,prop,hand,relative});
+  }
+ }
+ refreshBodyProps(bindings);return bindings;
+}
+export function refreshBodyProps(bindings=[]){for(const {actor,prop,hand,relative}of bindings){const grip=actor.actor.grip(hand),matrix=new Matrix4().compose(grip.point,grip.rotation,new Vector3(1,1,1)).multiply(relative);prop.root.parent.updateWorldMatrix(true,false);matrix.premultiply(prop.root.parent.matrixWorld.clone().invert());matrix.decompose(prop.root.position,prop.root.quaternion,prop.root.scale);prop.root.updateWorldMatrix(false,true);}}
