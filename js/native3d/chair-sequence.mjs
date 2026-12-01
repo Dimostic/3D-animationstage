@@ -1,4 +1,6 @@
-import {Matrix4,Quaternion,Euler,Vector3} from 'three';
+import {Matrix4,Quaternion,Euler,Vector3,Box3} from 'three';
+import {characterBounds} from './character-bounds.mjs';
+import {walkingRoute,routeBlockers} from './walking-route.mjs';
 import {sampleTransform,validateProject,seatBlend,seatForActions} from './project.mjs';
 import {addTravel,putTransformKey,retimeTravel} from './travel.mjs';
 import {sampleTravel} from './motion-path.mjs';
@@ -7,10 +9,25 @@ export function sceneMatrix(project,id,time){
  if(!id)return new Matrix4();const n=project.nodes.find(n=>n.id===id);if(!n)throw Error('Scene object is unavailable.');const t=sampleTransform(n,time),local=new Matrix4().compose(new Vector3(...t.position),new Quaternion().setFromEuler(new Euler(...t.rotation)),new Vector3(...t.scale));return sceneMatrix(project,n.parent,time).multiply(local);
 }
 export function planChairSequenceInWorld(w,actorId,options){
- const time=w.time,sampling=w.animationSampling;let matrix;
- try{w.animationSampling=true;w.seek(options.arrival,true);const chair=w.entries.get(options.chairId);if(!chair)throw Error('Choose an available Chair object.');chair.root.updateWorldMatrix(true,false);matrix=chair.root.matrixWorld.toArray();}
+ const time=w.time,sampling=w.animationSampling;let matrix,routeCheck,planned={...options};
+ try{
+  w.animationSampling=true;w.seek(options.start,true);const actor=w.entries.get(actorId);if(!actor?.actor)throw Error('Choose a character.');
+  const bounds=new Box3();for(const part of characterBounds(actor))bounds.union(part.box);
+  const origin=actor.root.getWorldPosition(new Vector3()),size=bounds.getSize(new Vector3()),radius=Math.hypot(size.x,size.z)/2+.12,scale=actor.root.getWorldScale(new Vector3()).x;
+  w.seek(options.arrival,true);const chair=w.entries.get(options.chairId);if(!chair)throw Error('Choose an available Chair object.');chair.root.updateWorldMatrix(true,false);matrix=chair.root.matrixWorld.toArray();
+  const excluded=w.placement.assembly(actorId),boxes=new Map();
+  for(const o of w.placement.meshes())if(!excluded.has(o.id)&&w.entries.get(o.id)?.node.kind!=='plane'&&w.placement.collides({id:actorId},o)&&o.box.max.y>origin.y+.04&&o.box.min.y<origin.y+size.y){if(!boxes.has(o.id))boxes.set(o.id,new Box3());boxes.get(o.id).union(o.box);}
+  const rectangles=[...boxes].map(([id,b])=>({id,minX:b.min.x-radius,maxX:b.max.x+radius,minZ:b.min.z-radius,maxZ:b.max.z+radius}));
+  const auto=options.autoRoute!==false,forward=new Vector3(0,0,1).transformDirection(chair.root.matrixWorld),chairOrigin=chair.root.getWorldPosition(new Vector3());
+  // Finish outside the destination's body envelope rather than exempting the
+  // entire chair (which would let an approach from behind pass through it).
+  let distance=options.distance;const chairBox=boxes.get(chair.node.id);
+  if(auto&&chairBox){let extent=-Infinity;for(const x of [chairBox.min.x,chairBox.max.x])for(const z of [chairBox.min.z,chairBox.max.z])extent=Math.max(extent,new Vector3(x,chairOrigin.y,z).sub(chairOrigin).dot(forward));distance=Math.max(distance,(extent+radius+.02)/scale);if(distance>2)throw Error('This chair needs more approach space than the supported 2 m distance. Move or resize the furniture.');}
+  const target=chairOrigin.clone().addScaledVector(forward,distance*scale).toArray(),points=[origin.toArray(),...(options.waypoints||[]),target],route=auto?walkingRoute(points,rectangles):{points,hits:routeBlockers(points,rectangles),adjusted:false};
+  planned={...options,distance,waypoints:route.points.slice(1,-1)};routeCheck={hits:route.hits,adjusted:route.adjusted,clearanceAdjusted:distance>options.distance+1e-6,auto};
+ }
  finally{try{w.seek(time,true);}finally{w.animationSampling=sampling;w.request();}}
- return planChairSequence(w.project,actorId,{...options,chairWorldMatrix:matrix});
+ return {...planChairSequence(w.project,actorId,{...planned,chairWorldMatrix:matrix}),routeCheck};
 }
 export function planChairSequence(project,actorId,options){
  const p=structuredClone(project),actor=p.nodes.find(n=>n.id===actorId),chair=p.nodes.find(n=>n.id===options.chairId);if(actor?.kind!=='character'||chair?.kind!=='chair')throw Error('Choose a character and a Chair object.');

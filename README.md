@@ -55,7 +55,8 @@ and timed release, integrated with Animation Presets. See
 character actions, travel/chair setup and editable object motion, with isolated
 draft preview and Undo. See [animation presets](docs/native-animation-presets.md).
 
-**Walk to Chair & Sit** guides approach waypoints, chair-facing turns and linked
+**Walk to Chair & Sit** automatically routes around solid furniture, leaves room
+in front of the destination chair, and saves editable approach waypoints. It guides chair-facing turns and linked
 Sit/Seated/Stand timing. Protected playback names blocking objects. See
 [chair contact](docs/chair-contact.md).
 
