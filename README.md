@@ -1,5 +1,11 @@
 # Animation Stage 3D
 
+**Preset previews and pose refinement:** click ordinary animation cards to try
+an unsaved animation on the main stage, then use Apply Preset to keep it.
+Stop/Escape restores the scene. Travel deletion restores the start position;
+body-target poses, clapping, Nod with gaze and automatic speech arms are refined.
+See [animation presets](docs/native-animation-presets.md).
+
 **Full-body & everyday presets** adds 41 character actions, including squats,
 jumps, waist bows/twists, kicks, lunges, kneeling, floor sitting, lying/sleeping,
 thinking, phone calls and social gestures. Speech arm motion is smoothed

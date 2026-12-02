@@ -2,7 +2,8 @@
 
 Select Amaka or Tunde and open **Editing Panels → Animation Presets**. Search a
 name or choose Fitness, Body & Waist, Resting, Everyday actions or Social
-gestures. Choose Start and Duration, Preview in a new window, then Apply Preset.
+gestures. Click a preset to try it on stage without adding it. Choose Start and Duration,
+then Apply Preset when ready; a separate preview window remains available.
 Each result is an ordinary named character action bar. Timing, repeat, split,
 delete, Undo, project saving, preview and movie export use the existing tools.
 
@@ -47,9 +48,18 @@ arbitrary prop automatically. Handshake and clap are gestures, with no automatic
 two-character hand matching or physical hand collision. For a paired handshake,
 position two characters facing each other and fit their hands manually.
 
+Body-target poses use profile-specific elbow directions and a forward clearance
+arc when approaching the chin, ears, shoulders or opposite arm. Wrist rotation
+stays bounded; phone poses point the fingers up, folded arms use separate depths,
+and clapping brings the measured palmar points together. Kneeling keeps the toe
+support depth anchored during lowering/rising instead of sliding the shoes back.
+These remain kinematic templates; review unusual body proportions and custom props.
+
 Speech still drives the mouth from the original visemes. Optional speech body
 motion now uses a smoothed 360 ms energy window, slower/shallower arm beats, and
-entry/exit blending even for trimmed recordings. Authored gestures progressively
+entry/exit blending even for trimmed recordings. Native speech hands now use
+small target-space reaches in front of the body instead of the raster-adapter
+arm angles, with held-hand protection. Authored gestures progressively
 take priority over automatic arm/head motion. Gaze also blends at gesture edges.
 No frame-history filter is used, so reverse scrubbing and exports agree.
 
@@ -58,6 +68,10 @@ Validation: `npm.cmd run build`, then
 `--speech-only`. Coverage includes both rigs/outfits, actual floor contact,
 seated-leg preservation, flight/waist/knee motion, neutral recovery, speech-arm
 continuity and gesture priority, UI/Undo, portable files and movie samples.
+
+`--preset-usability-only` checks deletion/Undo, unsaved on-stage previews, Stop/
+Escape/export restoration, visible Nod with camera gaze, measured clap contact,
+kneeling toe support and forearm/wrist probes against posed body/clothing skin.
 
 `--preset-quality-only` additionally audits all 83 presets in standing/seated
 and both-outfit cases, actual hand-feature target distances, arm continuity,

@@ -5,6 +5,14 @@ export const travelGaits=['walk','natural','stroll','strut','jog','run'];
 export const gaitNames={walk:'Walk',natural:'Natural Walk',stroll:'Stroll',strut:'Strut',jog:'Jog',run:'Run'};
 export function actionLabel(clip){if(clip.interactionId)return clip.interactionName||'Object interaction';if(clip.activity)return ({hold:'Hold object',carry:'Carry object',push:'Push object',pull:'Pull / drag object',brace:'Stationary hand contact'})[clip.activity]||clip.activity;return (gaitNames[clip.name]||gestureLabel(clip.name)[0].toUpperCase()+gestureLabel(clip.name).slice(1))+(clip.travel?(clip.travel.waypoints?.length?' along Path':' to Point'):'');}
 const refs=k=>k.travelRefs|| (k.travelId?[{id:k.travelId,edge:k.travelEdge}]:[]);
+// Deleting generated movement must not leave the mutable inspector/base pose at
+// the last dragged position. Keep independent authored/shared keys intact.
+export function removeActionClip(node,id,duration){
+ const clips=structuredClone(actionTrack(node,duration)),clip=clips.find(c=>c.id===id);
+ const origin=clip?.travel?sampleTransform(node,clip.start):null;
+ removeTravelKeys(node,new Set([id]));node.actionClips=clips.filter(c=>c.id!==id);
+ if(origin&&clip.travel){origin.position=[...clip.travel.from];if(!node.keys.length){for(const key of ['position','rotation','scale'])node[key]=[...origin[key]];}else if(node.keys[0].time>clip.start+1e-6){node.keys.unshift({time:clip.start,...origin,easing:'hold'});}}
+}
 export function removeTravelKeys(node,ids){node.keys=node.keys.filter(k=>{const before=refs(k);if(!before.some(r=>ids.has(r.id)))return true;const kept=before.filter(r=>!ids.has(r.id));delete k.travelId;delete k.travelEdge;if(kept.length){k.travelRefs=kept;return true;}if(k.travelBase){delete k.travelRefs;delete k.travelBase;return true;}return false;});}
 function putKey(node,pose,time,id,edge){let key=node.keys.find(k=>Math.abs(k.time-time)<.000001);if(key){const previous=refs(key);delete key.travelBase;for(const ref of previous){const clip=node.actionClips?.find(c=>c.id===ref.id);if(clip?.travel){const edge=ref.edge==='start'?'from':'to';if(clip.travel.source&&clip.travel[edge].some((v,i)=>Math.abs(v-pose.position[i])>1e-6)){delete clip.travel.source;delete clip.phase;}clip.travel[edge]=[...pose.position];}}Object.assign(key,structuredClone(pose),{time,travelRefs:[...previous.filter(r=>r.id!==id),{id,edge}]});}else{key={time,...structuredClone(pose),travelRefs:[{id,edge}]};node.keys.push(key);}return key;}
 export function addTravel(project,id,{start,duration,gait,position,rotation,replace=true,extend=false}){

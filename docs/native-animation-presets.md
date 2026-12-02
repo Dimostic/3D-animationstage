@@ -32,6 +32,27 @@ Overlapping actions or transform keys are rejected unless Replace is enabled. Re
 
 Source port attribution and coverage: [2D handover](2d-handover.md#native-animation-preset-library). Run `node scripts/smoke/native3d.mjs --presets-only` after building.
 
+## Try a preset directly on stage
+
+Click a character-action or object-motion card to play a temporary draft on the
+main stage. It does not add timeline clips/keys, change the playhead, save,
+autosave or create an Undo entry. The draft may temporarily replace overlapping
+ordinary actions for viewing; **Apply Preset** still checks the saved scene and
+requires explicit replacement where applicable. Travel, chair and contact cards
+need their destination/object setup first.
+
+A stage banner labels the draft and offers **Stop preview**. **Preview on stage**
+replays your current Start/Duration settings without reselecting a card.
+**Stop stage preview**, Escape, another selection, timeline scrubbing or editing
+restore the saved pose. The preview also restores it at the end. Camera navigation
+remains available during preview. **Preview in new window** is still available.
+Exports stop the temporary preview and use saved animation only. Press **Apply
+Preset** to add the chosen animation and make it editable on the timeline.
+
+Deleting a travel bar removes its generated movement keys and restores its start
+position when no independent transform keys remain. Shared endpoints and other
+authored keys are retained. Undo restores the deleted movement.
+
 ## Expanded library
 
 The library also includes:

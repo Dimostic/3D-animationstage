@@ -103,3 +103,5 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 
 .camera-start-help{font-size:12px;line-height:1.5;padding:9px;border:1px solid #9b8050;border-radius:5px;color:#f5d693;background:#302a20}
 .scene-duration-status{flex-basis:100%;font-size:12px;line-height:1.5;color:#a8d7e9;overflow-wrap:anywhere}.scene-duration-status:empty{display:none}.scene-duration-status[data-error=true]{color:#ffb5a5}.playback-view-choice{display:flex;align-items:center;gap:5px;font-size:11px}.playback-view-choice select{max-width:190px}#duration[aria-invalid=true]{border-color:#ffb5a5}
+
+#preset-preview-banner{position:absolute;top:8px;left:12px;max-width:calc(100% - 24px);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;background:#143849ee;color:#d6f5ff;border:1px solid #63c9f2;border-radius:5px;z-index:7;font-size:12px}#preset-preview-banner[hidden],body.scene-preview #preset-preview-banner{display:none}#preset-preview-banner output{overflow-wrap:anywhere}

@@ -61,7 +61,7 @@ export function bodyActionSample(id,p){
  else if(['bow','deep-bow','bend'].includes(h)){joint('spine05',(h==='bow'?32:h==='deep-bow'?58:48)*w);joint('head',-8*w);arms={profile:'low',weight:w};}
  else if(h.startsWith('kick')){const v=hold(p),side=h.endsWith('left')?'L':'R',t=smooth((p-.12)/.25)*(1-smooth((p-.62)/.23));leg(side,-68*t,30*t*(1-smooth((p-.3)/.15)),-6*t);joint('spine05',-7*v);arms={profile:'balance',weight:w};}
  else if(h.startsWith('lunge')){const side=h.endsWith('left')?'L':'R',other=side==='L'?'R':'L';leg(side,-65*w,100*w,-35*w);leg(other,18*w,25*w,-43*w);joint('spine05',8*w);arms={profile:'balance',weight:w};}
- else if(h==='kneel'||h==='floor-sit'){for(const side of ['L','R'])leg(side,(h==='kneel'?-18:-100)*w,(h==='kneel'?125:140)*w,-25*w);joint('spine05',h==='kneel'?5*w:15*w);sample.wholeFloor=true;arms={profile:'low',weight:w};}
+ else if(h==='kneel'||h==='floor-sit'){for(const side of ['L','R'])leg(side,(h==='kneel'?-18:-100)*w,(h==='kneel'?125:140)*w,-25*w);joint('spine05',h==='kneel'?5*w:15*w);sample.wholeFloor=true;sample.anchorFeet=h==='kneel';arms={profile:'low',weight:w};}
  else if(['lie-back','lie-front','sleep-side','sleep-back'].includes(h)){
   const edge=Math.min(p,1-p),settle=smooth((edge-.12)/.22),prepare=smooth(edge/.12)*(1-smooth((edge-.18)/.16)),curl=h==='sleep-side'?settle:0;
   sample.rotation=h==='sleep-side'?[0,0,90*settle]:[(h==='lie-front'?90:-90)*settle,0,0];
@@ -86,16 +86,16 @@ export function applyBodyAction(entry,id,p,heldHand=null,context={}){
   if(hand===heldHand&&!context.prop)continue;
   const side=hand==='left'?1:-1,suffix=hand==='left'?'left':'right',single=/(right|left)$/.test(profile);if(single&&!profile.endsWith(suffix))continue;
   let target,normal=[0,1,0],offset=[side*.06,-.32,.25],shape='open',fingerDirection=[0,0,1];
-  if(profile.startsWith('thinking')){target=landmarks.chin.clone().add(landmarks.delta([side*.008,0,.008]));normal=[0,0,-1];shape='soft-fist';}
-  else if(profile.startsWith('phone')){target=landmarks[hand+'Ear'].clone().add(landmarks.delta([side*(profile.includes('ready')?.10:.025),0,0]));normal=[-side,0,0];shape='phone';fingerDirection=[0,-1,0];}
-  else if(profile==='shoulders'){target=actor.socket((hand==='left'?'right':'left')+'Shoulder',[0,.005,.035]).point;normal=[0,-1,0];fingerDirection=[0,0,-1];shape='rest';}
+  if(profile.startsWith('thinking')){target=landmarks.chin.clone().add(landmarks.delta([side*.008,0,.008]));normal=[-side*.7,0,-.7];fingerDirection=[0,1,0];shape='soft-fist';}
+  else if(profile.startsWith('phone')){target=landmarks[hand+'Ear'].clone().add(landmarks.delta([side*(profile.includes('ready')?.04:.025),0,.018]));normal=[-side,0,0];shape='soft-fist';fingerDirection=[0,1,0];}
+  else if(profile==='shoulders'){target=actor.socket((hand==='left'?'right':'left')+'Shoulder',[0,-.04,.075]).point;normal=[0,0,-1];fingerDirection=[-side*.4,.9,0];shape='rest';}
   else if(profile==='hips'){target=hipSurface(entry,actor.bone('upperleg01_'+(hand==='left'?'L':'R')).getWorldPosition(new Vector3()).add(world([side*.04,.18,.02])),side);normal=[-side,0,0];fingerDirection=[0,-1,0];shape='rest';}
-  else if(profile==='fold'){offset=[-side*.24,-.19,.20+(hand==='left'?.04:0)];normal=[0,0,-1];}
+  else if(profile==='fold'){target=shoulders.clone().add(world([-side*.15,-.20,.18+(hand==='left'?.055:0)]));normal=[0,0,-1];fingerDirection=[-side,0,0];shape='rest';}
   else if(profile.startsWith('handshake')){offset=[side*.025,-.22+beat*.014,.36];normal=[-side,0,0];shape='soft-fist';}
   else if(profile==='read'){target=shoulders.clone().add(world([side*.065,-.23,.30]));normal=[0,1,0];}
   else if(profile.startsWith('drink')||profile.startsWith('eat')){target=landmarks.mouth.clone().add(landmarks.delta([0,0,context.prop?.003:profile.startsWith('eat')?.004:.008]));normal=[-side,0,0];fingerDirection=[0,1,0];shape=profile.startsWith('drink')?'soft-fist':'point';}
   else if(profile.startsWith('write')){offset=[side*.03+beat*.012,-.37,.35];normal=[0,-1,0];shape='point';}
-  else if(profile==='clap'){const gap=.012+.11*(1-Math.cos(p*Math.PI*8))*.5;target=shoulders.clone().add(world([side*gap,-.15,.32]));normal=[-side,0,0];fingerDirection=[0,1,0];}
+  else if(profile==='clap'){const gap=.0015+.085*(1-Math.cos(p*Math.PI*8))*.5;target=shoulders.clone().add(world([side*gap,-.15,.32]));normal=[-side,0,0];fingerDirection=[0,1,0];}
   else if(profile==='balance'){offset=[side*.04,-.18,.37];normal=[0,-1,0];}
   else if(profile==='jump-arms'){offset=[side*.03,.05,.27];normal=[0,0,1];}
   else if(profile==='star-arms'||profile==='stretch'){offset=[side*.12,.27,.13];normal=[0,0,1];}
@@ -103,12 +103,14 @@ export function applyBodyAction(entry,id,p,heldHand=null,context={}){
   else if(profile==='sleep-hands'){target=landmarks.chin.clone().add(landmarks.delta([side*.015,.02,.025+(hand==='left'?.025:0)]));normal=[0,0,-1];shape='rest';fingerDirection=[0,1,0];}
   else if(profile==='low'){continue;}
   target??=actor.socket(hand+'Shoulder').point.add(world(offset));
+  const pole=world(profile==='hips'?[side*1,-.2,-.35]:profile==='clap'?[side*.2,-1,.15]:profile.startsWith('phone')?[side*.7,-.8,.25]:[side*.65,-.7,.45]);
+  const control=actor.socket(hand+'Shoulder').point.add(world([side*.12,-.28,.38]));
   const eating=profile.startsWith('eat');if(!context.prop){actor.prepareContactHands(eating?'precision':'palm',eating?.015:.05,[hand],a.weight);if(!eating)actor.gestureHand(hand,shape,a.weight,beat);}
   const sideId=hand==='left'?'L':'R',wrist=actor.bone('wrist_'+sideId);let point=null,feature='palm',palmNormal=world(normal).normalize(),direction=world(fingerDirection).normalize();
   if(context.prop){point=wrist.worldToLocal(propContactPoint(context.prop,profile));feature=profile.startsWith('drink')?'prop rim':'prop contact';const grip=actor.grip(hand);palmNormal=grip.normal.clone();direction=new Vector3(0,1,0).applyQuaternion(grip.rotation);}
   else if(eating){const tip=actor.bone('finger2-3_'+sideId),thumb=actor.bone('finger1-3_'+sideId);point=wrist.worldToLocal(tip.localToWorld(tip.position.clone().multiplyScalar(.6)).add(thumb.localToWorld(thumb.position.clone().multiplyScalar(.6))).multiplyScalar(.5));feature='pinch fingertips';}
   else if(profile.startsWith('drink')||profile.startsWith('thinking')){point=wrist.worldToLocal(actor.bone('finger2-1_'+sideId).getWorldPosition(new Vector3()));feature='index knuckle';}
-  actor.reachHand(hand,target,palmNormal,'palm',.05,{bounded:true,prepared:true,weight:a.weight,fingerDirection:direction,point});
+  actor.reachHand(hand,target,palmNormal,'palm',.05,{bounded:true,prepared:true,weight:a.weight,fingerDirection:direction,point,motion:context.prop?null:{control,pole,wristLimit:Math.PI*.28}});
   const actual=point?wrist.localToWorld(point.clone()):actor.grip(hand).point;
   (entry.bodyTargets??=[]).push({hand,feature,target:target.toArray(),actual:actual.toArray(),error:actual.distanceTo(target)/scale,weight:a.weight});
  }

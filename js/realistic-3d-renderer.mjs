@@ -1022,7 +1022,7 @@ export async function createWorldActor(id) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm?.shoulder||!arm?.elbow)return {error:Infinity};
             if(!options.prepared)prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width);
-            if(options.bounded){const frame=arm.nativeFrame;if(options.point)arm.nativeFrame={...frame,style:'palm',point:options.point.clone()};try{const result=solveContactArm(arm,target,normal,group.parent||group,options.weight??1,options.grasp,options.fingerDirection);group.updateMatrixWorld(true);return result;}finally{arm.nativeFrame=frame;}}
+            if(options.bounded){const frame=arm.nativeFrame;if(options.point)arm.nativeFrame={...frame,style:'palm',point:options.point.clone()};try{const result=solveContactArm(arm,target,normal,group.parent||group,options.weight??1,options.grasp,options.fingerDirection,options.motion);group.updateMatrixWorld(true);return result;}finally{arm.nativeFrame=frame;}}
             group.updateWorldMatrix(true,true);const handPoint=()=>arm.wrist.localToWorld(arm.nativeFrame.point.clone());
             // Bounded CCD changes only existing arm rotations, never bone lengths.
             for(let pass=0;pass<(['full','partial','hook','precision'].includes(style)?80:32);pass++){
@@ -1036,8 +1036,12 @@ export async function createWorldActor(id) {
         fitContactGrip(hand,center,axis,radius,strength=1,adjustment=null,normal=null){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));fitContactCylinder(state,arm,center,axis,radius,strength,pinchPaper,adjustment,normal);group.updateMatrixWorld(true);},
         gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?[14,10,6][j]:shape==='point'?(f===1?0:[40,65,38][j]):shape==='phone'?(f===4?4:[35,55,30][j]):shape==='soft-fist'?[35,52,28][j]:shape==='rest'?[18,25,15][j]:shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
         poseBody(sample){
+            if(sample.anchorFeet)calibrateLegs(state);
+            const toeDepth=()=>{const shoes=state.nodes.get('Shoes'),inverse=floor.matrixWorld.clone().invert(),v=new Vector3();shoes.skeleton.update();let front=-Infinity;for(const leg of state.legs)for(const i of leg.soleIndices||[])front=Math.max(front,shoes.getVertexPosition(i,v).applyMatrix4(shoes.matrixWorld).applyMatrix4(inverse).z);return front;};
+            const planted=sample.anchorFeet?toeDepth():null;
             for(const [name,angles]of Object.entries(sample.joints)){const bone=state.nodes.get(name);if(bone){bone.rotation.x+=radians(angles[0]);bone.rotation.y+=radians(angles[1]);bone.rotation.z+=radians(angles[2]);}}
             state.actor.rotation.x+=radians(sample.rotation[0]);state.actor.rotation.z+=radians(sample.rotation[2]);group.updateWorldMatrix(true,true);
+            if(planted!==null){state.actor.position.z+=planted-toeDepth();group.updateWorldMatrix(true,true);}
             this.groundBody(sample.wholeFloor,sample.lift);
         },
         groundBody(wholeFloor=false,lift=0){

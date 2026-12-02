@@ -1,3 +1,4 @@
+import {checkPresetUsability} from './native3d-preset-usability.mjs';
 import {checkPresetQuality} from './native3d-preset-quality.mjs';
 import {checkBodyActions} from './native3d-body-actions.mjs';
 import {checkTutorials} from './native3d-tutorials.mjs';
@@ -230,6 +231,7 @@ try {
     await runWorkspaceCheck(native,checkObjectInteractions);
     await runWorkspaceCheck(native,checkContactSequences);
     await runWorkspaceCheck(native,checkActivityKits);
+    await runWorkspaceCheck(native,checkPresetUsability);
     await runWorkspaceCheck(native,checkPresetQuality);
     await runWorkspaceCheck(native,checkBodyActions);
     await runWorkspaceCheck(native,checkGestures);

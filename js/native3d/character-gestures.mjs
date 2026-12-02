@@ -64,7 +64,7 @@ export function gestureSample(id,p){
   const beat=Math.sin(phase*Math.PI*4),out=hand==='left'?1:-1;let offset=[out*.10,-.27,.30],normal=[0,1,0],shape='open';
   switch(d.profile){
    case 'beats':offset=[out*.08,-.23+beat*.035,.30+beat*.025];break;
-   case 'present':offset=[out*(.13+beat*.025),-.27,.32+beat*.025];break;
+   case 'present':offset=[out*(.10+beat*.018),-.20+beat*.015,.32+beat*.018];normal=[-out,0,0];break;
    case 'self':offset=[-out*.06,-.18,.23];normal=[0,0,-1];break;
    case 'reassure':offset=[out*.05,-.23,.34+beat*.025];normal=[0,0,1];break;
    case 'stop':offset=[out*.04,-.03,.32];normal=[0,0,1];break;
@@ -80,7 +80,7 @@ export function gestureSample(id,p){
    case 'celebrate':offset=[out*.13,.24+beat*.025,.18];normal=[0,0,1];break;
    case 'calm':offset=[out*.08,-.18+beat*.045,.32];normal=[0,-1,0];break;
   }
-  const fingerDirection=d.profile==='side'?[out,0,0]:Math.abs(normal[2])>.5?[0,1,0]:[0,0,1];result.push({hand,offset,normal,shape,fingerDirection,weight:w,beat});
+  const fingerDirection=d.profile==='present'?[0,.45,.9]:d.profile==='side'?[out,0,0]:Math.abs(normal[2])>.5?[0,1,0]:[0,0,1];result.push({hand,offset,normal,shape,fingerDirection,weight:w,beat});
  }return result;
 }
 export function applyCharacterGesture(entry,action,p,heldHand=null){
@@ -89,5 +89,17 @@ export function applyCharacterGesture(entry,action,p,heldHand=null){
   if(frame.hand===heldHand)continue;const shoulder=actor.socket(frame.hand+'Shoulder').point,target=shoulder.add(new Vector3(...frame.offset).multiplyScalar(scale).applyQuaternion(rotation)),normal=new Vector3(...frame.normal).applyQuaternion(rotation);
   actor.prepareContactHands('palm',.05,[frame.hand],frame.weight);actor.reachHand(frame.hand,target,normal,'palm',.05,{bounded:true,prepared:true,weight:frame.weight,fingerDirection:new Vector3(...frame.fingerDirection).applyQuaternion(rotation)});actor.gestureHand(frame.hand,frame.shape,frame.weight,frame.beat);
   const actual=actor.grip(frame.hand).point;(entry.bodyTargets??=[]).push({hand:frame.hand,feature:'palm',target:target.toArray(),actual:actual.toArray(),error:actual.distanceTo(target)/scale,weight:frame.weight});
+ }
+}
+
+// Speech drives small, slow target-space reaches in front of the body. Mouth
+// visemes never drive arm angles, and held/authored hands retain ownership.
+export function applySpeechGesture(entry,voice,heldHand=null){
+ if(!voice)return;const {actor,root}=entry,rotation=root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x;
+ for(const hand of ['left','right']){
+  if(hand===heldHand)continue;const weight=Math.max(0,Math.min(1,((hand==='left'?voice.handA:voice.handB)||0)*1.8));if(weight<1e-7)continue;
+  const side=hand==='left'?1:-1,world=a=>new Vector3(...a).multiplyScalar(scale).applyQuaternion(rotation),shoulder=actor.socket(hand+'Shoulder').point,target=shoulder.clone().add(world([side*.07,-.19,.34]));
+  actor.prepareContactHands('palm',.05,[hand],weight);actor.gestureHand(hand,'rest',weight);
+  actor.reachHand(hand,target,new Vector3(-side,0,.3).applyQuaternion(rotation).normalize(),'palm',.05,{bounded:true,prepared:true,weight,fingerDirection:new Vector3(0,.4,.9).applyQuaternion(rotation),motion:{control:shoulder.clone().add(world([side*.13,-.26,.34])),pole:new Vector3(side*.6,-.8,.4).applyQuaternion(rotation),wristLimit:Math.PI*.25}});
  }
 }
