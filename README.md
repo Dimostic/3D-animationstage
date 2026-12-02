@@ -1,5 +1,12 @@
 # Animation Stage 3D
 
+**Expanded activities and conversation:** twelve Simple Activity Kits now include
+bag holding/carrying and bottle-to-drink/explain/think sequences, with left/right
+choice and visible steps. Explanation and automatic talking use asymmetric
+phrase gestures with softer fingers and clear holds. See
+[activity kits](docs/native-activity-kits.md) and
+[conversation gestures](docs/native-character-gestures.md).
+
 **Preset previews and pose refinement:** click ordinary animation cards to try
 an unsaved animation on the main stage, then use Apply Preset to keep it.
 Stop/Escape restores the scene. Travel deletion restores the start position;

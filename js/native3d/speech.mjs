@@ -47,14 +47,14 @@ export function speechFrame(asset,time,performance=false){
     if(blend<1)for(const key of Object.keys(frame))frame[key]=(before&&before.end>=cue.start-.001?(VISEMES[before.viseme][key]||0)*before.strength:0)*(1-blend)+frame[key]*blend;
     const tail=clamp((asset.duration-time)/.04);for(const key of Object.keys(frame))frame[key]*=tail;
     frame.viseme=cue.viseme;frame.tongue=cue.viseme==='L'?cue.strength:0;
-    if(performance){const e=speechMotionEnergy(asset,time);Object.assign(frame,{blink:Math.max(0,1-Math.abs((time%3.7)-3.5)/.1),nod:Math.sin(time*2)*.16*e,handA:(1-Math.cos(time*1.8))*.09*e,handB:(1-Math.cos(time*1.8+1.7))*.075*e,brow:.1*e,smile:.08*e});}
+    if(performance){const e=speechMotionEnergy(asset,time);Object.assign(frame,{gestureEnergy:e,blink:Math.max(0,1-Math.abs((time%3.7)-3.5)/.1),nod:Math.sin(time*2)*.16*e,handA:(1-Math.cos(time*1.8))*.09*e,handB:(1-Math.cos(time*1.8+1.7))*.075*e,brow:.1*e,smile:.08*e});}
     return frame;
 }
 export function speechAt(project,time,solo=null){
     const frames=new Map(),captions=[];
     for(const clip of project.speech||[]){if(solo&&clip.id!==solo)continue;const local=time-clip.start;if(local<0||local>=clipDuration(clip))continue;
         const source=local+clip.sourceStart,asset=project.assets[clip.assetId];
-        if(clip.actorId){const frame=speechFrame(asset,source,clip.performance);if(frame&&clip.performance){const smooth=t=>{t=clamp(t);return t*t*(3-2*t);},w=smooth(local/.4)*smooth((clipDuration(clip)-local)/.4);for(const key of ['handA','handB','nod','brow','smile'])frame[key]=(frame[key]||0)*w;}frames.set(clip.actorId,frame);}
+        if(clip.actorId){const frame=speechFrame(asset,source,clip.performance);if(frame&&clip.performance){const smooth=t=>{t=clamp(t);return t*t*(3-2*t);},w=smooth(local/.4)*smooth((clipDuration(clip)-local)/.4);frame.gestureTime=local;for(const key of ['gestureEnergy','handA','handB','nod','brow','smile'])frame[key]=(frame[key]||0)*w;}frames.set(clip.actorId,frame);}
         if(project.captionSettings.enabled)for(const cap of clip.captions)if(source>=cap.start&&source<cap.end){const actor=project.nodes.find(n=>n.id===clip.actorId);captions.push({clipId:clip.id,speaker:actor?.name||'Narration',text:captionText(cap,source,project.captionSettings)});}
     }return {frames,captions};
 }

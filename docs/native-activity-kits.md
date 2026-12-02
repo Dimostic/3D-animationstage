@@ -7,11 +7,32 @@ Presets > Simple Activity Kits**. Object Interactions also offers **Start simple
 2. Choose **Add matching object**, or a compatible object already on stage.
 3. Preview, then Apply. Timing and movement are optional, collapsed settings.
 
-The first collection includes Pull travel bag, Push chair, Push box, Carry bottle,
-Hold bottle and Hands on chair. A matching prop comes with prepared contact
-points and grip style. Native chair/box geometry uses calibrated surface points;
-bottle and travel-bag models include authored grips. Custom imported models still
-use advanced contact setup. Both native characters are supported.
+The collection has twelve prepared examples:
+
+| Activity | Prepared result |
+| --- | --- |
+| Pull travel bag | Walk forward with the bag beside and behind the character |
+| Hold travel bag beside you | Grip and lift the handle without travel |
+| Carry travel bag | Lift the bag and walk while keeping the grip |
+| Push chair / Push box | Upright two-hand contact and coordinated travel |
+| Hands on chair | Stationary two-hand backrest contact |
+| Hold bottle / Carry bottle | Establish a grip, then hold or walk |
+| Hold bottle, then drink | Establish the grip, bring the rim to the mouth, lower it |
+| Carry bottle, stop and drink | Travel first, then use the bottle at the destination |
+| Hold bottle and explain | Hold with the selected hand; explain with the free hand |
+| Hold bottle and think | Hold with the selected hand; bring the free hand to the chin |
+
+The panel shows the steps before applying. Single-hand activities offer Left or
+Right; furniture uses both hands. New examples with a follow-up action default to
+8?10 seconds and need at least 4 seconds. The first 45% establishes contact/travel;
+the remaining time performs the follow-up. Each phase has its own editable bar,
+and one Undo removes the whole application. Changing one phase later does not
+automatically retime the other; preserve their order when editing.
+
+A matching prop comes with prepared contact points and grip style. Native
+chair/box geometry uses calibrated surface points; bottle and travel-bag models
+include authored grips. Custom imported models use advanced contact setup.
+Both native characters are supported.
 
 Pull travel bag now walks forward with the bag beside and slightly behind the
 character. Its taller handle and side spacing avoid a forced crouch and leg contact.
@@ -24,8 +45,8 @@ their starting placement; the character approaches them. Clear the route first.
 Each application checks actual reach, contact surfaces, floor and body clearance
 in the existing scene. A blocked or unreachable draft is rejected without changing
 the project. Preview opens an independent window; Apply is a single Undo step.
-The normal labelled character timeline bar controls start/duration, including
-linked object motion. Precise fitting stays in **Advanced Contact & Transfer**.
+The labelled contact timeline bar controls its start/duration, including
+linked object motion. Follow-up actions remain separately editable. Precise fitting stays in **Advanced Contact & Transfer**.
 Kits do not enable gravity, force simulation or general grasp planning.
 
 The Animation Presets library keeps custom contact cards inside a collapsed
@@ -78,7 +99,7 @@ contact-plane corrections always reuse the neutral twist reference.
 Approach/release blends the solved pose once; it no longer blends the target
 and the joint rotations independently.
 
-The expanded quality check runs all six activities on both rigs, sampling
+The original contact-quality check runs the six foundational activities on both rigs, sampling
 stationary leg changes, incidental movement, elbow bend, wrist continuity,
 palm alignment/penetration and cylindrical grip opposition. It also saves whole
 scene and close hand views under `tmp/` for visual review. These remain authored
@@ -95,3 +116,16 @@ Open **Editing Panels ? Grip & Pose Studio** (or **Adjust a saved grip / pose**
 in Simple Activity Kits) to refine a saved single-hand grip and store reusable
 corrections. The inspector also offers **Edit grip / character joints**. See
 [manual fitting and pose keys](native-pose-studio.md).
+
+
+The activity-kit regression also checks all twelve examples on both characters,
+left/right grips where applicable, checked follow-up timing, bottle-rim contact,
+portable project validation, existing-object reuse, rejected locked participants
+and atomic Undo. New kits use existing native props and ordinary saved action
+clips; they do not add hidden runtime dependencies or simulate unscrewing a cap.
+
+Drinking examples add a bottle with an open rim, and tilt it toward the lips during
+the Drink step. They do not animate removing a cap or simulate liquid. Reusing
+an existing bottle preserves its geometry; use Add matching object for the
+prepared open version. Arbitrary hand attachments keep their authored grip
+orientation; the prepared bottle's tilt applies to its tagged resource.

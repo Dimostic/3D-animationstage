@@ -6,14 +6,15 @@ export async function checkActivityKits(page){
  assert.equal(kitCompatible({kind:'model',clip:-1,contactTags:[{id:'grip',name:'Grip - near side'},{id:'fit',name:'Bottom centre'}]},activityKits.find(k=>k.id==='push-chair')),false);
  const original=await page.evaluate(()=>JSON.stringify(Native3D.project));
  try{
-  for(const preset of ['amaka','tunde'])for(const kit of activityKits){
+  for(const preset of ['amaka','tunde'])for(const kit of activityKits)for(const hand of ['chair','box'].includes(kit.object)?['right']:['right','left']){
    const p=createProject();p.nodes=[createNode('character',{id:'kit-actor',preset})];
    await page.evaluate(async p=>{await Native3D.install(p,{reset:true});Native3D.select('kit-actor');},p);
-   await openWorkspaceTool(page,'activity-kits');await page.selectOption('#activity-kits [name=kit]',kit.id);await page.locator('#activity-kits [name=start]').evaluate(el=>el.closest('details').open=true);await page.fill('#activity-kits [name=start]','0');
+   await openWorkspaceTool(page,'activity-kits');await page.selectOption('#activity-kits [name=kit]',kit.id);if(!['chair','box'].includes(kit.object))await page.selectOption('#activity-kits [name=hand]',hand);await page.locator('#activity-kits [name=start]').evaluate(el=>el.closest('details').open=true);await page.fill('#activity-kits [name=start]','0');
    await page.locator('#activity-kits button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#activity-kits button[type=submit]').disabled);
    const message=await page.locator('[data-kit-status]').innerText();assert.match(message,/applied\./,preset+' '+kit.id+': '+message);
-   const project=await page.evaluate(()=>Native3D.project);validateProject(project);assert.equal(project.nodes.filter(n=>n.interactions?.length).length,1);assert.equal(project.nodes[0].actionClips[0].interactionName,kit.name);
+   const project=await page.evaluate(()=>Native3D.project);validateProject(project);assert.equal(project.nodes.filter(n=>n.interactions?.length).length,1);assert.equal(project.nodes[0].actionClips[0].interactionName,kit.name);assert.equal(await page.locator('[data-kit-steps] li').count(),kit.follow?4:3);if(kit.follow){const follow=project.nodes[0].actionClips.find(c=>!c.interactionId),contact=project.nodes.find(n=>n.interactions?.length).interactions[0];assert.ok(follow);assert.ok(Math.abs(follow.start-contact.start-contact.duration)<1e-8);assert.ok(Math.abs(follow.start+follow.duration-Number(await page.inputValue('#activity-kits [name=duration]')))<1e-8);}
    const frames=await page.evaluate(()=>{const w=Native3D.world;return [0,1,2.5,4,5,2.5].flatMap(t=>{w.seek(t);return w.interactionChecks.filter(c=>(c.weight??1)>.95).map(c=>c.error);});});assert.ok(frames.every(e=>e<.04),kit.id+' reachable');
+   if(kit.follow==='drink'){assert.ok(project.nodes.find(n=>n.interactions?.length).contactTags.some(t=>t.id==='mouth'&&t.name==='Bottle opening'));const rim=await page.evaluate(()=>{const w=Native3D.world,a=w.entries.get('kit-actor'),clip=a.node.actionClips.find(c=>c.name.startsWith('drink-'));let worst=0;for(const phase of [.4,.6,.5]){w.seek(clip.start+clip.duration*phase);worst=Math.max(worst,...a.bodyTargets.filter(t=>t.feature==='prop rim').map(t=>t.error));}return worst;});assert.ok(rim<.008,preset+' '+hand+' '+kit.id+' mouth contact: '+rim);}
    await page.click('#undo');await page.waitForFunction(()=>document.querySelector('#loading').hidden);assert.equal(await page.evaluate(()=>Native3D.project.nodes.length),1);
   }
 
@@ -25,5 +26,5 @@ export async function checkActivityKits(page){
   const protectedScene=createProject();protectedScene.nodes=[createNode('character',{id:'kit-actor',preset:'amaka',locked:true})];await page.evaluate(async p=>Native3D.install(p,{reset:true}),protectedScene);await page.selectOption('#activity-kits [name=kit]','pull-bag');await page.locator('#activity-kits button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#activity-kits button[type=submit]').disabled);assert.match(await page.locator('[data-kit-status]').innerText(),/Unlock/);assert.equal(await page.evaluate(()=>Native3D.project.nodes.length),1,'Rejected activity must not add its prop');
 
  }finally{await page.evaluate(async p=>Native3D.install(JSON.parse(p),{reset:true}),original);}
- console.log('PASS simple activity kits: both native rigs, six checked activities, matching props, contacts/reverse seeks, labelled timeline, portable project and atomic Undo');
+ console.log('PASS simple activity kits: both native rigs, twelve checked activities with left/right grips and timed follow-ups, matching props, contacts/reverse seeks, labelled timeline, portable project and atomic Undo');
 }

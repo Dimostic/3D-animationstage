@@ -1,4 +1,4 @@
-import {Vector3,Matrix4} from 'three';
+import {Vector3,Matrix4,Quaternion} from 'three';
 import {bodyLandmarks,propContactPoint,usesHeldHand,hipSurface} from './body-targets.mjs';
 export const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10);};
 const hold=p=>smooth(p/.28)*smooth((1-p)/.28);
@@ -107,7 +107,11 @@ export function applyBodyAction(entry,id,p,heldHand=null,context={}){
   const control=actor.socket(hand+'Shoulder').point.add(world([side*.12,-.28,.38]));
   const eating=profile.startsWith('eat');if(!context.prop){actor.prepareContactHands(eating?'precision':'palm',eating?.015:.05,[hand],a.weight);if(!eating)actor.gestureHand(hand,shape,a.weight,beat);}
   const sideId=hand==='left'?'L':'R',wrist=actor.bone('wrist_'+sideId);let point=null,feature='palm',palmNormal=world(normal).normalize(),direction=world(fingerDirection).normalize();
-  if(context.prop){point=wrist.worldToLocal(propContactPoint(context.prop,profile));feature=profile.startsWith('drink')?'prop rim':'prop contact';const grip=actor.grip(hand);palmNormal=grip.normal.clone();direction=new Vector3(0,1,0).applyQuaternion(grip.rotation);}
+  if(context.prop){point=wrist.worldToLocal(propContactPoint(context.prop,profile));feature=profile.startsWith('drink')?'prop rim':'prop contact';const grip=actor.grip(hand);palmNormal=grip.normal.clone();direction=new Vector3(0,1,0).applyQuaternion(grip.rotation);
+   // Prepared bottles tip toward the lips instead of requiring a cramped,
+   // vertical cup reach. Keep arbitrary user attachments' grip orientation.
+   if(profile.startsWith('drink')&&context.prop.node.contactTags?.some(t=>t.id==='grip'&&t.name==='Grip - near side')){const axis=new Vector3(0,1,0).transformDirection(context.prop.root.matrixWorld),tilt=new Quaternion().setFromUnitVectors(axis,world([0,.65,-.76]).normalize());palmNormal.applyQuaternion(tilt);direction.applyQuaternion(tilt);}
+  }
   else if(eating){const tip=actor.bone('finger2-3_'+sideId),thumb=actor.bone('finger1-3_'+sideId);point=wrist.worldToLocal(tip.localToWorld(tip.position.clone().multiplyScalar(.6)).add(thumb.localToWorld(thumb.position.clone().multiplyScalar(.6))).multiplyScalar(.5));feature='pinch fingertips';}
   else if(profile.startsWith('drink')||profile.startsWith('thinking')){point=wrist.worldToLocal(actor.bone('finger2-1_'+sideId).getWorldPosition(new Vector3()));feature='index knuckle';}
   actor.reachHand(hand,target,palmNormal,'palm',.05,{bounded:true,prepared:true,weight:a.weight,fingerDirection:direction,point,motion:context.prop?null:{control,pole,wristLimit:Math.PI*.28}});

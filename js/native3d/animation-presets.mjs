@@ -8,7 +8,7 @@ import {keyEditReason} from './keyframe-tools.mjs';
 export const animationPresets=[
  ...characterGestures.map(g=>({...g,type:"action",target:"character",action:g.id})),
  ...bodyActions.map(g=>({...g,type:'action',target:'character',action:g.id})),
- ...activityKits.map(k=>({id:'kit-'+k.id,name:k.name,category:'Simple Activity Kits',type:'kit',target:'either',kitId:k.id,hint:k.hint})),
+ ...activityKits.map(k=>({id:'kit-'+k.id,name:k.name,category:'Simple Activity Kits',type:'kit',target:'either',kitId:k.id,hint:k.hint,defaults:{duration:k.duration||5},minDuration:k.minDuration||1})),
  ...contactModes.map(mode=>({id:'contact-'+mode,name:interactionNames[mode],category:'Guided contact & transfer',type:'interaction',target:'either',mode,guided:true,hint:'Tag actual grip and destination surfaces. Check reach, floor clearance and body contact before applying.'})),
  ...[['hold','Hold object'],['carry','Carry object'],['push','Push object'],['pull','Pull / drag object'],['brace','Hands on stationary object'],['release','Release object at current pose']].map(([mode,name])=>({id:'interact-'+mode,name,category:'Object interactions',type:'interaction',target:'either',mode:mode==='hold'?'support':mode,guided:mode!=='release',hint:'Choose a character and object in Object Interactions; preview contact before applying.'})),
  {id:'wave',name:'Wave',category:'Gestures',type:'action',target:'character',hint:'Wave with the existing character rig.'},

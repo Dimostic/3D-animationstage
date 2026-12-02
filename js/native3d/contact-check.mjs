@@ -20,6 +20,9 @@ export async function checkContactDraft(w,result){
    if(w.collisionCorrections?.some(id=>{const e=w.entries.get(id),expected=e.root.parent.localToWorld(new Vector3(...sampleTransform(e.node,t).position));return e.root.getWorldPosition(new Vector3()).distanceTo(expected)>.02;}))errors.push('Solid protection changes the planned pose at '+t.toFixed(2)+' s; clear the route before applying');
    const hits=w.placement.overlaps(object.node.id).filter(id=>!participants.includes(id)&&id!==c.destination.targetId);if(hits.length)errors.push('Route intersects '+w.entries.get(hits[0]).node.name+' at '+t.toFixed(2)+' s; increase clearance or reposition the destination');
   }
+  if(result.kit?.follow){
+   const actor=w.entries.get(c.actorId);for(let i=0;i<=12;i++){const t=result.contactEnd+(result.end-result.contactEnd)*i/12;w.seek(t);for(const target of actor.bodyTargets||[])if((result.kit.follow!=='drink'||target.feature==='prop rim')&&target.weight>.999&&target.error>.025)errors.push('Follow-up action misses its hand target at '+t.toFixed(2)+' s');if(result.kit.follow==='drink'&&i>=4&&i<=8&&!actor.bodyTargets?.some(t=>t.feature==='prop rim'))errors.push('Bottle must retain its grip during the Drink step');}
+  }
  }finally{try{await w.load(original);w.seek(time);w.camera.position.copy(view.position);w.orbit.target.copy(view.target);w.orbit.update();w.setCameraView(view.camera);w.select(selected);}finally{w.onTime=onTime;w.onStats=onStats;w.onError=onError;loading.hidden=wasHidden;w.request();}}
  return {ok:!errors.length,errors:[...new Set(errors)].slice(0,8),samples:25};
 }

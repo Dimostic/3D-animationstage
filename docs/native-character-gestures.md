@@ -43,3 +43,27 @@ hand-to-face actions need separate contact fitting and are not new presets here.
 Source intent/timing: pinned 2D armature catalog, documented in
 [porting notes](2d-handover.md). Runtime, constraints and geometry are native 3D.
 Checks: build, then `node scripts/smoke/native3d.mjs --gestures-only`.
+
+
+## Conversational phrasing
+
+Explain and measured speaking beats use a preparation, two distinct strokes with
+short holds, then a slower relaxation. The hands have different heights/depths
+and a small timing offset. Alternating explain keeps a ready pose between beats
+instead of dropping each arm between every point. Fingers use unequal relaxed
+curls, wrists remain bounded, and a small upper-chest turn supports the gesture
+without shifting the feet. Palms face mostly laterally for explanation; Open
+palms and Weigh options retain their intentional upward-facing poses.
+
+Automatic speech uses the same grouped phrase vocabulary with smoothed audio
+energy, alternating the leading hand over longer units. Visemes still drive only
+the mouth. It does not infer word meanings, emotions or the stressed word from
+text; use an authored gesture bar for a deliberately timed emphasis. Held hands
+and explicit gesture clips keep priority. Reverse seeking and movie frames use
+the same stateless samples.
+
+Design references: Animation Mentor's [dialogue-hand tutorial](https://www.animationmentor.com/blog/tutorial-how-to-animate-hand-gestures/)
+for asymmetric timing, hand shapes and body support; Michael Neff's
+[conversational gesture synthesis chapter](https://www.cs.ucdavis.edu/~neff/papers/HandGestureSynthesisForConversationalCharacters_PREPRINT.pdf)
+for grouped preparation/stroke/hold/retraction phases. These are native procedural
+motions, not a claim of motion-capture or semantic speech generation.

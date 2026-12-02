@@ -79,3 +79,11 @@ left/right attached drink rims and use after a completed bottle activity kit.
 
 Pinned source intent and native implementation are documented in
 [2D porting notes](2d-handover.md). No 2D project files were changed.
+
+
+Automatic conversational speech now uses grouped preparation/stroke/hold/relaxation
+phases with unequal hand timing and soft finger shapes; see
+[conversational phrasing](native-character-gestures.md#conversational-phrasing).
+Simple drinking kits prepare an open bottle and tip it toward the lips. The
+bottle-to-mouth check samples the completed drinking hold, while approach and
+return remain intentionally blended movements.

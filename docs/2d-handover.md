@@ -204,3 +204,16 @@ rotations, bounded elbows, deterministic reverse seeks, catalog/Apply/Undo,
 portable saving and movie frames. `native3d-pose-studio.mjs` covers automatic field
 activation, copying and mirrored corrections. These join local/hosted acceptance
 for future authorized releases; no 2D files or deployment targets were changed.
+
+
+## Expanded simple activity examples
+
+Reviewed `js/activity-kits.js` using `npm run reference` at the same pinned
+`6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd` source: carry-bag and drink scenarios,
+prepared prop/grip placement, sequential ordinary tracks and keeping a prop
+following the hand. The native expansion composes its existing contact sequence
+with Drink, Explain or Thinking clips and adds left/right kit preparation.
+SVG prop artwork, pixel anchors and the 2D armature solver are not copied.
+Regression: `native3d-activity-kits.mjs` covers twelve examples on both rigs,
+left/right grips, follow-up timing/rim contact, portable data and Undo; the native
+body/gesture suites check motion, neutral recovery, speech priority and exports.

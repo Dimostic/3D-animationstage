@@ -5,6 +5,7 @@ import {planAnimationPreset} from '../../js/native3d/animation-presets.mjs';
 import {openWorkspaceTool} from './workspace-tools.mjs';
 export async function checkGestures(page){
  assert.ok(characterGestures.length>=40);for(const g of characterGestures){assert.equal(gestureSample(g.id,0).length,0);assert.equal(gestureSample(g.id,1).length,0);}
+ const explaining=gestureSample('explain-both',.5);assert.equal(explaining.length,2);assert.notEqual(explaining[0].offset[1],explaining[1].offset[1],'Conversation hands need different heights');assert.notEqual(explaining[0].offset[2],explaining[1].offset[2],'Conversation hands need different depths');assert.ok(explaining.every(f=>Math.abs(f.normal[1])<.2&&f.shape==='conversation'),'Explanation uses soft lateral hand shapes');
  const original=await page.evaluate(()=>JSON.stringify(Native3D.project));
  try{for(const preset of ['amaka','tunde'])for(const seated of [false,true]){
   let p=createProject();p.duration=100;p.view={position:[-2.4,1.8,3.2],target:[0,1,0]};const a=createNode('character',{id:'gesture-actor',name:preset,preset,outfit:seated?1:0}),chair=createNode('chair',{id:'gesture-chair'});if(seated)a.seat={chairId:chair.id,start:0,sitDuration:.2,standAt:null,standDuration:1};p.nodes=[a,...(seated?[chair]:[]),createNode('light',{position:[-2,4,3]})];

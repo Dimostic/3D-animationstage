@@ -1,3 +1,4 @@
+import {conversationFrame} from './conversation-motion.mjs';
 import {Vector3} from 'three';
 import {bodyActionDefinition} from './body-actions.mjs';
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
@@ -51,7 +52,7 @@ const definitions=[
 export const characterGestures=definitions.map(([id,name,category,profile,hands,head])=>({id,name,category,profile,hands,head,defaults:{duration:hands==='alternate'?6:4},hint:'Native 3D '+name.toLowerCase()+'. Stationary upper-body movement; eases back to neutral. Also works on a linked seated character. No automatic speech or prop attachment.'}));
 const catalog=new Map(characterGestures.map(g=>[g.id,g]));
 export const gestureDefinition=id=>catalog.get(id);
-export const gestureWeight=(id,p)=>catalog.has(id)?envelope(p):0;
+export const gestureWeight=(id,p)=>!catalog.has(id)?0:['present','beats'].includes(catalog.get(id).profile)?Math.max(0,...gestureSample(id,p).map(f=>f.weight)):envelope(p);
 export const actionLabel=id=>catalog.get(id)?.name||bodyActionDefinition(id)?.name||id;
 export function gestureChannels(id,p){
  const d=catalog.get(id);if(!d)return {};const w=envelope(p),head=d.head||(['thank-you','acknowledge-response'].includes(id)?'agree':null),pitch=head==='agree'?Math.sin(p*Math.PI*4)*7:head==='up'?-12:head==='down'?14:head==='bow'?16:0,yaw=head==='no'?Math.sin(p*Math.PI*5)*17:head==='look'?Math.sin(p*Math.PI*2)*24:head==='left'?25:head==='right'?-25:0;
@@ -59,6 +60,7 @@ export function gestureChannels(id,p){
 }
 export function gestureSample(id,p){
  const d=catalog.get(id);if(!d||d.hands==='none')return [];const result=[];
+ if(['present','beats'].includes(d.profile)){const hands=['both','alternate'].includes(d.hands)?['right','left']:[d.hands];return hands.map(hand=>conversationFrame(p,hand,{alternate:d.hands==='alternate',lead:d.hands==='left'?'left':'right'})).filter(f=>f.weight>1e-7);}
  for(const hand of d.hands==='both'||d.hands==='alternate'?['right','left']:[d.hands]){
   const phase=d.hands==='alternate'?(p-(hand==='left'?.5:0))*2:p,w=envelope(phase);if(w<=.00001)continue;
   const beat=Math.sin(phase*Math.PI*4),out=hand==='left'?1:-1;let offset=[out*.10,-.27,.30],normal=[0,1,0],shape='open';
@@ -84,10 +86,11 @@ export function gestureSample(id,p){
  }return result;
 }
 export function applyCharacterGesture(entry,action,p,heldHand=null){
- const {actor,root}=entry;if(!catalog.has(action))return;const rotation=root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x;
- for(const frame of gestureSample(action,p)){
+ const {actor,root}=entry;if(!catalog.has(action))return;const frames=gestureSample(action,p);if(frames.some(f=>f.shape==='conversation')){const chest=actor.bone('spine01'),w=Math.max(0,...frames.map(f=>f.weight));chest.rotation.y+=Math.sin(p*Math.PI*2)*.018*w;chest.rotation.z+=Math.sin(p*Math.PI)*.006*w;root.updateMatrixWorld(true);}
+ const rotation=root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x;
+ for(const frame of frames){
   if(frame.hand===heldHand)continue;const shoulder=actor.socket(frame.hand+'Shoulder').point,target=shoulder.add(new Vector3(...frame.offset).multiplyScalar(scale).applyQuaternion(rotation)),normal=new Vector3(...frame.normal).applyQuaternion(rotation);
-  actor.prepareContactHands('palm',.05,[frame.hand],frame.weight);actor.reachHand(frame.hand,target,normal,'palm',.05,{bounded:true,prepared:true,weight:frame.weight,fingerDirection:new Vector3(...frame.fingerDirection).applyQuaternion(rotation)});actor.gestureHand(frame.hand,frame.shape,frame.weight,frame.beat);
+  actor.prepareContactHands('palm',.05,[frame.hand],frame.weight);actor.gestureHand(frame.hand,frame.shape,frame.weight,frame.beat);actor.reachHand(frame.hand,target,normal,'palm',.05,{bounded:true,prepared:true,weight:frame.weight,fingerDirection:new Vector3(...frame.fingerDirection).applyQuaternion(rotation),...(frame.pole?{motion:{pole:new Vector3(...frame.pole).applyQuaternion(rotation),control:actor.socket(frame.hand+'Shoulder').point.add(new Vector3(...frame.control).multiplyScalar(scale).applyQuaternion(rotation)),wristLimit:Math.PI*.30}}:{})});
   const actual=actor.grip(frame.hand).point;(entry.bodyTargets??=[]).push({hand:frame.hand,feature:'palm',target:target.toArray(),actual:actual.toArray(),error:actual.distanceTo(target)/scale,weight:frame.weight});
  }
 }
@@ -96,10 +99,11 @@ export function applyCharacterGesture(entry,action,p,heldHand=null){
 // visemes never drive arm angles, and held/authored hands retain ownership.
 export function applySpeechGesture(entry,voice,heldHand=null){
  if(!voice)return;const {actor,root}=entry,rotation=root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x;
+ const time=voice.gestureTime??0,unit=Math.floor(time/5),phase=(time%5)/5,energy=voice.gestureEnergy??Math.max(voice.handA||0,voice.handB||0)*5;
  for(const hand of ['left','right']){
-  if(hand===heldHand)continue;const weight=Math.max(0,Math.min(1,((hand==='left'?voice.handA:voice.handB)||0)*1.8));if(weight<1e-7)continue;
-  const side=hand==='left'?1:-1,world=a=>new Vector3(...a).multiplyScalar(scale).applyQuaternion(rotation),shoulder=actor.socket(hand+'Shoulder').point,target=shoulder.clone().add(world([side*.07,-.19,.34]));
-  actor.prepareContactHands('palm',.05,[hand],weight);actor.gestureHand(hand,'rest',weight);
-  actor.reachHand(hand,target,new Vector3(-side,0,.3).applyQuaternion(rotation).normalize(),'palm',.05,{bounded:true,prepared:true,weight,fingerDirection:new Vector3(0,.4,.9).applyQuaternion(rotation),motion:{control:shoulder.clone().add(world([side*.13,-.26,.34])),pole:new Vector3(side*.6,-.8,.4).applyQuaternion(rotation),wristLimit:Math.PI*.25}});
+  if(hand===heldHand)continue;const frame=conversationFrame(phase,hand,{alternate:true,lead:unit%2?'left':'right'}),weight=frame.weight*Math.min(.58,energy*.58);if(weight<1e-7)continue;
+  const world=a=>new Vector3(...a).multiplyScalar(scale).applyQuaternion(rotation),shoulder=actor.socket(hand+'Shoulder').point,target=shoulder.clone().add(world(frame.offset));
+  actor.prepareContactHands('palm',.05,[hand],weight);actor.gestureHand(hand,'conversation',weight,frame.beat);
+  actor.reachHand(hand,target,new Vector3(...frame.normal).applyQuaternion(rotation).normalize(),'palm',.05,{bounded:true,prepared:true,weight,fingerDirection:new Vector3(...frame.fingerDirection).applyQuaternion(rotation),motion:{control:shoulder.clone().add(world(frame.control)),pole:new Vector3(...frame.pole).applyQuaternion(rotation),wristLimit:Math.PI*.30}});
  }
 }
