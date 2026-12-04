@@ -32,7 +32,7 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
 | Draw and refine paths/shapes | Implemented as planar mesh drawing | Keep distinct from volumetric mesh editing |
 | Animate object transforms and paths | Implemented; Dope Sheet and Graph Editor | Independent channel timing/tangents remain future work |
 | Apply character movements and activity kits | Implemented for Amaka/Tunde | Visually approved motions across standing/seated, outfits and proportions |
-| Manually correct joints and grips | Implemented; pose keys, mirroring and corrections | Native hand/foot target editing added locally; persistent constraints and automatic balance still planned |
+| Manually correct joints and grips | Implemented; pose keys, mirroring and corrections | Native hand/foot target editing added locally; timed foot plants added locally; automatic whole-body balance still planned |
 | Edit pose timing directly | Local pose-key timeline lanes | Drag, precise time, copy/paste, neutral return, Delete/Undo and lock checks |
 | Speech, lip sync, gestures and captions | Implemented; locally generated/imported audio | Acoustic rhythm is heuristic; semantic word-aligned gestures are not implemented |
 | Camera shots, transitions and preview | Implemented | Continue checking stage/new-window/movie agreement |
@@ -49,8 +49,8 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
 ## Ordered milestones
 
 1. **Animation reliability and manual refinement.** Visible pose-key tracks and
-   draggable hand/foot targets are the first delivered increment. Continue with
-   persistent planted-foot/contact constraints, explicit animation-layer influence
+   draggable hand/foot targets are the first delivered increment. Timed parent-space foot planting is now implemented locally with blending and
+   reach warnings. Continue with broader contact constraints, explicit animation-layer influence
    and unified skeletal key editing. Current targets save bounded joint rotations;
    they are not persistent IK locks and do not automatically balance a body.
 2. **Character and asset pipeline.** Standard skeleton roles, per-character rest

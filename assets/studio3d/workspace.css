@@ -110,3 +110,5 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 .pose-timeline-key{position:absolute;top:3px;transform:translateX(-50%);width:24px;height:27px;padding:0;border:1px solid transparent;background:transparent;color:#f5c65d;cursor:ew-resize;z-index:3;touch-action:none;font-size:20px;line-height:24px}
 .pose-timeline-key[aria-pressed="true"],.pose-timeline-key:focus-visible,.pose-timeline-key.dragging{background:#513e19;border-color:#ffe59c;outline:2px solid #ffe59c;border-radius:4px}
 [data-ps-target-gap]{display:block;margin:.5rem 0;font-size:.85rem}
+
+.timeline-block.plant{background:#275c4a;border-color:#79d5b1;color:#ecfff8}

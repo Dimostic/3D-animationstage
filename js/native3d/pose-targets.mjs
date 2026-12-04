@@ -12,14 +12,14 @@ export function poseTargetPoint(entry,part){const {bones,hand}=chain(entry,part)
 // Analytic two-segment reach. Bone lengths and the effector's world orientation
 // stay unchanged. The original bend plane is retained, avoiding CCD branch flips.
 // Return additive rotations only: no runtime dependency or hidden constraint.
-export function solvePoseTarget(entry,part,target,joints={}){
+export function solvePoseTarget(entry,part,target,joints={},orientationOverride=null){
  if(!target?.isVector3||!target.toArray().every(Number.isFinite))throw Error('Enter finite target coordinates');
  const scale=entry.root.getWorldScale(new Vector3());if(Math.min(scale.x,scale.y,scale.z)<=0||Math.max(scale.x,scale.y,scale.z)-Math.min(scale.x,scale.y,scale.z)>1e-5)throw Error('Use uniform character and parent scale for hand/foot target editing');
  const {bones,hand,side}=chain(entry,part),before=bones.map(b=>b.quaternion.clone());
  const bases=bones.map((b,i)=>before[i].clone().multiply(new Quaternion().setFromEuler(new Euler(...(joints[b.name]||[0,0,0]))).invert()));
  entry.root.updateWorldMatrix(true,true);
  const positions=bones.map(b=>b.getWorldPosition(new Vector3())),[a,b,c]=positions;
- const offset=poseTargetPoint(entry,part).sub(c),goal=target.clone().sub(offset),l1=a.distanceTo(b),l2=b.distanceTo(c),orientation=bones[2].getWorldQuaternion(new Quaternion());
+ const offset=poseTargetPoint(entry,part).sub(c),goal=target.clone().sub(offset),l1=a.distanceTo(b),l2=b.distanceTo(c),orientation=orientationOverride||bones[2].getWorldQuaternion(new Quaternion());
  const axis=goal.clone().sub(a),distance=axis.length();if(distance<1e-9)axis.copy(c).sub(a);axis.normalize();
  if(Math.min(l1,l2)<1e-6)throw Error('This limb has unsupported bone lengths');
  const d=Math.max(Math.abs(l1-l2)+1e-5,Math.min(l1+l2-1e-5,distance));

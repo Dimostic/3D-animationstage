@@ -1,6 +1,13 @@
 # Animation Stage 3D
 
-**Manual animation refinement (local):** Grip & Pose Studio now includes
+**Foot planting:** Grip & Pose Studio now offers **Keep feet planted**
+for left/right/both feet, timed holds, soft blending, enable/disable and deletion.
+Edit its Foot plants timeline bar to move or resize a hold. Anchors follow the
+parent group; unreachable movement reports a warning without stretching bones.
+See [foot planting](docs/native-foot-plants.md). Native project format is v21;
+v1-v20 projects still open, but older deployed apps cannot open v21 projects.
+
+**Manual animation refinement:** Grip & Pose Studio now includes
 **Edit Character Pose > Move a hand or foot** with draggable world-axis targets.
 Save the resulting pose key, then retime, copy or delete its diamond in the
 character's **Pose keys** timeline lane. Double-click a diamond to edit its pose.

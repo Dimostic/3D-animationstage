@@ -1,3 +1,4 @@
+import {applyFootPlants} from './foot-plants.mjs';
 import {gestureDefinition,gestureWeight,gestureChannels,applyCharacterGesture,applySpeechGesture} from './character-gestures.mjs';
 import {bodyActionDefinition,bodyActionSample,applyBodyAction,applyHeldBodyActions,refreshBodyProps} from './body-actions.mjs';
 import {applyPoseCorrections,resetPoseCorrections} from './pose-data.mjs';
@@ -187,7 +188,7 @@ export class World {
         }
         this.applyAttachments();this.placement.applyRests();this.gripEditor?.sync();
         if(!this.playing&&!this.gizmo.dragging&&!this.exporting){this.gizmo.detach();if(this.selected&&!this.editLocked(this.selected)&&!this.poseEditing&&!this.drawingActive&&!this.cameraStudioEditing&&this.navigationMode==='orbit'&&!this.cameraView&&(!this.constrained(this.selected)||this.gripEditor?.id===this.selected))this.gizmo.attach(this.gripEditor?.id===this.selected?this.gripEditor.proxy:this.entries.get(this.selected).root);}
-        this.applyGaze();applyContactSequences(this,false);this.applyHandContacts(true);this.placement.protectPlayback();this.applyHandContacts();applyContactSequences(this,true);this.placement.applyRests();refreshCompletedBindings(this);this.bodyPropBindings=applyHeldBodyActions(this);applyPoseCorrections(this);if([...this.entries.values()].some(e=>e.poseBase?.size)){this.applyAttachments();refreshCompletedBindings(this);}refreshBodyProps(this.bodyPropBindings);this.updateTravelCamera();if(this.activeTravelCamera){this.applyGaze();refreshCompletedBindings(this);}this.updateBox();if(!this.exporting&&!this.animationSampling)this.onTime(this.time);this.request();
+        this.applyGaze();applyContactSequences(this,false);this.applyHandContacts(true);this.placement.protectPlayback();this.applyHandContacts();applyContactSequences(this,true);this.placement.applyRests();refreshCompletedBindings(this);this.bodyPropBindings=applyHeldBodyActions(this);applyPoseCorrections(this);applyFootPlants(this);if([...this.entries.values()].some(e=>e.poseBase?.size)){this.applyAttachments();refreshCompletedBindings(this);}refreshBodyProps(this.bodyPropBindings);this.updateTravelCamera();if(this.activeTravelCamera){this.applyGaze();refreshCompletedBindings(this);}this.updateBox();if(!this.exporting&&!this.animationSampling)this.onTime(this.time);this.request();
     }
     updateTravelCamera(){
         this.activeTravelCamera=null;if(!this.exporting&&(this.cameraDraft||this.cameraStudioPreview)||this.project.cameraShots.some(c=>this.time>=c.start&&this.time<c.start+c.duration))return;

@@ -1,3 +1,5 @@
+import {checkFootPlants} from './native3d-foot-plants.mjs';
+import {checkPoseAuthoring} from './native3d-pose-authoring.mjs';
 import {checkPresetUsability} from './native3d-preset-usability.mjs';
 import {checkPresetQuality} from './native3d-preset-quality.mjs';
 import {checkBodyActions} from './native3d-body-actions.mjs';
@@ -236,6 +238,8 @@ try {
     await runWorkspaceCheck(native,checkBodyActions);
     await runWorkspaceCheck(native,checkGestures);
     await runWorkspaceCheck(native,checkPoseStudio);
+    await runWorkspaceCheck(native,checkPoseAuthoring);
+    await runWorkspaceCheck(native,checkFootPlants);
     await runWorkspaceCheck(native,checkContactQuality);
     await runWorkspaceCheck(native,checkTableContact);
     await runWorkspaceCheck(native,checkCameraStudio);

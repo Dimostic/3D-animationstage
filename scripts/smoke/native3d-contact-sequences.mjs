@@ -2,7 +2,7 @@ import {groupObjects,ungroupObjects} from '../../js/native3d/grouping.mjs';
 import {copyGroup} from '../../js/native3d/group-copy.mjs';
 import {exportCustomProp,importCustomProp} from '../../js/native3d/custom-props.mjs';
 import assert from 'node:assert/strict';
-import {createProject,createNode,validateProject} from '../../js/native3d/project.mjs';
+import {createProject,createNode,validateProject,VERSION} from '../../js/native3d/project.mjs';
 import {planContactSequence} from '../../js/native3d/contact-sequence.mjs';
 import {retimeInteraction,removeInteraction} from '../../js/native3d/interaction-data.mjs';
 import {editTimelineClip} from '../../js/native3d/timeline.mjs';
@@ -14,7 +14,7 @@ export async function checkContactSequences(page){
   const p=createProject();p.duration=8;p.nodes=[createNode('character',{id:'actor',preset:'amaka',position:[0,0,-.2]}),createNode('box',{id:'prop',position:[0,.9,.4],scale:[.12,.12,.12],contactTags:[tag('grip',[0,.8,-.5]),tag('fit',[0,0,0],[0,-1,0])]}),createNode('table',{id:'table',position:[1,0,.7],contactTags:[tag('top',[0,.77,-.36],[0,1,0])]})];
   const geometry={from:{position:[0,.9,.4],rotation:[0,0,0],scale:[.12,.12,.12]},bounds:{min:[-.5,0,-.5],max:[.5,1,.5]},normal:[0,0,-1],destination:[1,.77,.34]};
   const options={mode:'place',actorId:'actor',objectId:'prop',gripTag:'grip',targetId:'table',targetTag:'top',start:0,duration:5,clearance:.15,lift:.3,arrange:true};
-  const result=planContactSequence(p,options,geometry);assert.equal(result.project.version,20);assert.equal(p.nodes[1].interactions,undefined);const upgraded=structuredClone(p);upgraded.version=18;assert.equal(validateProject(upgraded).version,20);
+  const result=planContactSequence(p,options,geometry);assert.equal(result.project.version,VERSION);assert.equal(p.nodes[1].interactions,undefined);const upgraded=structuredClone(p);upgraded.version=18;assert.equal(validateProject(upgraded).version,VERSION);
   const timed=structuredClone(result.project);const block=timed.nodes[0].actionClips[0];editTimelineClip(timed,{kind:'action',actorId:'actor',id:block.id},{start:1,duration:6,extendScene:true});assert.equal(timed.nodes[1].interactions[0].start,1);assert.equal(timed.nodes[0].keys.find(k=>k.interactionId).time,1);validateProject(timed);removeInteraction(timed,result.id);assert.equal(timed.nodes[1].interactions,undefined);assert.equal(timed.nodes[0].keys.filter(k=>k.interactionId).length,0);
   await page.evaluate(async p=>Native3D.install(p,{reset:true}),result.project);
   const errors=await page.evaluate(()=>{const out=[];for(let i=0;i<=20;i++){Native3D.world.seek(i/4);out.push({time:Native3D.world.time,checks:Native3D.world.interactionChecks,position:Native3D.world.entries.get('prop').root.position.toArray()});}return out;});

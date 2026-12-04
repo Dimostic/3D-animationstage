@@ -114,7 +114,7 @@ bounds; move it closer or refine neighbouring joints with rotation rings.
 Click **Save pose key at playhead** to keep the result. This bakes additive joint
 rotations into the existing portable pose key, rather than creating a persistent
 IK target. Subsequent movement can move the limb away from that world position.
-Automatic planted feet and whole-body balance remain future milestones. The
+Timed ankle/foot holds are now available under Keep feet planted; see [foot plants](native-foot-plants.md). Automatic whole-body balance remains future work. The
 arrows do not infer a grip shape or prevent skin/garment intersections.
 
 Switching the Joint field returns to rotation rings while keeping the preview's

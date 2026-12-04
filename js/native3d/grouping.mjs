@@ -1,3 +1,4 @@
+import {transformFootPlants} from './foot-plants.mjs';
 import {rebaseContactParents} from './contact-reparent.mjs';
 import {Matrix4,Vector3,Quaternion,Euler} from 'three';
 import {createNode,validateProject} from './project.mjs';
@@ -11,7 +12,7 @@ export function groupObjects(project,selection,name,pivot=[0,0,0]){
     if(nodes.some(n=>n.parent!==nodes[0].parent))throw Error('Choose objects in the same parent group');
     if(project.nodes.length>=300)throw Error('The scene limit is 300 objects; remove an object before creating a group');
     const group=createNode('group',{name:name.trim()||'New group',parent:nodes[0].parent,position:[...pivot]}),p=copy(project);
-    for(const n of p.nodes)if(ids.has(n.id)){n.parent=group.id;for(const t of [n,...n.keys])t.position=t.position.map((v,i)=>v-pivot[i]);}
+    for(const n of p.nodes)if(ids.has(n.id)){transformFootPlants(n,new Matrix4().makeTranslation(...pivot.map(v=>-v)));n.parent=group.id;for(const t of [n,...n.keys])t.position=t.position.map((v,i)=>v-pivot[i]);}
     p.nodes.push(group);rebaseContactParents(project,p);return {project:validateProject(p),selected:group.id,count:nodes.length};
 }
 
@@ -32,7 +33,7 @@ export function ungroupObjects(project,id){
             const upright=Math.abs(group.rotation[0])+Math.abs(group.rotation[2])+Math.abs(t.rotation[0])+Math.abs(t.rotation[2])<1e-9,y=group.rotation[1]+t.rotation[1];
             t.position=position.toArray();const e=new Euler().setFromQuaternion(rotation);t.rotation=upright?[0,y,0]:[e.x,e.y,e.z];t.scale=scale.toArray();
         }
-        n.parent=group.parent;n.visible=n.visible&&group.visible;
+        transformFootPlants(n,m);n.parent=group.parent;n.visible=n.visible&&group.visible;
     }
     p.nodes=p.nodes.filter(n=>n.id!==id);
     rebaseContactParents(project,p);return {project:validateProject(p),selected:children[0]?.id||group.parent,count:children.length};

@@ -1,3 +1,4 @@
+import {checkFootPlants} from './native3d-foot-plants.mjs';
 import {checkPoseAuthoring} from './native3d-pose-authoring.mjs';
 import {checkPresetUsability} from './native3d-preset-usability.mjs';
 import {checkPresetQuality} from './native3d-preset-quality.mjs';
@@ -80,7 +81,7 @@ try{
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/studio3d/index.html`);
     await page.waitForFunction(()=>window.Native3D?.project?.nodes.length===11,null,{timeout:60000});
     if(process.argv.includes('--capture-tutorial-pictures')){await captureTutorialPictures(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--animation-quality-only')){for(const check of [checkPoseStudio,checkPoseAuthoring,checkBodyActions,checkGestures,checkContactQuality,checkActivityKits,checkPresetUsability,checkPresetQuality]){console.log('CHECK animation quality: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}console.log('PASS animation quality benchmark');
+    }else if(process.argv.includes('--animation-quality-only')){for(const check of [checkPoseStudio,checkPoseAuthoring,checkFootPlants,checkBodyActions,checkGestures,checkContactQuality,checkActivityKits,checkPresetUsability,checkPresetQuality]){console.log('CHECK animation quality: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}console.log('PASS animation quality benchmark');
     }else if(process.argv.includes('--preset-usability-only')){await runWorkspaceCheck(page,checkPresetUsability);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--preset-quality-only')){await runWorkspaceCheck(page,checkPresetUsability);await runWorkspaceCheck(page,checkPresetQuality);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--hand-signs-only')){await runWorkspaceCheck(page,checkHandSigns);assert.deepEqual(errors,[]);
@@ -89,6 +90,7 @@ try{
     }else if(process.argv.includes('--camera-align-only')){await runWorkspaceCheck(page,checkCameraAlign);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--tutorials-only')){await checkTutorials(page);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--gestures-only')){await runWorkspaceCheck(page,checkGestures);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--foot-plants-only')){await runWorkspaceCheck(page,checkFootPlants);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-authoring-only')){await runWorkspaceCheck(page,checkPoseAuthoring);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-studio-only')){await runWorkspaceCheck(page,checkPoseStudio);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
@@ -237,6 +239,7 @@ try{
     await runWorkspaceCheck(page,checkGestures);
     await runWorkspaceCheck(page,checkPoseStudio);
     await runWorkspaceCheck(page,checkPoseAuthoring);
+    await runWorkspaceCheck(page,checkFootPlants);
     await runWorkspaceCheck(page,checkContactQuality);
     await runWorkspaceCheck(page,checkTableContact);
     await runWorkspaceCheck(page,checkPresetUsability);await runWorkspaceCheck(page,checkPresetQuality);
