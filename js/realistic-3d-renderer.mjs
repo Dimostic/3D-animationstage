@@ -1,3 +1,4 @@
+import {poseConversationArm,poseConversationHand} from './realistic-3d-conversation.mjs';
 import {solveContactArm,neededContactDrop} from './realistic-3d-contact.mjs';
 import { ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, DirectionalLight, Group, HemisphereLight, MathUtils, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera, Quaternion, Scene, TextureLoader, Vector3, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1018,6 +1019,7 @@ export async function createWorldActor(id) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm.nativeFrame)prepareHandSurface(state,arm,'partial',object.realistic3D.outfit||0,pinchPaper,.05,0,true);const frame=measuredGrip(arm),contact=paperContact(arm);return {...frame,index:contact.index,thumb:contact.thumb,distance:contact.index.distanceTo(contact.thumb)};
         },
+        conversationArm(hand,pose,weight=1){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));if(arm)poseConversationArm(arm,pose,weight);group.updateMatrixWorld(true);},
         reachHand(hand,target,normal=null,style='palm',width=.05,options={}) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm?.shoulder||!arm?.elbow)return {error:Infinity};
@@ -1034,7 +1036,7 @@ export async function createWorldActor(id) {
         },
         prepareContactHands(style='partial',width=.05,hands=['left','right'],strength=1,grasp=null,adjustment=null) {for(const arm of state.arms)if(hands.includes(arm.side==='L'?'left':'right'))prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width,strength,true,grasp,adjustment);group.updateMatrixWorld(true,true);},
         fitContactGrip(hand,center,axis,radius,strength=1,adjustment=null,normal=null){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));fitContactCylinder(state,arm,center,axis,radius,strength,pinchPaper,adjustment,normal);group.updateMatrixWorld(true);},
-        gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?(shape==='conversation'?[8,6,3][j]:[14,10,6][j]):shape==='point'?(f===1?0:[40,65,38][j]):shape==='phone'?(f===4?4:[35,55,30][j]):shape==='conversation'?[[5,7,10,13][f-1]+beat*2,[7,10,13,16][f-1]+beat*2,[3,4,5,6][f-1]][j]:shape==='soft-fist'?[35,52,28][j]:shape==='rest'?[18,25,15][j]:shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
+        gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));if(shape.startsWith('conversation')){poseConversationHand(arm,shape==='conversation-open'?'open':shape==='conversation-cycle'?'cycle':'closed',strength,beat);group.updateMatrixWorld(true);return;}for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?[14,10,6][j]:shape==='point'?(f===1?0:[40,65,38][j]):shape==='phone'?(f===4?4:[35,55,30][j]):shape==='soft-fist'?[35,52,28][j]:shape==='rest'?[18,25,15][j]:shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
         poseBody(sample){
             if(sample.anchorFeet)calibrateLegs(state);
             const toeDepth=()=>{const shoes=state.nodes.get('Shoes'),inverse=floor.matrixWorld.clone().invert(),v=new Vector3();shoes.skeleton.update();let front=-Infinity;for(const leg of state.legs)for(const i of leg.soleIndices||[])front=Math.max(front,shoes.getVertexPosition(i,v).applyMatrix4(shoes.matrixWorld).applyMatrix4(inverse).z);return front;};

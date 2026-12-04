@@ -89,21 +89,28 @@ export function applyCharacterGesture(entry,action,p,heldHand=null){
  const {actor,root}=entry;if(!catalog.has(action))return;const frames=gestureSample(action,p);if(frames.some(f=>f.shape==='conversation')){const chest=actor.bone('spine01'),w=Math.max(0,...frames.map(f=>f.weight));chest.rotation.y+=Math.sin(p*Math.PI*2)*.018*w;chest.rotation.z+=Math.sin(p*Math.PI)*.006*w;root.updateMatrixWorld(true);}
  const rotation=root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x;
  for(const frame of frames){
-  if(frame.hand===heldHand)continue;const shoulder=actor.socket(frame.hand+'Shoulder').point,target=shoulder.add(new Vector3(...frame.offset).multiplyScalar(scale).applyQuaternion(rotation)),normal=new Vector3(...frame.normal).applyQuaternion(rotation);
+  if(frame.hand===heldHand)continue;if(frame.fk){actor.conversationArm(frame.hand,frame.fk,frame.weight);actor.gestureHand(frame.hand,'conversation-open',frame.weight,0);continue;}const shoulder=actor.socket(frame.hand+'Shoulder').point,target=shoulder.add(new Vector3(...frame.offset).multiplyScalar(scale).applyQuaternion(rotation)),normal=new Vector3(...frame.normal).applyQuaternion(rotation);
   actor.prepareContactHands('palm',.05,[frame.hand],frame.weight);actor.gestureHand(frame.hand,frame.shape,frame.weight,frame.beat);actor.reachHand(frame.hand,target,normal,'palm',.05,{bounded:true,prepared:true,weight:frame.weight,fingerDirection:new Vector3(...frame.fingerDirection).applyQuaternion(rotation),...(frame.pole?{motion:{pole:new Vector3(...frame.pole).applyQuaternion(rotation),control:actor.socket(frame.hand+'Shoulder').point.add(new Vector3(...frame.control).multiplyScalar(scale).applyQuaternion(rotation)),wristLimit:Math.PI*.30}}:{})});
   const actual=actor.grip(frame.hand).point;(entry.bodyTargets??=[]).push({hand:frame.hand,feature:'palm',target:target.toArray(),actual:actual.toArray(),error:actual.distanceTo(target)/scale,weight:frame.weight});
  }
 }
 
-// Speech drives small, slow target-space reaches in front of the body. Mouth
-// visemes never drive arm angles, and held/authored hands retain ownership.
+// Speech drives grouped shoulder/elbow arcs, independently of jaw opening.
+// Finger articulation is a separate layer; held/authored hands retain ownership.
+function handBesideThigh(entry,hand){
+ if((entry.actionSample?.sitting||0)>.05)return false;
+ const side=hand==='left'?'L':'R',point=name=>entry.actor.bone(name+'_'+side).getWorldPosition(new Vector3()),hip=point('upperleg01'),knee=point('lowerleg01'),wrist=point('wrist'),elbow=point('lowerarm01');
+ const leg=knee.clone().sub(hip),length=leg.length(),down=leg.clone().normalize(),along=wrist.clone().sub(hip).dot(down),forearm=wrist.clone().sub(elbow).normalize();
+ // The wrist joint can be slightly above the hip while its fingers hang
+ // beside the thigh, so include that small anatomical margin.
+ return along>-length*.15&&along<length&&forearm.dot(down)>.85&&wrist.distanceTo(hip.addScaledVector(down,along))<length*.5;
+}
 export function applySpeechGesture(entry,voice,heldHand=null){
- if(!voice)return;const {actor,root}=entry,rotation=root.getWorldQuaternion(actor.group.quaternion.clone()),scale=root.getWorldScale(new Vector3()).x;
- const time=voice.gestureTime??0,unit=Math.floor(time/5),phase=(time%5)/5,energy=voice.gestureEnergy??Math.max(voice.handA||0,voice.handB||0)*5;
- for(const hand of ['left','right']){
-  if(hand===heldHand)continue;const frame=conversationFrame(phase,hand,{alternate:true,lead:unit%2?'left':'right'}),weight=frame.weight*Math.min(.58,energy*.58);if(weight<1e-7)continue;
-  const world=a=>new Vector3(...a).multiplyScalar(scale).applyQuaternion(rotation),shoulder=actor.socket(hand+'Shoulder').point,target=shoulder.clone().add(world(frame.offset));
-  actor.prepareContactHands('palm',.05,[hand],weight);actor.gestureHand(hand,'conversation',weight,frame.beat);
-  actor.reachHand(hand,target,new Vector3(...frame.normal).applyQuaternion(rotation).normalize(),'palm',.05,{bounded:true,prepared:true,weight,fingerDirection:new Vector3(...frame.fingerDirection).applyQuaternion(rotation),motion:{control:shoulder.clone().add(world(frame.control)),pole:new Vector3(...frame.pole).applyQuaternion(rotation),wristLimit:Math.PI*.30}});
+ if(!voice)return;const {actor}=entry;
+ for(const frame of voice.gestureRhythm||[]){
+  if(frame.hand===heldHand)continue;const envelope=voice.gestureEnvelope??1,weight=frame.weight*envelope;
+  if(weight>1e-7)actor.conversationArm(frame.hand,frame.fk,weight);
+  const handWeight=(frame.handWeight??frame.weight)*envelope;
+  if(handWeight>1e-7){const closure=frame.handPose==='rest'&&frame.restClosure>0&&handBesideThigh(entry,frame.hand)?frame.restClosure:0;actor.gestureHand(frame.hand,closure>0?'conversation-cycle':'conversation-open',handWeight,1-closure);}
  }
 }

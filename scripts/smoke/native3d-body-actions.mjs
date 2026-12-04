@@ -1,4 +1,5 @@
 import {sampleArmClearance} from './preset-clearance.mjs';
+import {checkConversation} from './native3d-conversation.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createProject,createNode,validateProject} from '../../js/native3d/project.mjs';
@@ -32,6 +33,7 @@ export async function checkBodyActions(page){
  // Actual rendered arms stay quiet across rapidly alternating visemes and cue gaps.
  p.assets.voice=audio;p.speech=[{id:'line',name:'Rapid syllables',assetId:'voice',actorId:'body-ui',start:0,sourceStart:.2,sourceEnd:5.8,volume:1,muted:false,performance:true,captions:[]}];await page.evaluate(async p=>Native3D.install(p,{reset:true}),p);
  const motion=await page.evaluate(()=>{const w=Native3D.world,e=w.entries.get('body-ui'),names=['upperarm01_R','lowerarm01_R','upperarm01_L','lowerarm01_L'];let prior=null,initial=null,max=0,range=0,reverse=0;for(let i=0;i<=336;i++){w.seek(i/60);const now=names.map(n=>e.actor.bone(n).quaternion.clone());if(!initial)initial=now.map(q=>q.clone());if(prior)for(let j=0;j<now.length;j++)max=Math.max(max,now[j].angleTo(prior[j]));for(let j=0;j<now.length;j++)range=Math.max(range,now[j].angleTo(initial[j]));prior=now;}w.seek(2.7);const q=names.map(n=>e.actor.bone(n).quaternion.clone());w.seek(.1);w.seek(2.7);for(let i=0;i<q.length;i++)reverse=Math.max(reverse,q[i].angleTo(e.actor.bone(names[i]).quaternion));return {max,range,reverse};});console.log('speech arm smoothness',motion);assert.ok(motion.max<.025,'Speech must not jerk arms between syllables');assert.ok(motion.reverse<1e-6);assert.ok(motion.range>.02,'Automatic speech gestures must remain visibly active');assert.deepEqual(await sampleArmClearance(page,'body-ui',[null]),[],'Speech forearms/wrists must stay outside the body');
+ await checkConversation(page,audio);
  const s=speechAt(p,0).frames.get('body-ui');assert.equal(s.handA,0);assert.equal(s.handB,0);
  // Authored gestures have arm priority over automatic speech beats.
  const active=planAnimationPreset(p,'body-ui','explain-both',{start:0,duration:5}).project;await page.evaluate(async p=>Native3D.install(p,{reset:true}),active);const competing=await page.evaluate(()=>{const w=Native3D.world,e=w.entries.get('body-ui');w.seek(2.1);const q=e.actor.bone('upperarm01_R').quaternion.clone();Native3D.project.speech[0].performance=false;w.seek(2.1);return q.angleTo(e.actor.bone('upperarm01_R').quaternion);});assert.ok(competing<1e-6);

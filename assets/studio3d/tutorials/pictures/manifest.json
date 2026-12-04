@@ -785,6 +785,55 @@
         }
       ],
       "region": "#timeline-context-menu"
+    },
+    {
+      "id": "speech-gestures",
+      "file": "speech-gestures.png",
+      "caption": "Speech gesture settings and hand shape",
+      "targets": [
+        {
+          "selector": "[name=gestureHandPose]",
+          "label": "Hand shape: open while moving"
+        },
+        {
+          "selector": "[name=gesturePause]",
+          "label": "Position, height and pause controls"
+        }
+      ],
+      "region": "[data-workspace-tool=speech-panel]"
+    },
+    {
+      "id": "speech-emphasis",
+      "file": "speech-emphasis.png",
+      "caption": "Place an emphasis on a spoken word",
+      "targets": [
+        {
+          "selector": "[data-emphasis-now]",
+          "label": "Mark emphasis at the playhead"
+        },
+        {
+          "selector": "[name=gestureBeats]",
+          "label": "Custom times in original audio seconds"
+        }
+      ],
+      "region": "[data-workspace-tool=speech-panel]"
+    },
+    {
+      "id": "speech-pauses",
+      "file": "speech-pauses.png",
+      "caption": "Insert a timed pause before speech generation",
+      "targets": [
+        {
+          "selector": "[name=pauseDuration]",
+          "label": "1. Choose pause duration"
+        },
+        {
+          "selector": "[data-insert-pause]",
+          "label": "2. Insert at the text cursor"
+        }
+      ],
+      "region": "#native-tts"
     }
-  ]
+  ],
+  "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z"
 }

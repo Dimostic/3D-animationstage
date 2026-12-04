@@ -7,6 +7,23 @@ phrase gestures with softer fingers and clear holds. See
 [activity kits](docs/native-activity-kits.md) and
 [conversation gestures](docs/native-character-gestures.md).
 
+**Speech-timed gestures:** automatic talking follows detected sound accents and
+pauses, with smaller strokes for faster delivery. In Speech & Captions, choose
+**Lip sync & gentle gestures > Gesture rhythm & emphasis** to mark an exact word
+at the playhead, then Apply Speech. Custom marks use original audio seconds and
+survive clip moves, trims and project saves. This is acoustic rhythm estimation,
+not word recognition or semantic gesture generation.
+
+Speech gesture controls now offer single, alternating and paired arms, side/front/
+partly extended returns, and forward/return/speed sliders. Find them in the same
+**Gesture rhythm & emphasis** section and Apply Speech to save. Default mouth
+strength is **0.4**; individual character settings remain adjustable.
+
+**Speech pauses & gesture placement:** Generate Speech can insert timed pauses
+at the text cursor. Gesture controls include pause rest/hold, position and height
+sliders, and an alternating chest-level preset. Hands stay gently open throughout active gestures by default. Optional closure
+is restricted to settled rests beside the thigh. See [speech pauses](docs/speech-pauses.md).
+
 **Preset previews and pose refinement:** click ordinary animation cards to try
 an unsaved animation on the main stage, then use Apply Preset to keep it.
 Stop/Escape restores the scene. Travel deletion restores the start position;
@@ -31,7 +48,7 @@ and an optional pause between chapters. Open
 The refreshed **Tutorials** library covers workspace/navigation, building scenes,
 characters and activity kits, grip/pose editing and mirroring, timeline/keys,
 camera animation, advanced contact, speech/captions and export. It includes a
-searchable lesson index, 65 actual app screenshots with highlighted controls,
+searchable lesson index, 68 actual app screenshots with highlighted controls,
 enlargeable step pictures, diagrams, an interactive mirroring example and the
 existing camera practice scene, without audio. Open **Tutorials** in the app.
 

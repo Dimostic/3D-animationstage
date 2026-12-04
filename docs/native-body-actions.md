@@ -56,10 +56,12 @@ support depth anchored during lowering/rising instead of sliding the shoes back.
 These remain kinematic templates; review unusual body proportions and custom props.
 
 Speech still drives the mouth from the original visemes. Optional speech body
-motion now uses a smoothed 360 ms energy window, slower/shallower arm beats, and
-entry/exit blending even for trimmed recordings. Native speech hands now use
-small target-space reaches in front of the body instead of the raster-adapter
-arm angles, with held-hand protection. Authored gestures progressively
+motion uses a broad activity window plus a separate narrow accent detector.
+Free arms use shoulder/elbow FK arcs with nearly straight wrists and separate
+finger poses. Strokes follow speech accents and pauses rather than a fixed
+cycle; faster delivery uses smaller, more compact beats. Custom emphasis marks
+can target particular spoken words. Entry/exit blends also apply to trimmed
+recordings, with held-hand protection. Authored gestures progressively
 take priority over automatic arm/head motion. Gaze also blends at gesture edges.
 No frame-history filter is used, so reverse scrubbing and exports agree.
 

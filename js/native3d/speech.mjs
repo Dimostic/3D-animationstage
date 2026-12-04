@@ -1,5 +1,6 @@
 // Audio analysis and rig visemes reuse the established 3D pilot semantics.
 // This module has no editor-shell, SVG-character or hosted-service dependency.
+import {speechRhythm} from './speech-rhythm.mjs';
 export const VISEMES={
     rest:{jaw:0,wide:0,round:0,press:0,upper:0,lower:0},
     MBP:{jaw:0,wide:-.04,round:0,press:.88,upper:-.04,lower:-.05},
@@ -29,12 +30,13 @@ export function analyseSpeech(buffer){
     }
     return cues;
 }
-// Integrate a triangular 360 ms window over cue energy. Body motion must not
-// track individual mouth shapes. Sampling is stateless for scrubbing/export.
+// Integrate a triangular 1.2-second window over voiced activity, independent
+// of jaw opening. Closed consonants and short pauses belong to the phrase;
+// long silence relaxes the arms. Stateless sampling supports scrubbing/export.
 export function speechMotionEnergy(asset,time){
- const r=.18,F=x=>x<0?x+x*x/(2*r):x-x*x/(2*r),cues=asset.cues;let lo=0,hi=cues.length;
+ const r=.6,F=x=>x<0?x+x*x/(2*r):x-x*x/(2*r),cues=asset.cues;let lo=0,hi=cues.length;
  while(lo<hi){const m=(lo+hi)>>1;if(cues[m].end<=time-r)lo=m+1;else hi=m;}
- let energy=0;for(let i=lo;i<cues.length&&cues[i].start<time+r;i++){const c=cues[i],a=Math.max(-r,c.start-time),b=Math.min(r,c.end-time);if(b>a)energy+=(F(b)-F(a))/r*clamp((VISEMES[c.viseme].jaw||0)*c.strength*2);}
+ let energy=0;for(let i=lo;i<cues.length&&cues[i].start<time+r;i++){const c=cues[i],a=Math.max(-r,c.start-time),b=Math.min(r,c.end-time);if(b>a)energy+=(F(b)-F(a))/r*(c.viseme==='rest'?0:clamp(c.strength));}
  return clamp(energy);
 }
 export function speechFrame(asset,time,performance=false){
@@ -54,7 +56,7 @@ export function speechAt(project,time,solo=null){
     const frames=new Map(),captions=[];
     for(const clip of project.speech||[]){if(solo&&clip.id!==solo)continue;const local=time-clip.start;if(local<0||local>=clipDuration(clip))continue;
         const source=local+clip.sourceStart,asset=project.assets[clip.assetId];
-        if(clip.actorId){const frame=speechFrame(asset,source,clip.performance);if(frame&&clip.performance){const smooth=t=>{t=clamp(t);return t*t*(3-2*t);},w=smooth(local/.4)*smooth((clipDuration(clip)-local)/.4);frame.gestureTime=local;for(const key of ['gestureEnergy','handA','handB','nod','brow','smile'])frame[key]=(frame[key]||0)*w;}frames.set(clip.actorId,frame);}
+        if(clip.actorId){const frame=speechFrame(asset,source,clip.performance);if(frame&&clip.performance){const smooth=t=>{t=clamp(t);return t*t*(3-2*t);},w=smooth(local/.4)*smooth((clipDuration(clip)-local)/.4);frame.gestureTime=local;frame.gestureDuration=clipDuration(clip);frame.gestureRhythm=speechRhythm(asset,clip,source);const armFade=t=>{t=clamp(t);return t*t*t*(t*(t*6-15)+10);};frame.gestureEnvelope=armFade(local/1.35)*armFade((clipDuration(clip)-local)/1.35);for(const key of ['handA','handB','nod','brow','smile'])frame[key]=(frame[key]||0)*w;}frames.set(clip.actorId,frame);}
         if(project.captionSettings.enabled)for(const cap of clip.captions)if(source>=cap.start&&source<cap.end){const actor=project.nodes.find(n=>n.id===clip.actorId);captions.push({clipId:clip.id,speaker:actor?.name||'Narration',text:captionText(cap,source,project.captionSettings)});}
     }return {frames,captions};
 }

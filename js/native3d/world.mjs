@@ -21,6 +21,7 @@ import fontData from 'three/examples/fonts/helvetiker_regular.typeface.json';
 import { createWorldActor } from '../realistic-3d-renderer.mjs';
 import { sampleTransform,seatBlend,seatForActions,attachmentActive,sampleAction,cameraAt,sampleCameraShot,grippableKinds } from './project.mjs';
 import {SpeechPlayer,speechAt,drawCaptions} from './speech.mjs';
+import {DEFAULT_MOUTH_STRENGTH} from './speech-gesture-settings.mjs';
 import {createGripEditor} from './grip-edit.mjs';
 import {gripAnchor,clearPaper} from './grip-placement.mjs';
 import {mountNavigation} from './navigation.mjs';
@@ -178,7 +179,7 @@ export class World {
                 if(n.seat){const chair=this.entries.get(n.seat.chairId).root;seat={floor:chair.localToWorld(new THREE.Vector3()),top:chair.localToWorld(new THREE.Vector3(0,.4875,0)),forward:new THREE.Vector3(0,0,1).transformDirection(chair.matrixWorld)};channels.realistic3DSit=seatBlend(seatForActions(n),this.time);e.actionSample.sitting=channels.realistic3DSit;}
                 const guided=interactionPoseInfo(this,n.id);if(guided?.channels){const sitting=channels.realistic3DSit;for(const key of Object.keys(channels))delete channels[key];Object.assign(channels,guided.channels);if(sitting!==undefined)channels.realistic3DSit=sitting;}const held=hands.get(n.id),hand=held?.hand;
                 const body=bodyActionSample(a.name,p),gestureBlend=Math.max(gestureWeight(a.name,p),body?.weight||0);e.gestureHeadWeight=e.gestureHead?(a.name==='nod'?Math.max(0,Math.min(1,p/.08,(1-p)/.08)):gestureBlend):0;
-                e.bodyTargets=[];let voice=this.speechFrames.get(n.id);if(voice){voice={...voice};const strength=n.lipSyncStrength??.65;voice.jaw*=strength;voice.lower*=strength;voice.upper*=Math.sqrt(strength);if(Number.isFinite(voice.tongue))voice.tongue*=strength;const free=guided?0:1-gestureBlend;voice.gestureEnergy=(voice.gestureEnergy||0)*free;voice.handA=(voice.handA||0)*free;voice.handB=(voice.handB||0)*free;if(e.gestureHead)voice.nod=(voice.nod||0)*(1-gestureBlend);}
+                e.bodyTargets=[];let voice=this.speechFrames.get(n.id);if(voice){voice={...voice};const strength=n.lipSyncStrength??DEFAULT_MOUTH_STRENGTH;voice.jaw*=strength;voice.lower*=strength;voice.upper*=Math.sqrt(strength);if(Number.isFinite(voice.tongue))voice.tongue*=strength;const free=guided?0:1-gestureBlend;voice.gestureEnvelope=(voice.gestureEnvelope??1)*free;voice.handA=(voice.handA||0)*free;voice.handB=(voice.handB||0)*free;if(e.gestureHead)voice.nod=(voice.nod||0)*(1-gestureBlend);}
                 if(body?.sleep)voice={...voice,blink:Math.max(voice?.blink||0,body.sleep)};
                 e.actor.pose({outfit:n.outfit||0,holdStyle:held?.gripStyle==='edge'?'edge':'palm',heldProp:hand==='left'?'documentLeft':hand==='right'?'documentRight':'none'},channels,seat,voice?{...voice,handA:0,handB:0}:null);if(!guided?.channels){const reserved=hand||guided?.hand;if(!['walk','natural','stroll','strut','jog','run'].includes(a.name))applySpeechGesture(e,voice,reserved);applyBodyAction(e,a.name,p,reserved);applyCharacterGesture(e,a.name,p,reserved);}e.authoredGaze=['head','eye_L','eye_R'].map(name=>{const bone=e.actor.bone(name);return [bone,bone.quaternion.clone()];});
             }

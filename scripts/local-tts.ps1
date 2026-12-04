@@ -23,7 +23,8 @@ try {
     $stream.Format.Type = 22 # 22.05 kHz, 16-bit, mono PCM
     $stream.Open([string]$request.output, 3, $false)
     $synth.AudioOutputStream = $stream
-    # SVSFIsNotXML: speak user text literally, never interpret SSML or file references.
-    [void]$synth.Speak([string]$request.text, 16)
+    # Server constructs escaped text plus numeric silence tags only. Never pass
+    # raw user markup or file references to SAPI. SVSFIsXML = 8.
+    [void]$synth.Speak([string]$request.xml, 8)
 } finally { $stream.Close() }
 [Console]::Out.Write('ok')

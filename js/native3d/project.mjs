@@ -6,6 +6,7 @@ import {validateHandContacts} from './hand-contact.mjs';
 import {sampleRoute,sampleTravel,validateRoute,ease,easingNames,controlsFacing} from './motion-path.mjs';
 import {validateDrawings} from './drawing-data.mjs';
 import {VISEMES,clipDuration} from './speech.mjs';
+import {DEFAULT_MOUTH_STRENGTH,validateSpeechGestureSettings} from './speech-gesture-settings.mjs';
 import {surfaceKinds} from './surface.mjs';
 import {validateShape} from './shapes.mjs';
 import {validateSurfaceLinks} from './surface-contract.mjs';
@@ -33,7 +34,7 @@ export function createNode(kind, options={}) {
     if (!kinds.includes(kind)) throw Error('Unsupported 3D object');
     return {id:crypto.randomUUID(),name:kind[0].toUpperCase()+kind.slice(1),kind,parent:null,visible:true,
         position:[0,0,0],rotation:[0,0,0],scale:[1,1,1],color:'#6495ed',
-        ...clone(options),keys:options.keys||[],action:options.action||{name:'idle',start:0,duration:3}};
+        ...(kind==='character'?{lipSyncStrength:DEFAULT_MOUTH_STRENGTH}:{}),...clone(options),keys:options.keys||[],action:options.action||{name:'idle',start:0,duration:3}};
 }
 export function createProject() {
     return {format:FORMAT,version:VERSION,name:'Untitled 3D scene',units:'metres',up:'Y',duration:10,
@@ -113,7 +114,9 @@ export function validateProject(input) {
     const seats=new Set(),holds=[];
     const speechIds=new Set();
     for(const clip of p.speech){const asset=p.assets[clip.assetId];
+        validateSpeechGestureSettings(clip.gestureStyle);
         if(!label(clip.id)||!clip.id||speechIds.has(clip.id)||!label(clip.name)||asset?.type!=='audio'||!(clip.actorId===null||ids.get(clip.actorId)?.kind==='character')||!finite(clip.start,0,p.duration)||!finite(clip.sourceStart,0,asset.duration)||!finite(clip.sourceEnd,clip.sourceStart+.01,asset.duration+.001)||clip.start+clipDuration(clip)>p.duration+.001||!finite(clip.volume,0,1)||typeof clip.muted!=='boolean'||typeof clip.performance!=='boolean'||!Array.isArray(clip.captions)||clip.captions.length>300)throw Error('Choose a character or narration, valid speech timing and volume');
+        if(clip.gestureBeats!==undefined){if(!Array.isArray(clip.gestureBeats)||clip.gestureBeats.length>500||clip.gestureBeats.some((t,i)=>!finite(t,0,asset.duration)||i>0&&t<=clip.gestureBeats[i-1]))throw Error('Gesture emphasis times need unique, increasing seconds within the original recording');}
         let end=0;for(const cap of clip.captions){if(!finite(cap.start,end-1e-6,asset.duration)||!finite(cap.end,cap.start+.01,asset.duration+.001)||!label(cap.text,5000)||!cap.text.trim())throw Error('Caption segments need text and ordered, non-overlapping audio times');end=cap.end;}
         if(clip.actorId&&p.speech.some(other=>other!==clip&&other.actorId===clip.actorId&&Math.max(other.start,clip.start)<Math.min(other.start+clipDuration(other),clip.start+clipDuration(clip))-.0001))throw Error('Speech clips for the same character cannot overlap');
         speechIds.add(clip.id);
