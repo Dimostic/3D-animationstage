@@ -50,3 +50,13 @@ all lesson routes/assets/anchors, pictures on numbered steps, enlargement,
 keyboard closing, mobile layout, search, both demonstrations and editor-state
 isolation. The camera regression separately checks empty, cut and moving-shot
 discovery states.
+
+## Manual pose authoring supplement
+
+After a build, with the loopback server running, use
+`node scripts/capture-pose-tutorials.mjs` to capture the hand/foot target controls
+and pose-key timeline. This explicit authoring command creates a prepared example
+in an isolated browser context and appends its two entries to the manifest.
+Normal tests/deployments validate these images rather than regenerate them.
+Run supplements again after a complete capture that replaces the base manifest.
+Review the screenshots for readable controls and keep labels outside the buttons.

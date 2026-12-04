@@ -1,0 +1,183 @@
+{
+  "format": "animationstage-world",
+  "version": 20,
+  "name": "Practice - manual poses and timing",
+  "units": "metres",
+  "up": "Y",
+  "duration": 6,
+  "background": "#172432",
+  "ambient": 1.3,
+  "collisionProtection": false,
+  "view": {
+    "position": [
+      4,
+      2.7,
+      5
+    ],
+    "target": [
+      0,
+      1,
+      0
+    ]
+  },
+  "camera": {
+    "position": [
+      4,
+      2.7,
+      5
+    ],
+    "target": [
+      0,
+      1,
+      0
+    ],
+    "fov": 45
+  },
+  "cameraAfterShot": "hold",
+  "viewerStart": {
+    "position": [
+      0,
+      0,
+      4
+    ],
+    "yaw": 0,
+    "eyeHeight": 1.65
+  },
+  "assets": {},
+  "nodes": [
+    {
+      "id": "practice-amaka",
+      "name": "Amaka - edit hand / foot",
+      "kind": "character",
+      "parent": null,
+      "visible": true,
+      "position": [
+        -0.8,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "color": "#6495ed",
+      "lipSyncStrength": 0.4,
+      "preset": "amaka",
+      "poseKeys": [
+        {
+          "time": 0,
+          "joints": {}
+        },
+        {
+          "time": 2,
+          "joints": {
+            "upperarm01_R": [
+              0.25602575,
+              -0.2176978,
+              0.0260788
+            ],
+            "lowerarm01_R": [
+              -0.49642615,
+              0.4220993,
+              0.0674591
+            ],
+            "wrist_R": [
+              0.242919,
+              -0.1888988,
+              0.0391028
+            ]
+          }
+        },
+        {
+          "time": 4,
+          "joints": {}
+        }
+      ],
+      "keys": [],
+      "action": {
+        "name": "idle",
+        "start": 0,
+        "duration": 3
+      }
+    },
+    {
+      "id": "practice-tunde",
+      "name": "Tunde - paste a pose here",
+      "kind": "character",
+      "parent": null,
+      "visible": true,
+      "position": [
+        0.8,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "color": "#6495ed",
+      "lipSyncStrength": 0.4,
+      "preset": "tunde",
+      "poseKeys": [
+        {
+          "time": 0,
+          "joints": {}
+        }
+      ],
+      "keys": [],
+      "action": {
+        "name": "idle",
+        "start": 0,
+        "duration": 3
+      }
+    },
+    {
+      "id": "practice-key-light",
+      "name": "Light",
+      "kind": "light",
+      "parent": null,
+      "visible": true,
+      "position": [
+        -3,
+        4,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "color": "#6495ed",
+      "intensity": 2,
+      "keys": [],
+      "action": {
+        "name": "idle",
+        "start": 0,
+        "duration": 3
+      }
+    }
+  ],
+  "speech": [],
+  "cameraShots": [],
+  "captionSettings": {
+    "enabled": true,
+    "showSpeaker": true
+  }
+}

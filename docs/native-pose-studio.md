@@ -47,10 +47,10 @@ editable in the saved-key list. Missing joints mean neutral correction. Before
 the first key no correction applies; the last key holds. To limit a change, save
 neutral keys before and after it. Previous/Next frame steps by 1/30 second and
 discards unsaved changes; save the key before stepping. Delete a key in this
-panel; Undo restores it. Pose keys do not yet have their own timeline lane.
+panel or its timeline lane; Undo restores it. See the direct timeline controls below.
 
-This first pose editor provides joint rotation, not drag-to-target whole-body
-IK, automatic balance, ground locking or collision-safe pose authoring. A manual
+The editor provides joint rotations and local hand/foot reach editing. It does
+not provide whole-body balance, persistent ground locking or collision-safe pose authoring. A manual
 arm correction can intentionally move a hand away from a contact. Gaze does not
 overwrite manually corrected head/neck joints. Attached props follow corrected
 hand frames, while guided contact props retain their authored path.
@@ -100,3 +100,52 @@ its authored contact tag. Inspect the result on the destination prop.
 For prepared communication motions, open **Animation Presets** and choose
 Communication, Head & attention, Gestures, Character poses or Reactions. See
 [native gestures](native-character-gestures.md).
+
+## Move a hand or foot directly (local)
+
+In **Edit Character Pose**, expand **Move a hand or foot**, select Left/Right hand
+or foot and click **Move limb at playhead**. Drag the world-axis arrows, or enter
+Target X/Y/Z in metres. Hands target their current palm grip point; feet target
+the ankle joint. The limb bends using its current bend plane, preserving bone
+lengths and its initial hand/foot orientation. Character and ancestor scale must be uniform. Joint correction limits still
+apply. A visible gap and warning identify a target outside reach or rotation
+bounds; move it closer or refine neighbouring joints with rotation rings.
+
+Click **Save pose key at playhead** to keep the result. This bakes additive joint
+rotations into the existing portable pose key, rather than creating a persistent
+IK target. Subsequent movement can move the limb away from that world position.
+Automatic planted feet and whole-body balance remain future milestones. The
+arrows do not infer a grip shape or prevent skin/garment intersections.
+
+Switching the Joint field returns to rotation rings while keeping the preview's
+corrections. Switching limb/mode or moving the playhead discards an unsaved
+preview; save first. Cancel restores the saved animation. Unreachable previews
+never stretch bones or save automatically. Existing projects need no conversion.
+
+## Pose keys on the main timeline (local)
+
+Characters with saved corrections show a **Pose keys** lane of gold diamonds.
+Click to select and seek; double-click to open that pose in Grip & Pose Studio.
+Drag to retime (0.1 s, Alt: 0.01 s), or use arrow keys (Shift: 1 s). Escape cancels
+an active drag. Clip Properties offers exact Time, Edit pose on stage, Copy pose,
+Paste pose at playhead, Add neutral at playhead and Delete pose key. The toolbar
+Copy/Paste uses the same clipboard. Choose another character to paste a correction
+there. Existing keys are protected from accidental overwriting.
+
+Keys are points in time, so Split, duration trimming and end-to-end repetition do
+not apply. Neutral keys contain no joint correction and return to the underlying
+generated animation. The first correction starts at its key, the last holds and
+intermediate keys blend smoothly. Locked characters and locked parent groups
+cannot be edited. Undo/Redo, save/reopen, reverse seeks and movie export share the
+same pose sampler. Joint curves are not yet in the transform Graph Editor.
+
+Regression: `node scripts/smoke/native3d.mjs --pose-authoring-only` after build.
+It checks actual hand/foot positions on both rigs under rotated/scaled parenting,
+finite bounded unreachable results, viewport handles, isolated drafts, timeline
+retiming/conflicts, copy/paste, locking, deletion/Undo, edit-on-stage, reverse
+seeking, project roundtrip and movie-frame consistency.
+
+The [editable practice scene](../assets/studio3d/tutorials/pose-practice.stage3d)
+contains Amaka/Tunde with neutral keys and a hand correction. Save your current
+work, open the downloaded file, select the 2-second diamond and try retiming,
+direct hand/foot edits, copying to Tunde and returning to neutral at 4 seconds.

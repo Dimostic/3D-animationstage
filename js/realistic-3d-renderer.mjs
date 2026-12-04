@@ -4,7 +4,7 @@ import { ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, DirectionalLigh
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { groundPath, MAX_WAYPOINTS } from './realistic-3d-path.mjs';
-import {fitContactCylinder,prepareHandSurface,measuredGrip} from './realistic-3d-grip.mjs';
+import {fitContactCylinder,prepareHandSurface,measuredGrip,signContactPoint} from './realistic-3d-grip.mjs';
 import { footTarget, gaitBody, gaitHipDrop, gaitPelvisYaw, gaitSway, routeTracks, smooth, smoothSupportHeight, smoothWeightShift, steadyTorsoHeight, stepLength,
     supportHeightAt, walkBlend, walkCenter, walkingKneeDegrees, GAITS, SUPPORT_SAMPLES_PER_STEP, VIEW_ASPECT, VIEW_HEIGHT, WALK_PITCH } from './realistic-3d-walk.mjs';
 
@@ -1020,6 +1020,23 @@ export async function createWorldActor(id) {
             if(!arm.nativeFrame)prepareHandSurface(state,arm,'partial',object.realistic3D.outfit||0,pinchPaper,.05,0,true);const frame=measuredGrip(arm),contact=paperContact(arm);return {...frame,index:contact.index,thumb:contact.thumb,distance:contact.index.distanceTo(contact.thumb)};
         },
         conversationArm(hand,pose,weight=1){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));if(arm)poseConversationArm(arm,pose,weight);group.updateMatrixWorld(true);},
+        handSign(hand,{target,normal,direction,pole,control,shape,weight,wristLimit,contact=null}){
+            const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R')),bones=[arm.shoulder,arm.elbow,...(arm.twist?[arm.twist]:[]),arm.wrist,...arm.fingers.flat()],original=bones.map(b=>b.quaternion.clone()),inverse=group.getWorldQuaternion(new Quaternion()).invert();
+            const relative=target.clone().sub(arm.shoulder.getWorldPosition(new Vector3())).applyQuaternion(inverse),n=normal.clone().applyQuaternion(inverse),d=direction.clone().applyQuaternion(inverse);
+            const key=[shape,contact,wristLimit,arm.bindBuild,...relative.toArray(),...n.toArray(),...d.toArray(),...(arm.contactRestWrist||arm.wrist.quaternion).toArray()].map(v=>typeof v==='number'?Math.round(v*10000)/10000:v).join('|'),cache=arm.signPoses??=new Map();let pose=cache.get(key);
+            if(!pose){
+                this.prepareContactHands('palm',.05,[hand],1);this.gestureHand(hand,shape,1);
+                const anchor=contact?signContactPoint(state,arm,object.realistic3D.outfit||0,contact):arm.nativeFrame.point.clone();
+                if(contact)arm.nativeFrame.point.copy(signContactPoint(state,arm,object.realistic3D.outfit||0,'palm'));
+                this.reachHand(hand,target,normal,'palm',.05,{bounded:true,prepared:true,weight:1,fingerDirection:direction,point:anchor,motion:{pole,control,wristLimit}});
+                pose={joints:bones.map(b=>b.quaternion.clone()),frame:arm.nativeFrame,anchor};if(cache.size>=64)cache.clear();cache.set(key,pose);
+            }
+            // A measured IK endpoint with a smooth FK approach avoids changing
+            // IK branches halfway through an otherwise stationary hand sign.
+            for(let i=0;i<bones.length;i++)bones[i].quaternion.copy(original[i]).slerp(pose.joints[i],weight);
+            arm.nativeFrame={...pose.frame,point:pose.frame.point.clone(),normal:pose.frame.normal.clone(),rotation:pose.frame.rotation.clone()};group.updateMatrixWorld(true);
+            return arm.wrist.localToWorld(pose.anchor.clone());
+        },
         reachHand(hand,target,normal=null,style='palm',width=.05,options={}) {
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm?.shoulder||!arm?.elbow)return {error:Infinity};
@@ -1036,7 +1053,7 @@ export async function createWorldActor(id) {
         },
         prepareContactHands(style='partial',width=.05,hands=['left','right'],strength=1,grasp=null,adjustment=null) {for(const arm of state.arms)if(hands.includes(arm.side==='L'?'left':'right'))prepareHandSurface(state,arm,style,object.realistic3D.outfit||0,pinchPaper,width,strength,true,grasp,adjustment);group.updateMatrixWorld(true,true);},
         fitContactGrip(hand,center,axis,radius,strength=1,adjustment=null,normal=null){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));fitContactCylinder(state,arm,center,axis,radius,strength,pinchPaper,adjustment,normal);group.updateMatrixWorld(true);},
-        gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));if(shape.startsWith('conversation')){poseConversationHand(arm,shape==='conversation-open'?'open':shape==='conversation-cycle'?'cycle':'closed',strength,beat);group.updateMatrixWorld(true);return;}for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?[14,10,6][j]:shape==='point'?(f===1?0:[40,65,38][j]):shape==='phone'?(f===4?4:[35,55,30][j]):shape==='soft-fist'?[35,52,28][j]:shape==='rest'?[18,25,15][j]:shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
+        gestureHand(hand,shape,strength=1,beat=0){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));if(shape.startsWith('sign-')){poseConversationHand(arm,shape==='sign-fist'?'closed':shape.slice(5),strength);group.updateMatrixWorld(true);return;}if(shape.startsWith('conversation')){poseConversationHand(arm,shape==='conversation-open'?'open':shape==='conversation-cycle'?'cycle':'closed',strength,beat);group.updateMatrixWorld(true);return;}for(let f=0;f<5;f++)for(let j=0;j<3;j++){const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize(),angle=f===0?[14,10,6][j]:shape==='point'?(f===1?0:[40,65,38][j]):shape==='phone'?(f===4?4:[35,55,30][j]):shape==='soft-fist'?[35,52,28][j]:shape==='rest'?[18,25,15][j]:shape==='beckon'?[25+beat*8,38+beat*10,20+beat*6][j]:[5,8,4][j],desired=new Quaternion().setFromAxisAngle(axis,angle*Math.PI/180);b.quaternion.slerp(desired,strength);}group.updateMatrixWorld(true);},
         poseBody(sample){
             if(sample.anchorFeet)calibrateLegs(state);
             const toeDepth=()=>{const shoes=state.nodes.get('Shoes'),inverse=floor.matrixWorld.clone().invert(),v=new Vector3();shoes.skeleton.update();let front=-Infinity;for(const leg of state.legs)for(const i of leg.soleIndices||[])front=Math.max(front,shoes.getVertexPosition(i,v).applyMatrix4(shoes.matrixWorld).applyMatrix4(inverse).z);return front;};

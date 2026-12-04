@@ -1,5 +1,45 @@
 # Native character gestures
 
+## Hand sign presets
+
+Select Amaka or Tunde, open **Editing Panels > Animation Presets**, and choose
+**Hand gestures** in Category. Click a card to preview on stage without changing
+the project, set Start/Duration, then Apply Preset. The named timeline bar uses
+the existing timing, copy, split, delete and Undo controls. These are explicit
+animation clips and can be timed alongside a recording.
+
+| Preset | Variants |
+| --- | --- |
+| Thumbs up / thumbs down | Right, left, both hands |
+| Prayer: palms together | Both hands at chest level |
+| Hands on top of head | Both palms cupping the upper crown, curved fingers |
+| Peace / V sign | Right or left hand |
+| Raised fist | Right or left hand |
+| Salute | Right or left; fingertips at outer brow, palm down |
+
+All fourteen ease into a hold and return to the prior neutral posture. Extend
+Duration for a longer gesture. They work standing or with a linked seated pose,
+without changing leg positions. Free both hands for the paired gestures; a hand
+reserved by a held prop keeps its grip. Preview custom scales, poses or nearby
+props before exporting. The gestures do not simulate force or physical contact
+with another character. Existing speech hand settings remain separate.
+
+The native rig uses explicit thumb/finger shapes, aligned flat palms, measured
+head placement and fitted arm endpoints. A smooth joint-space approach avoids
+IK branch flips during entry/exit. Validation measures thumb direction, palm
+gap/orientation, head placement, body clearance, bounded joints, 60fps continuity,
+neutral recovery and reverse seeks on both rigs, standing/seated; it also checks
+catalog preview, Apply and Undo. Run `npm run build`, then
+`node scripts/smoke/native3d.mjs --hand-signs-only`.
+
+Prayer and head contact use the actual central palm skin rather than the generic
+prop-support envelope. Prayer brings those surfaces together; the head pose fits
+the palms around upper-crown surface points with curved fingers. Salute aligns
+the index/middle fingertips with the brow and keeps the wrist outside the face.
+Its temporary fingertip target does not move the public grip away from the palm.
+Checks independently sample deformed palm skin for prayer/head proximity and
+measure fingertip-to-brow distance, alongside the existing motion checks.
+
 The library also includes **41 full-body and everyday actions**: legs, waist,
 floor resting, phone/thinking and social gestures. See
 [full-body presets](native-body-actions.md) for categories, timing and limits.

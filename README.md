@@ -1,5 +1,21 @@
 # Animation Stage 3D
 
+**Manual animation refinement (local):** Grip & Pose Studio now includes
+**Edit Character Pose > Move a hand or foot** with draggable world-axis targets.
+Save the resulting pose key, then retime, copy or delete its diamond in the
+character's **Pose keys** timeline lane. Double-click a diamond to edit its pose.
+See [pose editing](docs/native-pose-studio.md) and the
+[current capability checklist and development gates](docs/development-roadmap.md).
+Run `npm run test:animation-quality` for the focused animation benchmark.
+After `npm run build` and `npm start`, open the native workspace at
+http://127.0.0.1:8783/assets/studio3d/index.html.
+
+**Hand gestures:** fourteen timed presets add thumbs up/down (left, right or
+both hands), prayer, hands on head, peace/V signs, raised fists and salutes.
+Select a character, open **Animation Presets > Hand gestures**, click to preview,
+then set Start/Duration and Apply Preset. See
+[character gestures](docs/native-character-gestures.md#hand-sign-presets).
+
 **Expanded activities and conversation:** twelve Simple Activity Kits now include
 bag holding/carrying and bottle-to-drink/explain/think sequences, with left/right
 choice and visible steps. Explanation and automatic talking use asymmetric
@@ -48,7 +64,7 @@ and an optional pause between chapters. Open
 The refreshed **Tutorials** library covers workspace/navigation, building scenes,
 characters and activity kits, grip/pose editing and mirroring, timeline/keys,
 camera animation, advanced contact, speech/captions and export. It includes a
-searchable lesson index, 68 actual app screenshots with highlighted controls,
+searchable lesson index, 70 actual app screenshots with highlighted controls,
 enlargeable step pictures, diagrams, an interactive mirroring example and the
 existing camera practice scene, without audio. Open **Tutorials** in the app.
 

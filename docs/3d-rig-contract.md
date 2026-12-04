@@ -1,5 +1,9 @@
 # Pilot humanoid rig contract
 
+> Historical foundation/pilot notes. For current capabilities, limits and ordered
+> development gates, see [the current capability checklist](development-roadmap.md).
+> New implementation and deployment status are tracked separately.
+
 Applies to Amaka/Tunde and the current renderer, not arbitrary imported GLBs.
 Source assets and attribution: [asset README](../assets/realistic-3d/README.md).
 

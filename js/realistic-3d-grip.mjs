@@ -71,6 +71,20 @@ function palmSurface(mesh,arm){
  if(!ids){ids=[];for(let i=0;i<skin.count;i++){let palm=0,finger=0;for(let j=0;j<4;j++){const name=mesh.skeleton.bones[skin.getComponent(i,j)]?.name||'',v=weights.getComponent(i,j);if(name==='wrist_'+arm.side||name.startsWith('metacarpal')&&name.endsWith('_'+arm.side)&&!name.startsWith('metacarpal1'))palm+=v;if(name.startsWith('finger')||name.startsWith('metacarpal1'))finger+=v;}if(palm>.7&&finger<.2)ids.push(i);}arm.palmIndices.set(mesh,ids);}
  return ids.map(i=>arm.wrist.worldToLocal(mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld)));
 }
+
+// Hand-sign contacts need the central PALM surface, not the highest fingertip
+// in the generic prop-support envelope. Coordinates remain local to the wrist.
+export function signContactPoint(state,arm,outfit,feature){
+ if(feature==='fingertips'){
+  return [1,2].map(f=>{const b=arm.fingers[f][2];return arm.wrist.worldToLocal(b.localToWorld(b.position.clone().multiplyScalar(.65)));}).reduce((a,b)=>a.add(b),new Vector3()).multiplyScalar(.5);
+ }
+ const mesh=state.nodes.get(outfit===1?'Body1':'Body0'),points=palmSurface(mesh,arm),y=arm.hand.clone(),z=arm.palm.clone(),x=y.clone().cross(z).normalize();
+ const knuckles=[arm.index,arm.middle,arm.pinky].map(b=>arm.wrist.worldToLocal(b.getWorldPosition(new Vector3()))),center=knuckles.reduce((a,b)=>a.add(b),new Vector3()).multiplyScalar(.55/3),length=Math.max(...knuckles.map(p=>p.dot(y))),width=knuckles[0].distanceTo(knuckles[2]);
+ const central=points.filter(p=>p.dot(y)>length*.25&&p.dot(y)<length*.8&&Math.abs(p.clone().sub(center).dot(x))<width*.3);
+ const samples=central.length?central:points;if(!samples.length)throw Error('Palm skin surface is unavailable');
+ const depth=Math.max(...samples.map(p=>p.dot(z)));center.addScaledVector(z,depth-center.dot(z));
+ return center;
+}
 function fitCylinderFingers(arm,cylinder,normal,axis,radius,strength,relaxed){
  const size=arm.wrist.getWorldScale(new Vector3()).x,key=[radius,...cylinder.toArray(),...axis.toArray()].map(v=>(Math.round(v*100)/100).toFixed(2)).join(','),cache=arm.cylinderFits??=new Map();let fit=cache.get(key);
  if(!fit){

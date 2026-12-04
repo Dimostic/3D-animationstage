@@ -1,0 +1,92 @@
+# Capability checklist and development gates
+
+Reviewed against the native runtime on 4 December 2026. This is the current
+planning index. Older milestone documents describe the narrower state at their
+original date; their "missing" and "local only" labels are not a release inventory.
+Deployment status is independent of implementation: new work remains local until
+an explicit deployment request.
+
+## Product contract
+
+Animation Stage 3D is a standalone, approachable 3D companion to Animation Stage
+2D. Aim for equivalent creative outcomes, with native depth, cameras, lighting,
+rigs and geometry. Share portable assets and documented exchange where possible;
+do not copy every 2D menu or promise lossless project conversion.
+
+Normal workflow: **Add > Place > Animate > Adjust > Preview > Export**. Show simple
+presets first, contextual editing next and advanced fitting only on request.
+Manual corrections, reversible previews and Undo are core features. Keep the
+editor separate from the scene player, retain metre/Y-up scenes and record asset
+provenance. This roadmap does not authorize deployment or paid asset purchases.
+
+## Workflow parity checklist
+
+Reference baseline: pinned 2D commit
+`6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd`, as recorded in
+[2D handover](2d-handover.md). This is a workflow checklist, not a claim of complete
+parity with the latest 2D repository. No new 2D implementation is ported here.
+
+| Creative task | Native 3D status | Next acceptance gate |
+| --- | --- | --- |
+| Compose scenes, group, duplicate, lock, align and recover objects | Implemented | Larger multi-character scene and integrated-graphics performance measurements |
+| Draw and refine paths/shapes | Implemented as planar mesh drawing | Keep distinct from volumetric mesh editing |
+| Animate object transforms and paths | Implemented; Dope Sheet and Graph Editor | Independent channel timing/tangents remain future work |
+| Apply character movements and activity kits | Implemented for Amaka/Tunde | Visually approved motions across standing/seated, outfits and proportions |
+| Manually correct joints and grips | Implemented; pose keys, mirroring and corrections | Native hand/foot target editing added locally; persistent constraints and automatic balance still planned |
+| Edit pose timing directly | Local pose-key timeline lanes | Drag, precise time, copy/paste, neutral return, Delete/Undo and lock checks |
+| Speech, lip sync, gestures and captions | Implemented; locally generated/imported audio | Acoustic rhythm is heuristic; semantic word-aligned gestures are not implemented |
+| Camera shots, transitions and preview | Implemented | Continue checking stage/new-window/movie agreement |
+| Reusable props and scenes | Portable custom-prop files implemented | Searchable project-independent asset library |
+| Multiple character identities and animation reuse | Two supported native rigs; imported GLB clips play | Skeleton mapping/retargeting and facial mapping before catalogue expansion |
+| Nigerian/African realistic and stylised characters | Pilot assets only | Reviewed varied ages, builds, hair, clothing and professions; licensed, age-appropriate assets |
+| Surface placement and collision protection | Implemented authoring guards | These are not gravity, friction, force or soft-body simulation |
+| Physics | Planned | Rigid-body drop/stack/roll/push, fixed/animated/simulated modes, timeline baking |
+| Modest modelling | Primitive dimensions, materials, grouped construction and imported meshes | Component editing, extrusion and bevel, with topology validation and Undo |
+| Movie and static 3D export | Implemented | Animated interchange is separate; GLB snapshot does not preserve procedural clips |
+| VR | Viewer start saved; no headset sessions | First walkthrough with headset, teleport, controller selection and target-device performance |
+| Simple games | Planned | Separate player controls and click/touch/trigger rules, then basic interactions |
+
+## Ordered milestones
+
+1. **Animation reliability and manual refinement.** Visible pose-key tracks and
+   draggable hand/foot targets are the first delivered increment. Continue with
+   persistent planted-foot/contact constraints, explicit animation-layer influence
+   and unified skeletal key editing. Current targets save bounded joint rotations;
+   they are not persistent IK locks and do not automatically balance a body.
+2. **Character and asset pipeline.** Standard skeleton roles, per-character rest
+   data, retargeting, facial maps, clothing checks and performance budgets. Review
+   one additional distinct rig before multiplying characters. Prepare realistic
+   and stylised Nigerian/African packs with cultural and anatomical review, not
+   just colour/outfit variants. Children need appropriate assets and movement.
+3. **Physics.** Evaluate an isolated rigid-body adapter, choose simple object
+   modes and expose weight/friction/bounce progressively. Separate deliberate
+   animated contact from simulation; bake results so reverse seeking and movie
+   frames agree. Character ragdolls and cloth simulation are later scope.
+4. **Practical modelling and scene packs.** Add modest mesh editing and reviewed
+   classroom, market, home, office and healthcare resources. Preserve simple
+   dimensions/materials and library import for users who do not want to model.
+5. **Interactive playback.** Add VR walkthrough first, then selection/grabbing
+   and approachable rules for optional small games. Reuse the portable world and
+   keep editor UI out of runtime scenes. Headset/GPU testing is a release gate.
+
+## Animation quality benchmark
+
+`npm run test:animation-quality` builds once and runs the native pose, body-action,
+gesture, contact-quality and activity-kit regressions in one browser. It is also
+part of the full native suite through its constituent checks. The tests exercise
+the current two rigs, not arbitrary humanoids. Maintain defect-revealing scenes:
+
+| Scenario | Required review |
+| --- | --- |
+| Walk, turn, stop and sit | Feet/ground, upright turns, furniture route and seat alignment |
+| Conversation | Smooth asymmetric arms, rest/return behaviour, speech priority and mouth strength |
+| Drink and carry bottle | Palm/finger contact, rim at mouth, shoulder/elbow clearance |
+| Bag/chair/box activities | Reach without squatting, stable elbow bend and object clearance |
+| Prayer, salute and hands on head | Actual palm/fingertip skin contact, not only helper-anchor proximity |
+| Manual limb refinement | Both hands/feet, world transforms, reach bounds, draft/cancel and saved keys |
+| Handover and placement | Clear ownership transitions, supported object and explicit contact warnings |
+
+For changes to motion, inspect front, side and three-quarter views as well as
+numeric checks. Review standing/seated and clothing variants where applicable.
+Saved project, repeated/reverse seek, independent preview and movie frames must
+agree. Numeric tests alone do not certify natural movement or cultural accuracy.

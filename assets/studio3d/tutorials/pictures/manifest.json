@@ -833,7 +833,48 @@
         }
       ],
       "region": "#native-tts"
+    },
+    {
+      "id": "pose-targets",
+      "file": "pose-targets.png",
+      "caption": "Move a hand or foot directly on stage",
+      "targets": [
+        {
+          "selector": "[data-ps-target-part]",
+          "label": "1. Choose hand or foot"
+        },
+        {
+          "selector": "[data-ps-target-begin]",
+          "label": "2. Activate stage arrows"
+        },
+        {
+          "selector": "[data-ps-target-fields]",
+          "label": "3. Drag or enter world metres"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "pose-timeline",
+      "file": "pose-timeline.png",
+      "caption": "Edit pose-key timing and return to neutral",
+      "targets": [
+        {
+          "selector": "[data-pose-time=\"2\"]",
+          "label": "Drag a diamond to retime"
+        },
+        {
+          "selector": "[data-pose-key-edit-timeline]",
+          "label": "Double-click key or edit here"
+        },
+        {
+          "selector": "[data-pose-key-neutral-timeline]",
+          "label": "Return to generated motion"
+        }
+      ],
+      "region": "body"
     }
   ],
-  "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z"
+  "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z",
+  "poseAuthoringCapturedAt": "2026-12-04T14:52:59.238Z"
 }

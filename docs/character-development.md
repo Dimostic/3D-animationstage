@@ -1,5 +1,9 @@
 # Character development: adapted brief and first audit
 
+> Historical foundation/pilot notes. For current capabilities, limits and ordered
+> development gates, see [the current capability checklist](development-roadmap.md).
+> New implementation and deployment status are tracked separately.
+
 Reviewed 2026-11-22. Work concerns Animation Stage 3D only. The dedicated private
 beta, deployment process, two pilot actors and Studio Exchange already exist.
 Do not rebuild them as a character-development milestone. Changes stay local

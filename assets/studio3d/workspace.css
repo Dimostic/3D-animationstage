@@ -105,3 +105,8 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 .scene-duration-status{flex-basis:100%;font-size:12px;line-height:1.5;color:#a8d7e9;overflow-wrap:anywhere}.scene-duration-status:empty{display:none}.scene-duration-status[data-error=true]{color:#ffb5a5}.playback-view-choice{display:flex;align-items:center;gap:5px;font-size:11px}.playback-view-choice select{max-width:190px}#duration[aria-invalid=true]{border-color:#ffb5a5}
 
 #preset-preview-banner{position:absolute;top:8px;left:12px;max-width:calc(100% - 24px);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;background:#143849ee;color:#d6f5ff;border:1px solid #63c9f2;border-radius:5px;z-index:7;font-size:12px}#preset-preview-banner[hidden],body.scene-preview #preset-preview-banner{display:none}#preset-preview-banner output{overflow-wrap:anywhere}
+
+/* Pose corrections are point keys, distinct from duration clips. */
+.pose-timeline-key{position:absolute;top:3px;transform:translateX(-50%);width:24px;height:27px;padding:0;border:1px solid transparent;background:transparent;color:#f5c65d;cursor:ew-resize;z-index:3;touch-action:none;font-size:20px;line-height:24px}
+.pose-timeline-key[aria-pressed="true"],.pose-timeline-key:focus-visible,.pose-timeline-key.dragging{background:#513e19;border-color:#ffe59c;outline:2px solid #ffe59c;border-radius:4px}
+[data-ps-target-gap]{display:block;margin:.5rem 0;font-size:.85rem}

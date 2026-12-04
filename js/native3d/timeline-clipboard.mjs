@@ -1,13 +1,16 @@
 import {actionTrack} from './project.mjs';
 import {findClip} from './clip-operations.mjs';
+import {poseKey,putPoseKey} from './pose-operations.mjs';
 const end=c=>c.start+(c.sourceEnd===undefined?c.duration:c.sourceEnd-c.sourceStart);
 export function copyTimelineClip(p,ref){
+ if(ref.kind==='pose'){const key=poseKey(p.nodes.find(n=>n.id===ref.actorId),ref.id);if(!key)throw Error('Choose an existing pose key');return {kind:'pose',clip:structuredClone(key)};}
  const clip=findClip(p,ref);if(!clip)throw Error('Choose an independent action, speech clip or camera shot first');
  if(clip.activity)throw Error('Copy the character and interaction prop together as a group.');
  if(clip.travel)throw Error('Use Duplicate Character to copy a linked travel route');
  return {kind:ref.kind,clip:structuredClone(clip),asset:ref.kind==='speech'?structuredClone(p.assets[clip.assetId]):null};
 }
 export function pasteTimelineClip(p,data,start,actorId){
+ if(data?.kind==='pose'){const actor=p.nodes.find(n=>n.id===actorId),key=putPoseKey(actor,start,data.clip.joints,p.duration);return {kind:'pose',actorId:actor.id,id:String(key.time)};}
  if(!data)throw Error('Copy a timeline clip first');const c=structuredClone(data.clip),duration=end(c)-c.start;
  if(!Number.isFinite(start)||start<0||start+duration>600)throw Error('Paste must fit within 0–600 seconds');
  c.id=crypto.randomUUID();c.start=start;let list,ref={kind:data.kind,id:c.id};

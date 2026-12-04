@@ -10,6 +10,7 @@
     "test:chairs": "npm run build && node scripts/smoke/conversation-reference.mjs --chairs --verify",
     "test:gaze": "npm run build && node scripts/smoke/gaze-discovery.mjs",
     "test:native3d": "npm run build && node scripts/smoke/native3d.mjs",
+    "test:animation-quality": "npm run build && node scripts/smoke/native3d.mjs --animation-quality-only",
     "test:movie": "npm run build && node scripts/smoke/native3d.mjs --movie-only",
     "reference": "node scripts/reference-2d.mjs",
     "deploy": "node scripts/deploy-vps.mjs",

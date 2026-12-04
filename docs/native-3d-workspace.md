@@ -1,5 +1,9 @@
 # Native 3D overhaul — foundation milestone
 
+> Historical foundation/pilot notes. For current capabilities, limits and ordered
+> development gates, see [the current capability checklist](development-roadmap.md).
+> New implementation and deployment status are tracked separately.
+
 Open `/assets/studio3d/index.html`, or **3D Studio → Open Native 3D Workspace**.
 Local: http://127.0.0.1:8783/assets/studio3d/index.html.
 The existing editor remains at `/` during migration. The native workspace does

@@ -3,6 +3,10 @@ const rad=MathUtils.degToRad;
 // A coordinated, stable pose avoids a claw-like half curl and syllable-driven
 // finger pumping. Thumb flexion stays small so it remains outside the fingers.
 export function conversationFingerAngle(finger,joint,beat=0,pose='closed'){
+ if(pose==='flat')return finger===0?[10,8,4][joint]:[2,3,2][joint];
+ if(pose==='cup')return finger===0?[15,18,10][joint]:[10,20,12][joint];
+ if(pose==='thumb'&&finger===0)return [0,3,3][joint];
+ if(pose==='peace'&&(finger===1||finger===2))return [2,3,2][joint];
  if(pose==='open')return finger===0?[8,6,3][joint]:[6+finger,10+finger,5][joint];
  return finger===0?[30,20,10][joint]:[62,82,50][joint]+Math.max(0,finger-2)*1.5;
 }
@@ -18,13 +22,19 @@ export function poseConversationHand(arm,kind,strength,openness=0){
    const b=arm.fingers[f][j],axis=new Vector3().crossVectors(arm.fingers[f][j+1]?.position||b.position,arm.palm).normalize();
    b.quaternion.setFromAxisAngle(axis,rad(conversationFingerAngle(f,j,0,kind)));
   }
-  if(kind==='closed'){
+  if(kind==='flat'||kind==='cup')for(let f=1;f<5;f++){const bone=arm.fingers[f][0],from=arm.fingers[f][1].position.clone().normalize();bone.quaternion.setFromUnitVectors(from,arm.hand);}
+  if(kind==='thumb'){
+   arm.wrist.updateWorldMatrix(true,true);const index=arm.wrist.worldToLocal(arm.index.getWorldPosition(new Vector3())),pinky=arm.wrist.worldToLocal(arm.pinky.getWorldPosition(new Vector3()));
+   const radial=index.sub(pinky).addScaledVector(arm.hand,-index.dot(arm.hand)).normalize();
+   arm.fingers[0][0].quaternion.setFromUnitVectors(arm.fingers[0][1].position.clone().normalize(),radial);
+  }
+  if(kind==='closed'||kind==='peace'){
    arm.wrist.updateWorldMatrix(true,true);
    // Oppose the thumb across the OUTSIDE of the curled index, using its CMC
    // joint. Curling all thumb joints about the finger hinge makes a hooked
    // thumb which sticks out sideways instead of closing the hand.
    const thumb=arm.fingers[0][0],normal=arm.palm.clone().applyQuaternion(arm.wrist.getWorldQuaternion(new Quaternion()));
-   const point=arm.fingers[1][1].getWorldPosition(new Vector3()).addScaledVector(normal,.18*arm.wrist.getWorldScale(new Vector3()).x);
+   const point=arm.fingers[kind==='peace'?3:1][1].getWorldPosition(new Vector3()).addScaledVector(normal,.18*arm.wrist.getWorldScale(new Vector3()).x);
    const direction=point.sub(thumb.getWorldPosition(new Vector3())).applyQuaternion(thumb.parent.getWorldQuaternion(new Quaternion()).invert()).normalize();
    const aim=new Quaternion().setFromUnitVectors(arm.fingers[0][1].position.clone().normalize(),direction),angle=aim.angleTo(new Quaternion());
    thumb.quaternion.identity().slerp(aim,Math.min(1,rad(65)/Math.max(angle,1e-8)));
