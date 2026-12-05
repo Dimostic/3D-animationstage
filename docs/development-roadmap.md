@@ -53,7 +53,8 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
    reach warnings. Pose-correction layer influence is now implemented locally: overall/body-part
    strength, mute, reversible previews and per-key strength. Grouped body-contact
    clips now keep pose/body-position timing and deletion together, with optional
-   ungrouping for advanced edits. Continue with broader
+   ungrouping for advanced edits. Local phase editing now offers independent
+   Reach/Hold/Return timing and saved-boundary inspection. Continue with broader
    contact constraints and unified skeletal key editing. Current targets save bounded joint rotations;
    they are not persistent IK locks and do not automatically balance a body.
 2. **Character and asset pipeline.** Standard skeleton roles, per-character rest

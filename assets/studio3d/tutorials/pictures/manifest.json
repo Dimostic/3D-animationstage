@@ -997,11 +997,31 @@
         }
       ],
       "region": "body"
+    },
+    {
+      "id": "body-contact-phase-timing",
+      "file": "body-contact-phase-timing.png",
+      "caption": "Independent Reach, Hold and Return with one Save button and phase inspection",
+      "targets": [
+        {
+          "selector": "[data-contact-phases] .paired",
+          "label": "1. Set Reach, Hold and Return separately"
+        },
+        {
+          "selector": ".timeline-clip-form [type=submit]",
+          "label": "2. Save contact timing applies all fields"
+        },
+        {
+          "selector": "[data-contact-phase-jumps]",
+          "label": "3. Inspect the saved phase frames"
+        }
+      ],
+      "region": "body"
     }
   ],
   "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z",
   "poseAuthoringCapturedAt": "2026-12-04T14:52:59.238Z",
   "poseLayersCapturedAt": "2026-12-04T22:07:18.589Z",
   "manualReachCapturedAt": "2026-12-05T00:14:09.887Z",
-  "bodyContactsCapturedAt": "2026-12-05T15:04:18.951Z"
+  "bodyContactsCapturedAt": "2026-12-05T16:07:39.865Z"
 }

@@ -97,12 +97,32 @@ are sampled into the starting/return snapshots; newly applied keys use 100%.
 ### Edit one linked clip
 
 New movements appear in the character's **Body contacts** lane. Click the bar
-for Clip Properties; change **Start** / **Length** and Apply, drag its middle to
+for Clip Properties; change **Start** / **Length** and **Save contact timing**, drag its middle to
 move it, or drag either edge to stretch the whole movement. Reach, hold and
 return keep their proportions. Phase markers divide the bar; changing Length
 changes all three phases, rather than cutting the movement short. Supporting
 body-position keys move with the pose keys. Conflicting keys and locked
 characters are protected. **Extend scene to fit** permits a longer clip.
+
+Expand **Reach, hold and return timing** to change those durations independently.
+The **Length** field updates to their sum. One **Save contact timing** button
+applies Start and all three durations; there is no second save step. Editing
+Length instead scales the current phases together. A longer Hold keeps the
+existing Reach/Return speeds. Review fast movements after shortening a phase.
+
+The **Start**, **Contact**, **Release** and **Finish** buttons pause and seek to
+the saved phase boundaries. Their labels show absolute scene seconds. They do
+not preview unapplied field edits. After saving, their times and the bar's phase
+markers update. Undo restores timing and all linked keys; save/reopen preserves it.
+
+Hold may be zero. Removing a constant hold merges its duplicate snapshots;
+adding a hold back repeats the contact snapshot. If an artist has changed poses,
+strength or body position during the hold, zero is refused to protect those
+changes: use a short positive hold or Ungroup and edit the transition yourself.
+A clip missing its generated phase-boundary keys must be recreated or ungrouped
+before editing phases. Independent phase timing uses the existing v26 format.
+
+![Actual app: independent phase timing](../assets/studio3d/tutorials/pictures/body-contact-phase-timing.png)
 
 Right-click the bar and choose **Delete whole body contact**, or use the Delete
 button in Clip Properties. Undo restores every linked key. To refine a joint,

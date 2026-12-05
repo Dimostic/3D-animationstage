@@ -4,7 +4,9 @@
 appear as one **Body contacts** bar. Move, stretch or delete it to keep pose and
 body-position keys together. Clip Properties offers **Edit nearest pose key**
 and **Ungroup and keep keys**; generated diamonds stay hidden unless requested.
-Run `npm run test:contact-clips` for the grouped editing checks.
+Expand **Reach, hold and return timing** in Clip Properties to edit each phase
+separately, then **Save contact timing**. Start/Contact/Release/Finish buttons
+inspect the saved frames. Run `npm run test:contact-clips` for the grouped editing checks.
 
 **Body contact overhaul (local):** Grip & Pose Studio adds 20 hand targets
 (head/face, torso, waist, knees and ankles), plus reachable sole/toe contacts

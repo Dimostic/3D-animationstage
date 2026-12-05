@@ -216,3 +216,9 @@ stay hidden until **View & Range > Show contact pose keys (advanced)** is enable
 their strength and joint values remain editable, but independent timing and
 deletion require **Ungroup and keep keys**. Earlier independent keys are unchanged.
 See [body contact editing](native-body-contacts.md#edit-one-linked-clip).
+
+Expand **Reach, hold and return timing** in the saved contact's Clip Properties
+to edit durations independently. **Save contact timing** applies the phase fields
+and Start together; changing Length scales all three. Saved phase inspection
+buttons seek to Start/Contact/Release/Finish. See the linked body-contact workflow
+for zero-hold protection and advanced limits.

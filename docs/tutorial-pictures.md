@@ -79,8 +79,9 @@ image to the manifest (73 total with the earlier supplements).
 ## Body contact supplement
 
 After building with the loopback server running, use
-`node scripts/capture-body-contact-tutorials.mjs` for three real app pictures of
+`node scripts/capture-body-contact-tutorials.mjs` for four real app pictures of
 contact selection, shoulder-supported ear reaching, supported low-reaching
-timing and linked Body contacts timeline editing. The last image highlights
+timing and linked Body contacts timeline editing. The third image highlights
 Start/Length, Edit nearest pose key and Ungroup. With earlier supplements the
-manifest contains 76 pictures.
+manifest contains 77 pictures. A separate phase-timing image highlights independent
+Reach/Hold/Return, the unified Save button and saved-phase inspection.

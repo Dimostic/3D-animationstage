@@ -1,3 +1,4 @@
+import {Euler,Quaternion} from 'three';
 // A contact motion owns ordinary pose/root keys. The runtime still samples
 // those portable keys; this metadata gives the editor an atomic timing handle.
 const EPS=1e-7,inside=(t,c)=>t>=c.start-EPS&&t<=c.start+c.duration+EPS;
@@ -39,18 +40,46 @@ export function saveContactMotion(p,plan,name){
  (next.contactMotions??=[]).push(c);next.contactMotions.sort((a,b)=>a.start-b.start);leadKey(next,c);validateContactMotionNode(next,p.duration);
  if(next.poseKeys.length>1000||next.keys.length>1000)throw Error('Use at most 1000 pose or position keys');commit(n,next);return c;
 }
-export function retimeContactMotion(p,actorId,motionId,{start,duration,extendScene=false}){
+export const contactPhaseLengths=c=>[c.phases[0]*c.duration,(c.phases[1]-c.phases[0])*c.duration,(1-c.phases[1])*c.duration];
+function samePose(a,b){
+ if(Math.abs((a.strength??1)-(b.strength??1))>1e-9)return false;
+ return [...new Set([...Object.keys(a.joints),...Object.keys(b.joints)])].every(name=>new Quaternion().setFromEuler(new Euler(...(a.joints[name]||[0,0,0]))).angleTo(new Quaternion().setFromEuler(new Euler(...(b.joints[name]||[0,0,0]))))<1e-7);
+}
+function phaseKeys(keys,c,start,lengths,position){
+ const tolerance=Math.max(1e-6,c.duration*2e-6),owned=keys.filter(k=>k.contactMotionId===c.id),boundary=f=>owned.reduce((a,k,i)=>Math.abs(k.time-c.start-c.duration*f)<Math.abs(owned[a].time-c.start-c.duration*f)?i:a,0),a=boundary(c.phases[0]),b=boundary(c.phases[1]);
+ // Generated phase snapshots are rounded to microseconds. Uniform retiming
+ // scales that rounding error too; accept a small relative boundary tolerance.
+ // Do not invent a new boundary across an artist's interpolated segment.
+ if(a===0||b===owned.length-1||Math.abs(owned[a].time-c.start-c.duration*c.phases[0])>tolerance||Math.abs(owned[b].time-c.start-c.duration*c.phases[1])>tolerance||a>b)throw Error('Phase boundary keys are missing. Recreate this contact, or Ungroup for independent timing.');
+ const first=owned[0].time,reach=owned[a].time,release=owned[b].time,last=owned.at(-1).time,stop=start+lengths.reduce((a,b)=>a+b,0),out=[];
+ if(lengths[1]===0&&a!==b&&owned.slice(a,b+1).some(k=>position?!rootsMatch(k,owned[a]):!samePose(k,owned[a])))throw Error('The hold contains different poses or positions. Keep a positive Hold, or Ungroup to edit the transition.');
+ for(const [i,k]of owned.entries()){
+  if(lengths[1]===0&&i>a&&i<=b)continue;
+  if(i===0)k.time=start;
+  else if(i===owned.length-1)k.time=stop;
+  else if(i<=a)k.time=start+(k.time-first)/(reach-first)*lengths[0];
+  else if(i<=b)k.time=start+lengths[0]+(k.time-reach)/(release-reach)*lengths[1];
+  else k.time=start+lengths[0]+lengths[1]+(k.time-release)/(last-release)*lengths[2];
+  if(i===a&&lengths[1]===0){if(owned[b].easing===undefined)delete k.easing;else k.easing=owned[b].easing;}
+  out.push(k);
+  if(i===a&&a===b&&lengths[1]>0)out.push({...clone(k),time:start+lengths[0]+lengths[1]});
+ }
+ return [...keys.filter(k=>k.contactMotionId!==c.id),...out].sort((a,b)=>a.time-b.time);
+}
+export function retimeContactMotion(p,actorId,motionId,{start,duration,phaseLengths,extendScene=false}){
  const n=actor(p,actorId),next=clone(n),c=contactMotion(next,motionId);if(!c)throw Error('Choose a saved body contact clip');
+ if(phaseLengths!==undefined){if(!Array.isArray(phaseLengths)||phaseLengths.length!==3||phaseLengths.some(v=>!finite(v,0,600))||phaseLengths[0]<1e-6||phaseLengths[2]<1e-6)throw Error('Enter positive Reach and Return times, and a Hold of zero or more seconds');duration=phaseLengths.reduce((a,b)=>a+b,0);}
  start??=c.start;duration??=c.duration;const stop=start+duration;if(!finite(start,0,600)||!finite(duration,.1,600)||stop>600+EPS)throw Error('Keep the contact inside 0-600 seconds');if(stop>p.duration+EPS&&!extendScene)throw Error('Enable Extend scene to fit, or shorten this contact');
  const before={...c},scale=duration/c.duration;
  for(const [keys,field]of [[next.poseKeys,'pose'],[next.keys,'position']]){
   if(field==='position'&&!c.rootMotion)continue;
   const owned=keys.filter(k=>k.contactMotionId===c.id),foreign=keys.filter(k=>k.contactMotionId!==c.id&&k.contactMotionLead!==c.id);
   if(foreign.some(k=>k.time>=start-EPS&&k.time<=stop+EPS))throw Error('Another '+field+' key occupies the new interval. Choose a free time.');
+  if(phaseLengths){const retimed=phaseKeys(keys,before,start,phaseLengths,field==='position');if(field==='pose')next.poseKeys=retimed;else next.keys=retimed;continue;}
   for(const [i,k]of owned.entries())k.time=i===0?start:i===owned.length-1?stop:start+(k.time-before.start)*scale;
   keys.sort((a,b)=>a.time-b.time);
  }
- Object.assign(c,{start,duration});leadKey(next,c);validateContactMotionNode(next,Math.max(p.duration,stop));commit(n,next);if(extendScene)p.duration=Math.max(p.duration,stop);return c;
+ Object.assign(c,{start,duration});if(phaseLengths)c.phases=[phaseLengths[0]/duration,(phaseLengths[0]+phaseLengths[1])/duration];leadKey(next,c);validateContactMotionNode(next,Math.max(p.duration,stop));if(next.poseKeys.length>1000||next.keys.length>1000)throw Error('Use at most 1000 pose or position keys');commit(n,next);if(extendScene)p.duration=Math.max(p.duration,stop);return c;
 }
 export function removeContactMotion(p,actorId,motionId){const n=actor(p,actorId);if(!contactMotion(n,motionId))throw Error('Choose a saved body contact clip');const next=clone(n);next.poseKeys=(next.poseKeys||[]).filter(k=>k.contactMotionId!==motionId);next.keys=next.keys.filter(k=>k.contactMotionId!==motionId&&k.contactMotionLead!==motionId);next.contactMotions=next.contactMotions.filter(c=>c.id!==motionId);validateContactMotionNode(next,p.duration);commit(n,next);}
 export function ungroupContactMotion(p,actorId,motionId){const n=actor(p,actorId);if(!contactMotion(n,motionId))throw Error('Choose a saved body contact clip');const next=clone(n);for(const k of [...next.poseKeys,...next.keys]){if(k.contactMotionId===motionId)delete k.contactMotionId;if(k.contactMotionLead===motionId)delete k.contactMotionLead;}next.contactMotions=next.contactMotions.filter(c=>c.id!==motionId);validateContactMotionNode(next,p.duration);commit(n,next);}
