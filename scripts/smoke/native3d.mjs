@@ -1,3 +1,4 @@
+import {checkCorrectionFiles} from './native3d-correction-files.mjs';
 import {checkContactMotionClips} from './native3d-contact-motion-clips.mjs';
 import {checkBodyContacts} from './native3d-body-contacts.mjs';
 import {checkManualReach} from './native3d-manual-reach.mjs';
@@ -85,7 +86,7 @@ try{
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/studio3d/index.html`);
     await page.waitForFunction(()=>window.Native3D?.project?.nodes.length===11,null,{timeout:60000});
     if(process.argv.includes('--capture-tutorial-pictures')){await captureTutorialPictures(page);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--animation-quality-only')){for(const check of [checkPoseStudio,checkPoseAuthoring,checkManualReach,checkContactMotionClips,checkBodyContacts,checkFootPlants,checkPoseLayers,checkBodyActions,checkGestures,checkContactQuality,checkActivityKits,checkPresetUsability,checkPresetQuality]){console.log('CHECK animation quality: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}console.log('PASS animation quality benchmark');
+    }else if(process.argv.includes('--animation-quality-only')){for(const check of [checkPoseStudio,checkCorrectionFiles,checkPoseAuthoring,checkManualReach,checkContactMotionClips,checkBodyContacts,checkFootPlants,checkPoseLayers,checkBodyActions,checkGestures,checkContactQuality,checkActivityKits,checkPresetUsability,checkPresetQuality]){console.log('CHECK animation quality: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}console.log('PASS animation quality benchmark');
     }else if(process.argv.includes('--preset-usability-only')){await runWorkspaceCheck(page,checkPresetUsability);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--preset-quality-only')){await runWorkspaceCheck(page,checkPresetUsability);await runWorkspaceCheck(page,checkPresetQuality);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--hand-signs-only')){await runWorkspaceCheck(page,checkHandSigns);assert.deepEqual(errors,[]);
@@ -100,6 +101,7 @@ try{
     }else if(process.argv.includes('--body-contacts-only')){await runWorkspaceCheck(page,checkBodyContacts);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--manual-reach-only')){await runWorkspaceCheck(page,checkManualReach);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-authoring-only')){await runWorkspaceCheck(page,checkPoseAuthoring);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--correction-files-only')){await runWorkspaceCheck(page,checkCorrectionFiles);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-studio-only')){await runWorkspaceCheck(page,checkPoseStudio);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--editor-tools-only')){for(const check of [checkTravelViews,checkTimingCamera,checkShotWorkflow,checkClipTools,checkTimelineToolbar,checkAnimationTools,checkAnimationPresets,checkCameraStudio,checkToolWindows,checkNativeLayout,checkFlexibleWorkspace]){await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}
@@ -246,6 +248,7 @@ try{
     await runWorkspaceCheck(page,checkActivityKits);
     await runWorkspaceCheck(page,checkGestures);
     await runWorkspaceCheck(page,checkPoseStudio);
+    await runWorkspaceCheck(page,checkCorrectionFiles);
     await runWorkspaceCheck(page,checkPoseAuthoring);
     await runWorkspaceCheck(page,checkManualReach);
     await runWorkspaceCheck(page,checkContactMotionClips);assert.deepEqual(errors,[]);

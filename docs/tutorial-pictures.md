@@ -85,3 +85,11 @@ timing and linked Body contacts timeline editing. The third image highlights
 Start/Length, Edit nearest pose key and Ungroup. With earlier supplements the
 manifest contains 77 pictures. A separate phase-timing image highlights independent
 Reach/Hold/Return, the unified Save button and saved-phase inspection.
+
+## Correction file supplement
+
+After a build with the loopback server running, use
+`node scripts/capture-correction-files-tutorial.mjs` for the actual search,
+Export/Import and Preview preset controls. It adds one picture to the manifest
+(78 total with earlier supplements). Normal checks validate the packaged image;
+they do not regenerate it.

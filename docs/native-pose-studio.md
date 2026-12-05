@@ -222,3 +222,10 @@ to edit durations independently. **Save contact timing** applies the phase field
 and Start together; changing Length scales all three. Saved phase inspection
 buttons seek to Start/Contact/Release/Finish. See the linked body-contact workflow
 for zero-hold protection and advanced limits.
+
+## Reuse corrections across projects (local)
+
+**Reusable corrections** has a search field and `.stage3dpreset` export/import.
+Import adds a named library entry with Undo, preserving existing entries and the
+character's saved animation. Preview it, then Apply grip or Save pose key.
+See [correction files](native-correction-files.md) for the workflow and rig limits.

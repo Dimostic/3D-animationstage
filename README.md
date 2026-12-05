@@ -1,5 +1,11 @@
 # Animation Stage 3D
 
+**Reusable correction files (local):** Grip & Pose Studio now offers search,
+**Export preset file** and **Import preset file** under **Reusable corrections**.
+Share custom grips/poses between projects, then preview and explicitly apply them.
+See [correction files](docs/native-correction-files.md). Run
+`npm run test:correction-files` for the import/export workflow checks.
+
 **Body contact timeline clips (local):** Applied reach/hold/return movements now
 appear as one **Body contacts** bar. Move, stretch or delete it to keep pose and
 body-position keys together. Clip Properties offers **Edit nearest pose key**

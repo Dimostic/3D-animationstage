@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {chromium} from 'playwright';
+import {createProject,createNode} from '../js/native3d/project.mjs';
+import {emptyGrip} from '../js/native3d/pose-data.mjs';
+import {openWorkspaceTool} from './smoke/workspace-tools.mjs';
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),dir='assets/studio3d/tutorials/pictures';
+try{
+ const page=await browser.newPage({viewport:{width:1600,height:1200}});await page.goto('http://127.0.0.1:8783/assets/studio3d/index.html');await page.waitForFunction(()=>window.Native3D?.world&&document.querySelector('#loading').hidden);await page.selectOption('#help-mode','off');
+ const p=createProject();p.ambient=1.6;p.nodes=[createNode('character',{id:'preset-demo',preset:'amaka',name:'Amaka'}),createNode('light',{position:[-3,4,5]})];p.posePresets=[{name:'Gentle head tilt',value:{head:[.16,0,0]}}];p.gripPresets=[{name:'Bottle palm adjustment',value:emptyGrip()}];
+ await page.evaluate(async p=>{await Native3D.install(p,{reset:true});Native3D.select('preset-demo');Native3D.world.frameSelection();},p);await openWorkspaceTool(page,'pose-studio');await page.locator('[data-workspace-tool=pose-studio]').evaluate(el=>Object.assign(el.style,{left:'1010px',top:'180px',width:'570px',height:'900px'}));await page.locator('[data-ps-grip]').evaluate(el=>el.closest('details').open=false);await page.locator('[data-ps-name]').evaluate(el=>el.closest('details').open=true);
+ const targets=[['[data-ps-preset-search]','1. Search saved corrections'],['[data-ps-presets]','2. Choose the saved grip or pose'],['[data-ps-export-preset]','3. Export to use in another project'],['[data-ps-import-preset]','4. Import into this project'],['[data-ps-load-preset]','5. Preview before Apply grip / Save pose key']];await page.mouse.move(5,5);
+ await page.evaluate(targets=>targets.forEach(([selector,label],i)=>{document.querySelector(selector).style.outline='3px solid #ffcf58';const badge=document.createElement('span');badge.textContent=label;Object.assign(badge.style,{position:'fixed',left:'235px',top:(290+i*42)+'px',background:'#ffcf58',color:'#101c2b',font:'bold 14px system-ui',padding:'4px 8px',zIndex:2147483647,pointerEvents:'none'});document.body.append(badge);}),targets);
+ await page.screenshot({path:dir+'/correction-files.png',animations:'disabled'});const file=dir+'/manifest.json',manifest=JSON.parse(fs.readFileSync(file,'utf8'));manifest.pictures=manifest.pictures.filter(p=>p.id!=='correction-files');manifest.pictures.push({id:'correction-files',file:'correction-files.png',caption:'Search and share reusable corrections; preview before applying',targets:targets.map(([selector,label])=>({selector,label})),region:'body'});manifest.correctionFilesCapturedAt=new Date().toISOString();fs.writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');console.log('CAPTURE correction-files');
+}finally{await browser.close();}

@@ -1017,11 +1017,40 @@
         }
       ],
       "region": "body"
+    },
+    {
+      "id": "correction-files",
+      "file": "correction-files.png",
+      "caption": "Search and share reusable corrections; preview before applying",
+      "targets": [
+        {
+          "selector": "[data-ps-preset-search]",
+          "label": "1. Search saved corrections"
+        },
+        {
+          "selector": "[data-ps-presets]",
+          "label": "2. Choose the saved grip or pose"
+        },
+        {
+          "selector": "[data-ps-export-preset]",
+          "label": "3. Export to use in another project"
+        },
+        {
+          "selector": "[data-ps-import-preset]",
+          "label": "4. Import into this project"
+        },
+        {
+          "selector": "[data-ps-load-preset]",
+          "label": "5. Preview before Apply grip / Save pose key"
+        }
+      ],
+      "region": "body"
     }
   ],
   "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z",
   "poseAuthoringCapturedAt": "2026-12-04T14:52:59.238Z",
   "poseLayersCapturedAt": "2026-12-04T22:07:18.589Z",
   "manualReachCapturedAt": "2026-12-05T00:14:09.887Z",
-  "bodyContactsCapturedAt": "2026-12-05T16:07:39.865Z"
+  "bodyContactsCapturedAt": "2026-12-05T16:07:39.865Z",
+  "correctionFilesCapturedAt": "2026-12-05T22:24:46.479Z"
 }
