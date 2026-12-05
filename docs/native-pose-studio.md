@@ -106,10 +106,35 @@ Communication, Head & attention, Gestures, Character poses or Reactions. See
 In **Edit Character Pose**, expand **Move a hand or foot**, select Left/Right hand
 or foot and click **Move limb at playhead**. Drag the world-axis arrows, or enter
 Target X/Y/Z in metres. Hands target their current palm grip point; feet target
-the ankle joint. The limb bends using its current bend plane, preserving bone
-lengths and its initial hand/foot orientation. Character and ancestor scale must be uniform. Joint correction limits still
-apply. A visible gap and warning identify a target outside reach or rotation
-bounds; move it closer or refine neighbouring joints with rotation rings.
+the ankle joint. Character and ancestor scale must be uniform.
+
+The arm now uses an anatomical elbow hinge (5-145 degrees flexion), with forearm twist
+separate from the elbow. By default, the hand follows the forearm instead of
+holding an awkward starting world orientation. The actual palm surface is targeted rather than the prop-support frame. The
+palm endpoint is solved directly, including its offset from the wrist. Bounded
+wrist flex can resolve close face/ear reaches without forcing extra shoulder
+rotation. Very close, unreachable targets
+are guided around the shoulder's minimum reach rather than flipping the arm.
+Small target drags retain a bounded, continuous shoulder/elbow turn.
+
+Expand **Natural limb movement** to adjust **Elbow / knee direction**. For a hand,
+**Keep hand orientation (within wrist limits)** optionally retains its starting
+world orientation, with bounded wrist movement (about 65 degrees) and forearm twist.
+The automatic alignment default is recommended for reaching the face. Knees use
+a forward-bending hinge, with maximum 145 degrees flexion, while feet retain their
+starting orientation. Timed foot plants keep their separate existing solver.
+
+**Move hand to same-side ear** sets a near-ear palm target for the chosen hand.
+This positions the limb; it does not shape the fingers into a phone or grasp,
+wrap the palm around the head, or create a persistent head attachment. Use the
+joint/finger tools for a particular hand shape and inspect from several angles.
+
+A lightweight torso envelope from the posed native body/outfit rejects blocked
+reaches and retains the previous safe pose. The visible target gap explains
+when the body or reach limit prevents placement. Move the target outward/front
+of the body before bringing it closer. This approximate authoring guard is not
+full skin/cloth collision, head/finger collision, whole-scene physics or an
+animation path planner. It checks the edited pose, not every interpolated frame.
 
 Click **Save pose key at playhead** to keep the result. This bakes additive joint
 rotations into the existing portable pose key, rather than creating a persistent
@@ -118,9 +143,13 @@ Timed ankle/foot holds are now available under Keep feet planted; see [foot plan
 arrows do not infer a grip shape or prevent skin/garment intersections.
 
 Switching the Joint field returns to rotation rings while keeping the preview's
-corrections. Switching limb/mode or moving the playhead discards an unsaved
+corrections. Switching limbs keeps unsaved joint corrections so both arms can be posed
+together. Switching to grip mode or moving the playhead discards an unsaved
 preview; save first. Cancel restores the saved animation. Unreachable previews
-never stretch bones or save automatically. Existing projects need no conversion.
+never stretch bones or save automatically. Existing saved pose keys retain their original angles; the improved solver is
+used when making a new reach edit. Local files save as v26 (limb corrections
+can exceed the former +/-90-degree storage bound); v1-v25 files remain readable. Keep an
+older copy for sites that have not yet been updated.
 
 ## Pose keys on the main timeline (local)
 
@@ -149,3 +178,41 @@ The [editable practice scene](../assets/studio3d/tutorials/pose-practice.stage3d
 contains Amaka/Tunde with neutral keys and a hand correction. Save your current
 work, open the downloaded file, select the 2-second diamond and try retiming,
 direct hand/foot edits, copying to Tunde and returning to neutral at 4 seconds.
+
+## Pose correction strength (local)
+
+The **Pose correction strength** section now controls the overall layer and six
+body regions, with enable/mute, Preview/Apply/Cancel and Reset. Each pose diamond's
+Clip Properties also has **Key strength (%)**. These scale the saved correction
+without deleting its joint angles. Joint/target editing shows the original
+full-strength correction; playback uses saved strengths. Foot plants remain
+independent and run afterward. See [the layer workflow](native-pose-layers.md)
+for fading, copy behaviour and v22 compatibility.
+
+
+Manual-reach regression: after build, run
+`node scripts/smoke/native3d.mjs --manual-reach-only`. This checks both rigs,
+both outfits/arms, transformed parenting, an ear-reaching drag trajectory,
+elbow hinge/continuity, fixed lengths, untouched unrelated joints/fingers,
+independent deformed-torso skin probes, blocked-target recovery and saved poses.
+The pole-direction approach follows standard [IK/pole target practice](https://docs.blender.org/manual/en/dev/animation/constraints/tracking/ik_solver.html).
+
+
+## Body contact presets and shoulder support (local)
+
+See [body contact presets](native-body-contacts.md) for the target catalogue,
+contact surfaces and timed reach/hold/return. Manual high reaches now use
+clavicle and shoulder-girdle elevation plus distributed upper-arm roll. These
+joints are also directly editable and follow the arm's layer-strength mask.
+Format v24 adds their portable corrections; recreate older distorted keys to
+use the improved solver.
+
+### Grouped contact movements (local)
+
+Applied body-contact movements have one **Body contacts** bar. Its move, resize
+and Delete controls keep pose and supporting body-position keys together. Use
+**Edit nearest pose key** in Clip Properties for joint changes. Generated diamonds
+stay hidden until **View & Range > Show contact pose keys (advanced)** is enabled;
+their strength and joint values remain editable, but independent timing and
+deletion require **Ungroup and keep keys**. Earlier independent keys are unchanged.
+See [body contact editing](native-body-contacts.md#edit-one-linked-clip).

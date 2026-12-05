@@ -1,3 +1,7 @@
+import {checkContactMotionClips} from './native3d-contact-motion-clips.mjs';
+import {checkBodyContacts} from './native3d-body-contacts.mjs';
+import {checkManualReach} from './native3d-manual-reach.mjs';
+import {checkPoseLayers} from './native3d-pose-layers.mjs';
 import {checkFootPlants} from './native3d-foot-plants.mjs';
 import {checkPoseAuthoring} from './native3d-pose-authoring.mjs';
 import {checkPresetUsability} from './native3d-preset-usability.mjs';
@@ -239,7 +243,11 @@ try {
     await runWorkspaceCheck(native,checkGestures);
     await runWorkspaceCheck(native,checkPoseStudio);
     await runWorkspaceCheck(native,checkPoseAuthoring);
+    await runWorkspaceCheck(native,checkManualReach);
+    await runWorkspaceCheck(native,checkContactMotionClips);assert.deepEqual(errors,[]);
+    await runWorkspaceCheck(native,checkBodyContacts);
     await runWorkspaceCheck(native,checkFootPlants);
+    await runWorkspaceCheck(native,checkPoseLayers);
     await runWorkspaceCheck(native,checkContactQuality);
     await runWorkspaceCheck(native,checkTableContact);
     await runWorkspaceCheck(native,checkCameraStudio);

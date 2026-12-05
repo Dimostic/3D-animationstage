@@ -1,11 +1,43 @@
 # Animation Stage 3D
 
+**Body contact timeline clips (local):** Applied reach/hold/return movements now
+appear as one **Body contacts** bar. Move, stretch or delete it to keep pose and
+body-position keys together. Clip Properties offers **Edit nearest pose key**
+and **Ungroup and keep keys**; generated diamonds stay hidden unless requested.
+Run `npm run test:contact-clips` for the grouped editing checks.
+
+**Body contact overhaul (local):** Grip & Pose Studio adds 20 hand targets
+(head/face, torso, waist, knees and ankles), plus reachable sole/toe contacts
+on the opposite leg. Preview a pose or a timed reach-hold-return, then Apply.
+Natural contact chooses an appropriate hand surface. Guided reaches keep the elbow
+on the intended side, fit actual palm/finger surfaces and check saved interpolation.
+Unsafe reaches are refused. High reaches share shoulder/collar movement and upper-arm
+twist; low hand reaches
+can lower/bend the body with supported feet. Low reaches save both pose and
+body-position keys. See [body contacts](docs/native-body-contacts.md) and the
+[detailed movement audit](docs/body-contact-audit.md). Run `npm run test:body-contacts`
+for the catalogue workflow and dense critical-motion checks.
+
+**Natural hand/foot targeting (local):** Move a hand or foot now uses elbow/knee
+hinges, automatic wrist alignment, stable bend direction and a lightweight torso
+clearance guard. Expand **Natural limb movement** for elbow/knee direction and
+optional hand orientation. **Move hand to same-side ear** prepares a reach; Save
+pose key keeps it. See [pose editing](docs/native-pose-studio.md).
+
+**Pose correction strength (local):** Grip & Pose Studio adds overall and body-part
+strength controls, an enable/mute switch and isolated Preview/Apply/Cancel.
+Each Pose keys diamond also has a Key strength percentage in Clip Properties,
+so corrections can fade without losing their original joint angles.
+Foot plants keep their own priority. See [pose layer controls](docs/native-pose-layers.md).
+Local saves now use v26 for linked body-contact clips and sampled pose interpolation; v1-v25 projects remain readable.
+Older live versions cannot open v26 files until explicitly updated.
+
 **Foot planting:** Grip & Pose Studio now offers **Keep feet planted**
 for left/right/both feet, timed holds, soft blending, enable/disable and deletion.
 Edit its Foot plants timeline bar to move or resize a hold. Anchors follow the
 parent group; unreachable movement reports a warning without stretching bones.
-See [foot planting](docs/native-foot-plants.md). Native project format is v21;
-v1-v20 projects still open, but older deployed apps cannot open v21 projects.
+See [foot planting](docs/native-foot-plants.md). Foot planting was introduced in format v21; current format and compatibility
+notes are above.
 
 **Manual animation refinement:** Grip & Pose Studio now includes
 **Edit Character Pose > Move a hand or foot** with draggable world-axis targets.
@@ -71,7 +103,7 @@ and an optional pause between chapters. Open
 The refreshed **Tutorials** library covers workspace/navigation, building scenes,
 characters and activity kits, grip/pose editing and mirroring, timeline/keys,
 camera animation, advanced contact, speech/captions and export. It includes a
-searchable lesson index, 70 actual app screenshots with highlighted controls,
+searchable lesson index, 75 actual app screenshots with highlighted controls,
 enlargeable step pictures, diagrams, an interactive mirroring example and the
 existing camera practice scene, without audio. Open **Tutorials** in the app.
 
@@ -83,7 +115,7 @@ Presets**, with editable character timeline bars. See
 **Grip & Pose Studio** adds fitted bottle/bag fingers, live hand/finger
 corrections, automatic field activation, copy/paste and left/right mirroring,
 joint rotation rings, additive pose keys and reusable project
-presets. Open **Editing Panels ? Grip & Pose Studio**. See
+presets. Open **Editing Panels > Grip & Pose Studio**. See
 [manual grip and pose editing](docs/native-pose-studio.md).
 
 **Simple Activity Kits** offers prepared bag, chair, box and bottle

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {createProject,createNode,validateProject} from '../../js/native3d/project.mjs';
+import {createProject,createNode,validateProject,VERSION} from '../../js/native3d/project.mjs';
 import {openWorkspaceTool} from './workspace-tools.mjs';
 import {groupObjects,ungroupObjects} from '../../js/native3d/grouping.mjs';
 export async function checkFootPlants(page){
  const original=await page.evaluate(()=>JSON.stringify(Native3D.project));
  try{for(const preset of ['amaka','tunde']){
   const p=createProject();p.duration=4;p.nodes=[createNode('character',{id:'plant-actor',preset,keys:[{time:0,position:[0,0,0],rotation:[0,0,0],scale:[1,1,1]},{time:2,position:[.03,0,0],rotation:[0,0,0],scale:[1,1,1]}]})];
-  const old=structuredClone(p);old.version=20;assert.equal(validateProject(old).version,21);
+  const old=structuredClone(p);old.version=20;assert.equal(validateProject(old).version,VERSION);
   await page.evaluate(async p=>{await Native3D.install(p,{reset:true});Native3D.select('plant-actor');},p);await openWorkspaceTool(page,'pose-studio');await page.locator('[data-fp-add]').evaluate(el=>el.closest('details').open=true);await page.fill('[data-fp-blend]','0');await page.click('[data-fp-add]');await page.waitForFunction(()=>Native3D.project.nodes[0].footPlants?.length===1);
   const metrics=await page.evaluate(async()=>{const w=Native3D.world;let error=0;for(const t of [.1,.5,1,1.8,.5]){w.seek(t);error=Math.max(error,...w.footPlantChecks.map(c=>c.error));}const data=JSON.stringify(Native3D.project);await Native3D.install(JSON.parse(data),{reset:true});Native3D.world.seek(1);const restored=Math.max(...Native3D.world.footPlantChecks.map(c=>c.error));const session=Native3D.world.movieSession({width:320,height:180,camera:'editor',quality:'draft'});let movie;try{session.render(1,document.createElement('canvas'),false);movie=Math.max(...Native3D.world.footPlantChecks.map(c=>c.error));}finally{session.restore();}Native3D.world.seek(2);return {error,restored,movie,released:Native3D.world.footPlantChecks.length};});assert.ok(metrics.error<.015,JSON.stringify(metrics));assert.ok(metrics.restored<.015);assert.ok(metrics.movie<.015);assert.equal(metrics.released,0);
   const saved=await page.evaluate(()=>Native3D.project);validateProject(saved);const bad=structuredClone(saved);bad.nodes[0].footPlants.push({...bad.nodes[0].footPlants[0],id:'overlap'});assert.throws(()=>validateProject(bad),/overlap/);

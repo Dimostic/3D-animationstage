@@ -873,8 +873,135 @@
         }
       ],
       "region": "body"
+    },
+    {
+      "id": "pose-layer-controls",
+      "file": "pose-layer-controls.png",
+      "caption": "Blend the pose correction layer",
+      "targets": [
+        {
+          "selector": "[data-pose-layer=strength]",
+          "label": "1. Overall pose strength"
+        },
+        {
+          "selector": "[data-pl-regions]",
+          "label": "2. Optional body-part strengths"
+        },
+        {
+          "selector": "[data-pl-preview]",
+          "label": "3. Preview, then Apply or Cancel"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "pose-key-strength",
+      "file": "pose-key-strength.png",
+      "caption": "Keep joint angles and fade their influence",
+      "targets": [
+        {
+          "selector": ".clip-editor [name=strength]",
+          "label": "1. Set strength for this key"
+        },
+        {
+          "selector": ".clip-editor button[type=submit]",
+          "label": "2. Save time and strength"
+        },
+        {
+          "selector": "[data-pose-layer-open]",
+          "label": "3. Open character layer controls"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "pose-natural-reach",
+      "file": "pose-natural-reach.png",
+      "caption": "Natural limb movement and the same-side ear target",
+      "targets": [
+        {
+          "selector": "[data-ps-swivel]",
+          "label": "1. Adjust elbow direction"
+        },
+        {
+          "selector": "[data-ps-keep-hand]",
+          "label": "2. Optional fixed hand orientation"
+        },
+        {
+          "selector": "[data-ps-touch-ear]",
+          "label": "3. Prepare an ear reach"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "body-contact-presets",
+      "file": "body-contact-presets.png",
+      "caption": "Body targets, contact surfaces and reversible preview",
+      "targets": [
+        {
+          "selector": "[data-bc-target]",
+          "label": "1. Choose the body target"
+        },
+        {
+          "selector": "[data-bc-feature]",
+          "label": "2. Choose the contact surface"
+        },
+        {
+          "selector": "[data-bc-preview-pose]",
+          "label": "3. Preview; then Apply pose"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "body-contact-low-reach",
+      "file": "body-contact-low-reach.png",
+      "caption": "Supported low reach and editable movement timing",
+      "targets": [
+        {
+          "selector": "[data-bc-bend]",
+          "label": "1. Enable supported body bending"
+        },
+        {
+          "selector": "[data-bc-reach]",
+          "label": "2. Set reach, hold and return"
+        },
+        {
+          "selector": "[data-bc-apply-movement]",
+          "label": "3. Apply one linked movement"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "body-contact-timeline",
+      "file": "body-contact-timeline.png",
+      "caption": "One contact bar controls pose and body-position timing",
+      "targets": [
+        {
+          "selector": "[data-clip-kind=contact]",
+          "label": "1. Move or stretch the whole contact"
+        },
+        {
+          "selector": ".timeline-clip-form [name=duration]",
+          "label": "2. Start / Length keep both tracks together"
+        },
+        {
+          "selector": "[data-contact-edit-pose]",
+          "label": "3. Edit the nearest saved pose"
+        },
+        {
+          "selector": "[data-contact-ungroup]",
+          "label": "4. Advanced: release keys without changing playback"
+        }
+      ],
+      "region": "body"
     }
   ],
   "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z",
-  "poseAuthoringCapturedAt": "2026-12-04T14:52:59.238Z"
+  "poseAuthoringCapturedAt": "2026-12-04T14:52:59.238Z",
+  "poseLayersCapturedAt": "2026-12-04T22:07:18.589Z",
+  "manualReachCapturedAt": "2026-12-05T00:14:09.887Z",
+  "bodyContactsCapturedAt": "2026-12-05T15:04:18.951Z"
 }

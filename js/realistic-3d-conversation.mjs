@@ -53,8 +53,8 @@ export function poseConversationArm(arm,pose,weight){
  weight=MathUtils.clamp(weight,0,1);if(weight<1e-8)return;
  const {shoulder,elbow,wrist,twist}=arm,side=arm.side==='L'?1:-1;
  const bones=[shoulder,elbow,wrist,...(twist?[twist]:[])],original=bones.map(b=>b.quaternion.clone());
- const abduct=rad(pose.abduction),pitch=rad(pose.pitch),flex=rad(pose.flexion),U=new Vector3(side*Math.sin(abduct)*Math.cos(pitch),-Math.cos(abduct)*Math.cos(pitch),Math.sin(pitch));
- const bendBase=new Vector3(side*(.04-(pose.inward??0)),0,1),bend=bendBase.clone().addScaledVector(U,-bendBase.dot(U)).normalize(),L=U.clone().multiplyScalar(Math.cos(flex)).addScaledVector(bend,Math.sin(flex));
+ const abduct=rad(pose.abduction),pitch=rad(pose.pitch),flex=rad(pose.flexion),U=pose.upperDirection?new Vector3(...pose.upperDirection).normalize():new Vector3(side*Math.sin(abduct)*Math.cos(pitch),-Math.cos(abduct)*Math.cos(pitch),Math.sin(pitch));
+ const bendBase=pose.bend?new Vector3(...pose.bend):new Vector3(side*(.04-(pose.inward??0)),0,1),bend=bendBase.clone().addScaledVector(U,-bendBase.dot(U)).normalize(),L=U.clone().multiplyScalar(Math.cos(flex)).addScaledVector(bend,Math.sin(flex));
  const upper=arm.upper.clone().normalize(),lower=arm.lower.clone().normalize(),hinge=lower.clone().cross(new Vector3(0,0,1)).normalize(),bind=Math.atan2(hinge.dot(upper.clone().cross(lower)),upper.dot(lower));
  elbow.quaternion.setFromAxisAngle(hinge,flex-bind);
  shoulder.quaternion.copy(basis(U,L).multiply(basis(upper,lower.clone().applyQuaternion(elbow.quaternion)).invert()));

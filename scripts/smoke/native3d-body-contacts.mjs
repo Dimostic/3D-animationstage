@@ -1,0 +1,56 @@
+import {Bone,Vector3,Quaternion} from 'three';
+import {distributeManualArmTwist} from '../../js/realistic-3d-manual-reach.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createProject,createNode,validateProject} from '../../js/native3d/project.mjs';
+import {bodyContactOptions} from '../../js/native3d/body-contact-presets.mjs';
+import {openWorkspaceTool} from './workspace-tools.mjs';
+export async function checkBodyContacts(page){
+ await import('./body-contact-geometry.mjs');
+ fs.mkdirSync('tmp',{recursive:true});const shoulder=new Bone(),upperTwist=new Bone();shoulder.add(upperTwist);upperTwist.position.set(1,0,0);const originalRoll=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),Math.PI/3);shoulder.quaternion.copy(originalRoll);distributeManualArmTwist({shoulder,upperTwist,upper:new Vector3(1,0,0)});assert.ok(shoulder.quaternion.angleTo(new Quaternion())<Math.PI/8);assert.ok(upperTwist.getWorldQuaternion(new Quaternion()).angleTo(originalRoll)<1e-6);assert.throws(()=>bodyContactOptions({reach:NaN},10));assert.throws(()=>bodyContactOptions({limb:'left-foot',feature:'palm'},10));
+ const original=await page.evaluate(()=>JSON.stringify(Native3D.project)),q=s=>page.locator('#body-contact-presets '+s),results=[];
+ const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-bc-preview-pose]').disabled&&document.querySelector('#loading').hidden);
+ async function open(){await openWorkspaceTool(page,'pose-studio');await page.locator('#body-contact-presets').evaluate(el=>el.open=true);}
+ async function preview(target){await q('[data-bc-target]').selectOption(target);await q('[data-bc-preview-pose]').click();await ready();return q('[data-bc-status]').textContent();}
+ try{
+  for(const rig of ['amaka','tunde'])for(const outfit of [0,1]){
+   const p=createProject();p.nodes=[createNode('group',{id:'parent',position:[.3,0,-.2],rotation:[0,.6,0],scale:[1.1,1.1,1.1]}),createNode('character',{id:'contact-actor',preset:rig,outfit,parent:'parent'}),createNode('light',{position:[-3,4,4]})];
+   await page.evaluate(async p=>{await Native3D.install(p,{reset:true});Native3D.select('contact-actor');Native3D.world.frameSelection();},p);await open();await q('[data-bc-limb]').selectOption(rig==='amaka'?'right-hand':'left-hand');
+   const saved=await page.evaluate(()=>JSON.stringify(Native3D.project)),feet=await page.evaluate(()=>{const e=Native3D.world.entries.get('contact-actor');return ['L','R'].map(s=>e.actor.bone('foot_'+s).getWorldPosition(e.root.position.clone()).toArray());});
+   const targets=await q('[data-bc-target] option').evaluateAll(els=>els.map(el=>el.value));
+   for(const target of targets){
+    await q('[data-bc-limb]').selectOption(target.startsWith('left-')?'left-hand':'right-hand');const status=await preview(target);assert.match(status,/Preview only/,rig+'/'+outfit+'/'+target+': '+status);
+    const data=await page.evaluate(()=>{const w=Native3D.world,e=w.entries.get('contact-actor'),V=e.root.position.clone(),rows=[];for(const side of ['L','R']){const b=e.actor.bone('upperarm01_'+side),axis=e.actor.bone('upperarm02_'+side).position.clone().add(e.actor.bone('lowerarm01_'+side).position).normalize(),q=b.quaternion;rows.push(Math.abs(2*Math.atan2(axis.dot(V.clone().set(q.x,q.y,q.z)),q.w)));}return {joints:w.poseDraft.joints,roll:rows,feet:['L','R'].map(s=>e.actor.bone('foot_'+s).getWorldPosition(V.clone()).toArray()),position:e.root.position.toArray(),time:w.time};});
+    assert.ok(data.roll.every(v=>v<Math.PI/2),rig+'/'+target+' concentrated shoulder roll');if(target===(rig==='amaka'?'right-ear':'left-ear')){const suffix=target.startsWith('left-')?'L':'R';assert.ok(Math.hypot(...data.joints['clavicle_'+suffix])>.05,'Missing collar participation');assert.ok(Math.hypot(...data.joints['shoulder01_'+suffix])>.05,'Missing shoulder-girdle participation');}assert.ok(Object.values(data.joints).flat().every(Number.isFinite));
+    if(/knee|ankle/.test(target))for(let f=0;f<2;f++)assert.ok(Math.hypot(...data.feet[f].map((v,i)=>v-feet[f][i]))<.006,rig+'/'+target+' planted foot drift');
+    assert.equal(await page.evaluate(()=>JSON.stringify(Native3D.project)),saved,'Preview mutated saved project');
+   }
+   await q('[data-bc-cancel]').click();assert.equal(await page.evaluate(()=>Native3D.world.poseDraft),null);assert.equal(await page.evaluate(()=>Native3D.world.bodyContactRootDraft),null);
+   await q('[data-bc-limb]').selectOption('right-hand');for(const [feature,target]of [['fingertip','nose'],['back','forehead'],['knuckles','chest']]){await q('[data-bc-feature]').selectOption(feature);const status=await preview(target);assert.match(status,/Preview only|No changes were applied/);}
+   await q('[data-bc-limb]').selectOption('left-foot');for(const feature of ['sole','toes']){await q('[data-bc-feature]').selectOption(feature);for(const target of ['opposite-ankle','opposite-shin'])assert.match(await preview(target),/Preview only/,rig+'/'+feature+'/'+target);}
+   assert.match(await preview('opposite-knee'),/Link.*chair/);
+   await q('[data-bc-cancel]').click();results.push({rig,outfit,handTargets:targets.length,footTargets:4});
+  }
+  const unseated=await page.evaluate(()=>JSON.stringify(Native3D.project)),seated=JSON.parse(unseated);seated.nodes.push(createNode('chair',{id:'contact-chair',parent:'parent'}));seated.nodes.find(n=>n.id==='contact-actor').seat={chairId:'contact-chair',start:0,sitDuration:.2,standAt:null,standDuration:.5};
+  await page.evaluate(async p=>{await Native3D.install(p,{reset:true});Native3D.select('contact-actor');Native3D.world.seek(1);},seated);await open();await q('[data-bc-limb]').selectOption('right-foot');assert.match(await preview('opposite-knee'),/Preview only/,'Seated foot/knee target');await q('[data-bc-cancel]').click();
+  await page.evaluate(async p=>{await Native3D.install(JSON.parse(p),{reset:true});Native3D.select('contact-actor');},unseated);await open();
+  // Timed low reaching saves BOTH the authored body-position path and joints.
+  await q('[data-bc-limb]').selectOption('right-hand');await q('[data-bc-target]').selectOption('right-knee');await q('[data-bc-preview-movement]').evaluate(el=>el.closest('details').open=true);
+  for(const [name,value]of [['start','0'],['reach','.5'],['hold','.5'],['return','.5']])await q('[data-bc-'+name+']').fill(value);
+  // Cancellation during preparation must not erase a newly opened joint edit.
+  await page.evaluate(()=>{document.querySelector('[data-bc-preview-movement]').click();document.querySelector('[data-bc-cancel]').click();document.querySelector('[data-ps-pose]').click();});await ready();assert.ok(await page.evaluate(()=>Native3D.world.poseDraft?.actorId==='contact-actor'));assert.equal(await page.evaluate(()=>Native3D.world.bodyContactRootDraft),null);await page.locator('[data-ps-cancel]').click();
+  // Cancel during interpolation checking, then immediately start another edit.
+  // The old asynchronous builder must never overwrite that new draft.
+  await page.evaluate(()=>{const output=document.querySelector('[data-bc-status]'),observer=new MutationObserver(()=>{if(!output.textContent.startsWith('Checking movement'))return;observer.disconnect();document.querySelector('[data-bc-cancel]').click();document.querySelector('[data-ps-pose]').click();});observer.observe(output,{childList:true,subtree:true,characterData:true});document.querySelector('[data-bc-preview-movement]').click();});await ready();assert.ok(await page.evaluate(()=>Native3D.world.poseDraft?.actorId==='contact-actor'),'Late cancellation erased the new pose draft');await page.locator('[data-ps-cancel]').click();
+  const before=await page.evaluate(()=>JSON.stringify(Native3D.project));await q('[data-bc-preview-movement]').click();await ready();assert.match(await q('[data-bc-status]').textContent(),/Preview only/);await page.waitForFunction(()=>Native3D.world.time>.25);await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>Native3D.world.poseEditing),false);assert.equal(await page.evaluate(()=>Native3D.world.bodyContactRootDraft),null);assert.equal(await page.evaluate(()=>JSON.stringify(Native3D.project)),before);
+  await q('[data-bc-apply-movement]').click();await ready();assert.match(await q('[data-bc-status]').textContent(),/Movement saved/);
+  const scene=await page.evaluate(()=>Native3D.project);validateProject(scene);const node=scene.nodes.find(n=>n.id==='contact-actor');assert.ok(node.keys.length>8&&node.poseKeys.length>8);assert.ok(node.poseKeys.every(k=>k.easing==='linear'),'Generated movement lost its sampling mode');assert.equal(node.poseKeys[0].time,0);assert.equal(node.poseKeys.at(-1).time,1.5);
+  const sample=await page.evaluate(async()=>{const w=Native3D.world,e=w.entries.get('contact-actor'),V=w.camera.position.clone(),snapshot=()=>[e.root.position.toArray(),...['foot_L','foot_R','wrist_R'].map(n=>e.actor.bone(n).getWorldPosition(V.clone()).toArray())].flat();w.seek(0);const anchors=['L','R'].map(s=>e.actor.bone('foot_'+s).getWorldPosition(V.clone()));let drift=0;for(const t of [.07,.21,.39,.56,.83,1.04,1.27,1.43,1.5]){w.seek(t);for(const [i,s]of ['L','R'].entries())drift=Math.max(drift,e.actor.bone('foot_'+s).getWorldPosition(V.clone()).distanceTo(anchors[i]));}w.seek(.5);const ref=snapshot();w.seek(1.5);const returned=snapshot();w.seek(.5);const reverse=snapshot();const session=w.movieSession({width:320,height:180,camera:'editor',quality:'draft'});let movie;try{session.render(.5,document.createElement('canvas'),false);movie=snapshot();}finally{session.restore();}return {ref,returned,reverse,movie,drift};});
+  assert.ok(sample.drift<.012,'Intermediate supporting-foot drift: '+sample.drift);
+  for(const name of ['reverse','movie'])sample[name].forEach((v,i)=>assert.ok(Math.abs(v-sample.ref[i])<1e-6,name+' pose/root disagreement'));
+  await q('[data-bc-apply-movement]').click();await ready();assert.match(await q('[data-bc-status]').textContent(),/stationary|keys occupy|transform keys/);await page.click('#undo');await page.waitForFunction(()=>document.querySelector('#loading').hidden);const undone=await page.evaluate(()=>structuredClone(Native3D.project)),expected=JSON.parse(before);delete undone.view;delete expected.view;assert.deepEqual(undone,expected,'Undo did not restore both key sets');
+  // Saved static contact and portable shoulder corrections.
+  await open();await q('[data-bc-target]').selectOption('right-ear');await q('[data-bc-apply-pose]').click();await ready();assert.match(await q('[data-bc-status]').textContent(),/pose saved/);const portable=await page.evaluate(()=>JSON.stringify(Native3D.project));validateProject(JSON.parse(portable));await page.evaluate(async p=>{await Native3D.install(Native3D.validateProject(JSON.parse(p)),{reset:true});Native3D.select('contact-actor');},portable);await open();await page.screenshot({path:'tmp/body-contact-presets.png'});
+  console.log('PASS Body contact presets: every hand target on both rigs/outfits, isolated surface-contact previews, shoulder roll bounds, supported low reaches, sole/toe contacts and seated gate, timed preview/Escape, pose+root key saving, conflict protection, Undo, portable joints, reverse/movie agreement',results);
+ }finally{await page.evaluate(async p=>Native3D.install(JSON.parse(p),{reset:true}),original);}
+}

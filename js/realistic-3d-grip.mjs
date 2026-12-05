@@ -82,6 +82,12 @@ export function signContactPoint(state,arm,outfit,feature){
  const knuckles=[arm.index,arm.middle,arm.pinky].map(b=>arm.wrist.worldToLocal(b.getWorldPosition(new Vector3()))),center=knuckles.reduce((a,b)=>a.add(b),new Vector3()).multiplyScalar(.55/3),length=Math.max(...knuckles.map(p=>p.dot(y))),width=knuckles[0].distanceTo(knuckles[2]);
  const central=points.filter(p=>p.dot(y)>length*.25&&p.dot(y)<length*.8&&Math.abs(p.clone().sub(center).dot(x))<width*.3);
  const samples=central.length?central:points;if(!samples.length)throw Error('Palm skin surface is unavailable');
+ if(feature==='palm-surface'||feature==='back-surface'){
+  const depths=samples.map(p=>p.dot(z)),depth=feature==='back-surface'?Math.min(...depths):Math.max(...depths),desired=center.clone().addScaledVector(z,depth-center.dot(z));
+  const face=samples.filter(p=>Math.abs(p.dot(z)-depth)<Math.max(.025,width*.12));let nearest=face[0]||samples[0],distance=Infinity;
+  for(const p of face.length?face:samples){const d=p.distanceToSquared(desired);if(d<distance){distance=d;nearest=p;}}
+  return nearest.clone();
+ }
  const depth=Math.max(...samples.map(p=>p.dot(z)));center.addScaledVector(z,depth-center.dot(z));
  return center;
 }

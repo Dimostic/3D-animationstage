@@ -10,7 +10,7 @@ export function copyTimelineClip(p,ref){
  return {kind:ref.kind,clip:structuredClone(clip),asset:ref.kind==='speech'?structuredClone(p.assets[clip.assetId]):null};
 }
 export function pasteTimelineClip(p,data,start,actorId){
- if(data?.kind==='pose'){const actor=p.nodes.find(n=>n.id===actorId),key=putPoseKey(actor,start,data.clip.joints,p.duration);return {kind:'pose',actorId:actor.id,id:String(key.time)};}
+ if(data?.kind==='pose'){const actor=p.nodes.find(n=>n.id===actorId),key=putPoseKey(actor,start,data.clip.joints,p.duration,{strength:data.clip.strength,easing:data.clip.easing});return {kind:'pose',actorId:actor.id,id:String(key.time)};}
  if(!data)throw Error('Copy a timeline clip first');const c=structuredClone(data.clip),duration=end(c)-c.start;
  if(!Number.isFinite(start)||start<0||start+duration>600)throw Error('Paste must fit within 0–600 seconds');
  c.id=crypto.randomUUID();c.start=start;let list,ref={kind:data.kind,id:c.id};

@@ -60,3 +60,27 @@ in an isolated browser context and appends its two entries to the manifest.
 Normal tests/deployments validate these images rather than regenerate them.
 Run supplements again after a complete capture that replaces the base manifest.
 Review the screenshots for readable controls and keep labels outside the buttons.
+
+## Pose strength supplement
+
+After a build, with the loopback server running, use
+`node scripts/capture-pose-layer-tutorials.mjs` to capture the real overall/body-part
+controls and per-key strength form. It adds two annotated images to the manifest.
+Normal tests and deployments validate the pictures rather than regenerate them.
+Run supplements again after a full base capture that replaces the manifest.
+
+## Natural limb reach supplement
+
+After building, with the loopback server running, use
+`node scripts/capture-manual-reach-tutorial.mjs` for the elbow/knee direction,
+optional hand orientation and near-ear target controls. It adds one actual-app
+image to the manifest (73 total with the earlier supplements).
+
+## Body contact supplement
+
+After building with the loopback server running, use
+`node scripts/capture-body-contact-tutorials.mjs` for three real app pictures of
+contact selection, shoulder-supported ear reaching, supported low-reaching
+timing and linked Body contacts timeline editing. The last image highlights
+Start/Length, Edit nearest pose key and Ungroup. With earlier supplements the
+manifest contains 76 pictures.

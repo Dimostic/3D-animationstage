@@ -32,8 +32,8 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
 | Draw and refine paths/shapes | Implemented as planar mesh drawing | Keep distinct from volumetric mesh editing |
 | Animate object transforms and paths | Implemented; Dope Sheet and Graph Editor | Independent channel timing/tangents remain future work |
 | Apply character movements and activity kits | Implemented for Amaka/Tunde | Visually approved motions across standing/seated, outfits and proportions |
-| Manually correct joints and grips | Implemented; pose keys, mirroring and corrections | Native hand/foot target editing added locally; timed foot plants added locally; automatic whole-body balance still planned |
-| Edit pose timing directly | Local pose-key timeline lanes | Drag, precise time, copy/paste, neutral return, Delete/Undo and lock checks |
+| Manually correct joints and grips | Implemented; pose keys, mirroring and corrections | Local hand/foot targeting uses shoulder support, anatomical hinges and skin clearance; body-contact presets and supported low reaches added locally; whole-body balance remains planned |
+| Edit pose timing directly | Pose-key timeline lanes with local key-strength controls | Drag, precise time, copy/paste, neutral return, Delete/Undo and lock checks |
 | Speech, lip sync, gestures and captions | Implemented; locally generated/imported audio | Acoustic rhythm is heuristic; semantic word-aligned gestures are not implemented |
 | Camera shots, transitions and preview | Implemented | Continue checking stage/new-window/movie agreement |
 | Reusable props and scenes | Portable custom-prop files implemented | Searchable project-independent asset library |
@@ -50,8 +50,11 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
 
 1. **Animation reliability and manual refinement.** Visible pose-key tracks and
    draggable hand/foot targets are the first delivered increment. Timed parent-space foot planting is now implemented locally with blending and
-   reach warnings. Continue with broader contact constraints, explicit animation-layer influence
-   and unified skeletal key editing. Current targets save bounded joint rotations;
+   reach warnings. Pose-correction layer influence is now implemented locally: overall/body-part
+   strength, mute, reversible previews and per-key strength. Grouped body-contact
+   clips now keep pose/body-position timing and deletion together, with optional
+   ungrouping for advanced edits. Continue with broader
+   contact constraints and unified skeletal key editing. Current targets save bounded joint rotations;
    they are not persistent IK locks and do not automatically balance a body.
 2. **Character and asset pipeline.** Standard skeleton roles, per-character rest
    data, retargeting, facial maps, clothing checks and performance budgets. Review

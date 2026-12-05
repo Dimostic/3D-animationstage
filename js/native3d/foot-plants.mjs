@@ -1,6 +1,6 @@
 import {Vector3,Quaternion,Euler} from 'three';
 import {solvePoseTarget} from './pose-targets.mjs';
-import {samplePose} from './pose-data.mjs';
+import {sampleWeightedPose} from './pose-data.mjs';
 const finite=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
 export function validateFootPlants(p){
  for(const n of p.nodes)if(n.footPlants!==undefined){
@@ -20,7 +20,7 @@ export function captureFeet(entry,choice='both'){
 export function applyFootPlants(w){
  w.footPlantChecks=[];
  for(const e of w.entries.values())if(e.actor&&w.poseDraft?.actorId!==e.node.id){
-  let joints=samplePose(e.node.poseKeys,w.time);
+  const settings=w.poseLayerDraft?.actorId===e.node.id?w.poseLayerDraft.settings:e.node.poseLayer;let joints=sampleWeightedPose(e.node,w.time,settings);
   for(const c of e.node.footPlants||[]){if(!c.enabled||w.time<c.start||w.time>=c.start+c.duration)continue;const ramp=c.blend?Math.min(1,(w.time-c.start)/c.blend,(c.start+c.duration-w.time)/c.blend):1,weight=ramp*ramp*(3-2*ramp);
    for(const [side,a]of Object.entries(c.feet)){
     const target=e.root.parent.localToWorld(new Vector3(...a.position)),rotation=e.root.parent.getWorldQuaternion(new Quaternion()).multiply(new Quaternion(...a.rotation));

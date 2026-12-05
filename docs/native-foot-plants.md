@@ -34,7 +34,7 @@ feet through a long walk, jump or chair transition. Short stationary gestures
 and modest body adjustments are suitable first cases. Moving platforms require
 putting the actor and relevant scene content in the same parent group.
 
-Format v21 saves `footPlants` on native characters. Old v1-v20 projects upgrade
+Introduced in format v21, `footPlants` is saved on native characters. Old v1-v20 projects upgrade
 without adding plants. Older apps reject v21 rather than silently losing them.
 Local/new-window playback, reverse scrubbing and movie frames use the same solver.
 Sites still running v20 must be updated before opening v21 projects; keep a copy
@@ -44,3 +44,7 @@ Validation: build, then `node scripts/smoke/native3d.mjs --foot-plants-only`.
 Covers both rigs, actual ankle retention through root movement, release, disabled
 holds, overlap rejection, unreachable bounds, timeline timing/Undo, grouping,
 save/reopen and movie consistency. Manual target/pose regressions remain separate.
+
+Pose correction strength (v22, local) can mute or reduce manual leg corrections.
+The plant solver reads those weighted corrections and still runs afterward; mute
+or disable the plant separately if it should yield control to the animation.

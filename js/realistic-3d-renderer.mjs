@@ -1,4 +1,5 @@
 import {poseConversationArm,poseConversationHand} from './realistic-3d-conversation.mjs';
+import {solveManualArm,limitManualArmStep,distributeManualArmTwist} from './realistic-3d-manual-reach.mjs';
 import {solveContactArm,neededContactDrop} from './realistic-3d-contact.mjs';
 import { ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, DirectionalLight, Group, HemisphereLight, MathUtils, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera, Quaternion, Scene, TextureLoader, Vector3, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -123,7 +124,7 @@ function createInstance(template) {
     const actor = new Group();
     actor.add(root);
     const arms = ['L', 'R'].map(side => ({ side,
-        shoulder: nodes.get(`upperarm01_${side}`), elbow: nodes.get(`lowerarm01_${side}`), twist: nodes.get(`lowerarm02_${side}`),
+        upperTwist:nodes.get(`upperarm02_${side}`), shoulder: nodes.get(`upperarm01_${side}`), elbow: nodes.get(`lowerarm01_${side}`), twist: nodes.get(`lowerarm02_${side}`),
         wrist: nodes.get(`wrist_${side}`), middle: nodes.get(`finger3-1_${side}`),
         index: nodes.get(`finger2-1_${side}`), pinky: nodes.get(`finger5-1_${side}`),
         fingers: Array.from({ length: 5 }, (_, i) => [1, 2, 3].map(j => nodes.get(`finger${i + 1}-${j}_${side}`))) }));
@@ -1018,6 +1019,53 @@ export async function createWorldActor(id) {
             group.updateWorldMatrix(true,true);
             const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
             if(!arm.nativeFrame)prepareHandSurface(state,arm,'partial',object.realistic3D.outfit||0,pinchPaper,.05,0,true);const frame=measuredGrip(arm),contact=paperContact(arm);return {...frame,index:contact.index,thumb:contact.thumb,distance:contact.index.distanceTo(contact.thumb)};
+        },
+        manualContactPoint(hand,feature='palm'){
+            this.grip(hand);const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
+            if(feature==='fingertip')return arm.fingers[1][2].localToWorld(arm.fingers[1][2].position.clone().multiplyScalar(.65));
+            if(feature==='knuckles')return arm.index.getWorldPosition(new Vector3());
+            const point=signContactPoint(state,arm,object.realistic3D.outfit||0,'palm');if(feature==='back')point.addScaledVector(arm.nativeFrame.normal,-.02/arm.wrist.getWorldScale(new Vector3()).x);return arm.wrist.localToWorld(point);
+        },
+        manualPalmPoint(hand){return this.manualContactPoint(hand);},
+        bodyContactPoint(hand,feature='palm'){if(feature==='fingertip'||feature==='knuckles')return this.manualContactPoint(hand,feature);this.grip(hand);const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));return arm.wrist.localToWorld(signContactPoint(state,arm,object.realistic3D.outfit||0,feature==='back'?'back-surface':'palm-surface'));},
+        // Read-only manual IK query. Reuse the native anatomical hinge/twist
+        // model, returning a pose without leaving contacts or fingers modified.
+        manualArmPose(hand,target,{pole,keepOrientation=false,previous=null,maxTurn=Math.PI,contact=null,inspect=null}={}){
+            const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));
+            this.grip(hand);
+            const collar=state.nodes.get('clavicle_'+arm.side),shoulderGirdle=arm.shoulder.parent;
+            const bones=[collar,shoulderGirdle,arm.shoulder,arm.upperTwist,arm.elbow,...(arm.twist?[arm.twist]:[]),arm.wrist,...(contact?arm.fingers.flat():[])],before=bones.map(b=>b.quaternion.clone()),frame=arm.nativeFrame,solved=arm.contactSolvedWrist,oldContact=arm.contactState;
+            const rotation=arm.wrist.getWorldQuaternion(new Quaternion()),normal=keepOrientation?frame.normal.clone().applyQuaternion(rotation):null,direction=keepOrientation?new Vector3(0,1,0).applyQuaternion(frame.rotation).applyQuaternion(rotation):null;
+            arm.nativeFrame={...frame,style:'palm',point:signContactPoint(state,arm,object.realistic3D.outfit||0,'palm')};
+            try{
+                if(contact){
+                    this.gestureHand(hand,contact.shape||'rest',contact.strength??1);
+                    const point=contact.feature==='fingertip'?arm.wrist.worldToLocal(arm.fingers[1][2].localToWorld(arm.fingers[1][2].position.clone().multiplyScalar(.65))):contact.feature==='knuckles'?arm.wrist.worldToLocal(arm.index.getWorldPosition(new Vector3())):signContactPoint(state,arm,object.realistic3D.outfit||0,'palm');
+                    if(contact.mechanics&&(contact.feature==='palm'||contact.feature==='back'))point.copy(signContactPoint(state,arm,object.realistic3D.outfit||0,contact.feature==='back'?'back-surface':'palm-surface'));else if(contact.feature==='back')point.addScaledVector(frame.normal,-.02/arm.wrist.getWorldScale(new Vector3()).x);
+                    arm.nativeFrame.point=point;
+                }
+                const relative=target.clone().sub(arm.shoulder.getWorldPosition(new Vector3())).applyQuaternion((group.parent||group).getWorldQuaternion(new Quaternion()).invert()),lift=Math.max(0,Math.min(1,(relative.y+.02)/.24)),sign=arm.side==='L'?1:-1;
+                // Share high reaches with the collar and shoulder girdle. A
+                // fixed shoulder with all rotation at the humerus folds sleeves.
+                collar.quaternion.copy(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),sign*(contact?.mechanics?contact.mechanics.collar*Math.PI/180:lift*Math.PI/18)));
+                shoulderGirdle.quaternion.copy(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),sign*(contact?.mechanics?contact.mechanics.girdle*Math.PI/180:lift*Math.PI/12)));
+                arm.upperTwist.quaternion.identity();group.updateWorldMatrix(true,true);
+                const result=keepOrientation||contact&&!contact.free?solveContactArm(arm,target,contact?.normal||normal,group.parent||group,1,null,contact?.direction||direction,{pole,wristLimit:contact?.mechanics?.wristLimit??Math.PI*.36,linearRoll:!!contact?.mechanics}):solveManualArm(arm,target,pole,new Vector3(arm.side==='L'?.5:-.5,0,1).normalize().applyQuaternion((group.parent||group).getWorldQuaternion(new Quaternion())));
+                // A tiny target drag near the shoulder must not flip the upper arm.
+                // Large explicit moves remain immediate; small drags retain a
+                // bounded continuous shoulder turn and report any endpoint gap.
+                const hinge=limitManualArmStep(arm,previous,maxTurn);distributeManualArmTwist(arm);
+                group.updateWorldMatrix(true,true);result.error=arm.wrist.localToWorld(arm.nativeFrame.point.clone()).distanceTo(target);
+                const qa=arm.shoulder.quaternion,projection=new Vector3(qa.x,qa.y,qa.z).dot(arm.upper);let shoulderTwist=2*Math.atan2(projection,qa.w);shoulderTwist=Math.atan2(Math.sin(shoulderTwist),Math.cos(shoulderTwist));
+                const full=arm.shoulder.quaternion.clone().multiply(arm.upperTwist.quaternion),restUpper=arm.upper.clone().applyQuaternion(before[2]),currentUpper=arm.upper.clone().applyQuaternion(full),transport=new Quaternion().setFromUnitVectors(restUpper.normalize(),currentUpper.normalize()).multiply(before[2]),axial=transport.invert().multiply(full),rawRoll=2*Math.atan2(new Vector3(axial.x,axial.y,axial.z).dot(arm.upper),axial.w),humeralTwist=Math.atan2(Math.sin(rawRoll),Math.cos(rawRoll));
+                const answer={...result,shoulderTwist,humeralTwist,requestedNormal:contact?.normal,hinge:hinge.toArray(),flex:arm.contactState.flex,roll:arm.contactState.roll,wristAngle:(arm.contactRestWrist||before.at(-1)).angleTo(arm.wrist.quaternion),rotations:Object.fromEntries(bones.map(b=>[b.name,b.quaternion.toArray()])),points:{shoulder:arm.shoulder.getWorldPosition(new Vector3()).toArray(),elbow:arm.elbow.getWorldPosition(new Vector3()).toArray(),wrist:arm.wrist.getWorldPosition(new Vector3()).toArray(),hand:arm.wrist.localToWorld(arm.nativeFrame.point.clone()).toArray()}};
+                if(inspect)answer.inspection=inspect(answer.points,answer);return answer;
+            }finally{bones.forEach((b,i)=>b.quaternion.copy(before[i]));arm.nativeFrame=frame;arm.contactSolvedWrist=solved;arm.contactState=oldContact;group.updateWorldMatrix(true,true);}
+        },
+        contactReadyArm(hand,pose){
+            const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R')),bones=[arm.shoulder,arm.upperTwist,arm.elbow,...(arm.twist?[arm.twist]:[]),arm.wrist],before=bones.map(b=>b.quaternion.clone());
+            try{arm.upperTwist.quaternion.identity();poseConversationArm(arm,pose,1);distributeManualArmTwist(arm);group.updateWorldMatrix(true,true);return Object.fromEntries(bones.map(b=>[b.name,b.quaternion.toArray()]));}
+            finally{bones.forEach((b,i)=>b.quaternion.copy(before[i]));group.updateWorldMatrix(true,true);}
         },
         conversationArm(hand,pose,weight=1){const arm=state.arms.find(a=>a.side===(hand==='left'?'L':'R'));if(arm)poseConversationArm(arm,pose,weight);group.updateMatrixWorld(true);},
         handSign(hand,{target,normal,direction,pole,control,shape,weight,wristLimit,contact=null}){
