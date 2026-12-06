@@ -37,7 +37,7 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
 | Speech, lip sync, gestures and captions | Implemented; locally generated/imported audio | Acoustic rhythm is heuristic; semantic word-aligned gestures are not implemented |
 | Camera shots, transitions and preview | Implemented | Continue checking stage/new-window/movie agreement |
 | Reusable props and scenes | Portable custom-prop files implemented | Searchable project-independent asset library |
-| Multiple character identities and animation reuse | Two supported native rigs; imported GLB clips play | Skeleton mapping/retargeting and facial mapping before catalogue expansion |
+| Multiple character identities and animation reuse | Two supported native rigs; imported GLB clips play; local setup profiles and editable bone roles | Retargeting, axis/rest-pose normalisation and facial mapping before catalogue expansion |
 | Nigerian/African realistic and stylised characters | Pilot assets only | Reviewed varied ages, builds, hair, clothing and professions; licensed, age-appropriate assets |
 | Surface placement and collision protection | Implemented authoring guards | These are not gravity, friction, force or soft-body simulation |
 | Physics | Planned | Rigid-body drop/stack/roll/push, fixed/animated/simulated modes, timeline baking |
@@ -62,7 +62,10 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
 2. **Character and asset pipeline.** Standard skeleton roles, per-character rest
    data, retargeting, facial maps, clothing checks and performance budgets. Local imported-model inspection now reports geometry, bones, morphs and clips,
    with a skeleton overlay and an exportable assessment. It does not map roles
-   or retarget a rig. Local glTF folder/ZIP import now packs resources into a
+   or retarget a rig. Local Character Setup now adds exact-source profiles, editable
+   humanoid roles, rest/size/facing review and isolated joint-axis tests. It does
+   not retarget animation or enable native IK/lip sync. Validate a licensed rig
+   before implementing retargeting. Local glTF folder/ZIP import now packs resources into a
    self-contained GLB with preview and explicit Add. OBJ/MTL static prop conversion now shares that review workflow; FBX/USD/Blender conversion
    remain future work. Review one additional distinct rig before multiplying characters. Prepare realistic
    and stylised Nigerian/African packs with cultural and anatomical review, not

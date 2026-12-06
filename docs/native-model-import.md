@@ -95,3 +95,15 @@ modeller for predictable results. Lines/points are omitted. The initial limit is
 Run `npm run test:obj-import` for MTL parsing, triangulation, packaged textures,
 Z-up correction, portable GLB, independent preview, explicit Add, Undo/Redo/reopen,
 and missing/remote resource refusal. Fixtures are original generated assets.
+
+## Import workflow refinements
+
+Preview supports dragging to orbit and wheel zoom with its own initial framing.
+Changing OBJ source orientation preserves your object name, scale and placement.
+Importing the exact same prepared GLB again reuses the project's embedded asset;
+scene objects still have independent names/transforms, and existing asset setup
+metadata is retained. Undo removes the new object without removing a shared asset.
+
+OBJ preparation skips unused MTL materials (including their missing textures).
+Used materials with the same texture path, UV settings and colour space reuse
+the prepared texture instead of decoding and embedding it repeatedly.

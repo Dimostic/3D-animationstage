@@ -1,5 +1,12 @@
 # Animation Stage 3D
 
+**Imported character setup (local):** Select an imported model and choose
+**Inspector ? Set up imported character**. Review source size/facing/rest pose,
+map humanoid bone roles, and preview small local-axis joint tests separately.
+Save setup metadata with Undo/Redo; export/import exact-source profiles or keep
+them in a browser library. Native animation retargeting remains future work.
+See [character setup](docs/native-character-setup.md). Run `npm run test:character-setup`.
+
 **Model package import:** **Import 3D Model** accepts self-contained GLB,
 embedded glTF, glTF folders/ZIPs, and OBJ/MTL static props with packaged textures. Preparation produces
 an embedded GLB; preview it, adjust scale/placement, then explicitly **Add to Scene**.
@@ -10,7 +17,7 @@ Run `npm run test:model-import` and `npm run test:obj-import`. FBX/USD/Blender c
 **Imported model review (local):** Select a GLB model and open **Inspect imported
 model** in the Inspector for dimensions, geometry/skeleton counts, bone search,
 clips, morphs, a skeleton overlay and an exportable report. This supports asset
-assessment; it does not retarget imported characters. See
+assessment; use Character Setup for bone-role mapping. It does not retarget imported characters. See
 [model review](docs/native-model-review.md). Run `npm run test:model-review`.
 
 **Reusable correction files (local):** Grip & Pose Studio now offers search,

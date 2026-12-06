@@ -107,3 +107,8 @@ After building with the loopback server running, use
 `node scripts/capture-model-import-tutorial.mjs`. It replaces scene-import with
 the current chooser, and adds prepared-model review and independent-preview
 pictures, plus OBJ orientation review (82 total with earlier supplements).
+
+Character Setup supplement: run `node scripts/capture-character-setup-tutorial.mjs`
+after building and starting the loopback server. Three actual-app images cover
+size/facing, editable roles and joint checks/saving (85 total). The mannequin is
+an original generated fixture, not a newly supplied production character.

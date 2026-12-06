@@ -134,3 +134,13 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 #model-import-dialog [data-mi-review]{display:grid;gap:10px}
 
 #model-import-dialog::backdrop{background:#06101a99}
+
+#character-setup-dialog{width:620px;background:#152332;color:#dfe8f2;border:1px solid #496179;border-radius:10px;padding:16px}
+#character-setup-dialog::backdrop{background:#06101a99}
+#character-setup-dialog section{display:grid;gap:12px;margin:14px 0}
+#character-setup-dialog [data-cs-roles]{display:grid;gap:10px;max-height:360px;overflow:auto}
+#character-setup-dialog .setup-check{display:flex;align-items:start;gap:8px}
+#character-setup-dialog .setup-check input{width:auto;flex:none}
+#character-setup-dialog [aria-current="step"]{border-color:#8cccff;background:#264e72}
+#character-setup-dialog output{display:block;overflow-wrap:anywhere;line-height:1.5;margin:12px 0}
+#character-setup-dialog [data-cs-error]{color:#ffb2b2}

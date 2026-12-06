@@ -1063,6 +1063,66 @@
       "region": "body"
     },
     {
+      "id": "character-setup-fit",
+      "file": "character-setup-fit.png",
+      "caption": "Review source size, facing and rest pose",
+      "region": "body",
+      "targets": [
+        {
+          "selector": "[data-cs-scale]",
+          "label": "1. Check source units / scale"
+        },
+        {
+          "selector": "[data-cs-yaw]",
+          "label": "2. Choose facing correction"
+        },
+        {
+          "selector": "[data-cs-rest-preview]",
+          "label": "3. Open an isolated rest preview"
+        }
+      ]
+    },
+    {
+      "id": "character-setup-roles",
+      "file": "character-setup-roles.png",
+      "caption": "Check suggested roles and correct them manually",
+      "region": "body",
+      "targets": [
+        {
+          "selector": "[data-cs-search]",
+          "label": "1. Find a body role"
+        },
+        {
+          "selector": "[data-cs-roles]",
+          "label": "2. Check the bone / parent for each role"
+        },
+        {
+          "selector": "[data-cs-next]",
+          "label": "3. Continue to checks and saving"
+        }
+      ]
+    },
+    {
+      "id": "character-setup-check",
+      "file": "character-setup-check.png",
+      "caption": "Preview local joint axes, review warnings and explicitly save",
+      "region": "body",
+      "targets": [
+        {
+          "selector": "[data-cs-motion-preview]",
+          "label": "1. Preview a small joint turn"
+        },
+        {
+          "selector": "[data-cs-apply]",
+          "label": "2. Placement changes are optional"
+        },
+        {
+          "selector": "[data-cs-save]",
+          "label": "3. Save profile metadata to the model"
+        }
+      ]
+    },
+    {
       "id": "scene-import",
       "file": "scene-import.png",
       "caption": "Choose a model or complete resource package",
@@ -1146,5 +1206,6 @@
   "bodyContactsCapturedAt": "2026-12-05T16:07:39.865Z",
   "correctionFilesCapturedAt": "2026-12-05T22:24:46.479Z",
   "modelReviewCapturedAt": "2026-12-05T23:30:36.247Z",
-  "modelImportCapturedAt": "2026-12-06T00:09:14.521Z"
+  "modelImportCapturedAt": "2026-12-06T11:26:36.417Z",
+  "characterSetupCapturedAt": "2026-12-06T11:25:28.325Z"
 }

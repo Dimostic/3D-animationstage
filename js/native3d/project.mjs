@@ -1,3 +1,4 @@
+import {validateCharacterProfile} from './character-profile.mjs';
 import {validateContactMotions} from './body-contact-motions.mjs';
 import {validateFootPlants} from './foot-plants.mjs';
 import {characterGestures} from './character-gestures.mjs';
@@ -68,6 +69,7 @@ export function validateProject(input) {
             if(!/^data:audio\/(?:wav|mpeg|ogg|webm|mp4);base64,[A-Za-z0-9+/]+=*$/.test(a.data)||!finite(a.duration,.01,600)||!Array.isArray(a.cues)||a.cues.length>30000)throw Error('Invalid embedded audio or mouth cues');
             let end=0;for(const cue of a.cues){if(!finite(cue.start,end-1e-6,a.duration)||!finite(cue.end,cue.start+.00001,a.duration+.001)||!Object.hasOwn(VISEMES,cue.viseme)||!finite(cue.strength,0,1.2))throw Error('Invalid speech cue timing/shape');end=cue.end;}
         }
+        if(a.characterProfile!==undefined){if(a.type!=='glb')throw Error('Character setup requires a GLB asset');validateCharacterProfile(a.characterProfile);}
         bytes+=a.data.length;if(bytes>180*1024*1024)throw Error('Embedded asset budget exceeded (approximately 128 MB)');
     }
     for(const n of p.nodes) {

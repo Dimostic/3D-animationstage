@@ -1,3 +1,4 @@
+import {mountCharacterSetup} from './character-setup-ui.mjs';
 import {mountModelImport} from './model-import-ui.mjs';
 import {mountModelReview} from './model-review-ui.mjs';
 import {mountScenePlayback} from './scene-playback-ui.mjs';
@@ -102,7 +103,7 @@ function contactControls(){
 }
 function refreshInspector(){
     contactUiState=selected+':'+!!world.constrained(selected);
-    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);modelReviewUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();activityKitsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();poseStudio.refresh();chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
+    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);modelReviewUI.refresh(n);characterSetupUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();activityKitsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();poseStudio.refresh();chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
     form.elements.name.value=n.name;form.elements.visible.checked=n.visible;form.elements.color.value=n.color;
     const transform=sampleTransform(n,world.time);for(const k of ['position','rotation','scale'])transform[k].forEach((v,i)=>form.elements[k+i].value=Number((k==='rotation'?v*180/Math.PI:v).toFixed(4)));
     form.elements.parent.replaceChildren(new Option('World',''));
@@ -164,6 +165,7 @@ const objectInteractionsUI=mountObjectInteractions({getWorld:()=>world,getSelect
 const activityKitsUI=mountActivityKits({getWorld:()=>world,getSelected:()=>selected,change,status});
 const modelImportUI=mountModelImport({getWorld:()=>world,change,select,download,status});
 const modelReviewUI=mountModelReview({getWorld:()=>world,getSelected:()=>selected,status});
+const characterSetupUI=mountCharacterSetup({getWorld:()=>world,getSelected:()=>selected,change,status,download});
 const animationPresetsUI=mountAnimationPresets({getWorld:()=>world,getSelected:()=>selected,change,status});
 const poseStudio=mountPoseStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
 const contactStudio=mountContactStudio({getWorld:()=>world,getSelected:()=>selected,change,status});

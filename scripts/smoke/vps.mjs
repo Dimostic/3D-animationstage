@@ -1,3 +1,4 @@
+import {checkCharacterSetup} from './native3d-character-setup.mjs';
 import {checkOBJImport} from './native3d-obj-import.mjs';
 import {checkModelImport} from './native3d-model-import.mjs';
 import {checkModelReview} from './native3d-model-review.mjs';
@@ -248,6 +249,7 @@ try {
     await runWorkspaceCheck(native,checkPoseStudio);
     await runWorkspaceCheck(native,checkCorrectionFiles);
     await runWorkspaceCheck(native,checkModelReview);
+    await runWorkspaceCheck(native,checkCharacterSetup);
     await runWorkspaceCheck(native,checkModelImport);
     await runWorkspaceCheck(native,checkOBJImport);
     await runWorkspaceCheck(native,checkPoseAuthoring);
