@@ -1,3 +1,6 @@
+import {checkOBJImport} from './native3d-obj-import.mjs';
+import {checkModelImport} from './native3d-model-import.mjs';
+import {checkModelReview} from './native3d-model-review.mjs';
 import {checkCorrectionFiles} from './native3d-correction-files.mjs';
 import {checkContactMotionClips} from './native3d-contact-motion-clips.mjs';
 import {checkBodyContacts} from './native3d-body-contacts.mjs';
@@ -101,6 +104,9 @@ try{
     }else if(process.argv.includes('--body-contacts-only')){await runWorkspaceCheck(page,checkBodyContacts);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--manual-reach-only')){await runWorkspaceCheck(page,checkManualReach);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-authoring-only')){await runWorkspaceCheck(page,checkPoseAuthoring);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--obj-import-only')){await runWorkspaceCheck(page,checkOBJImport);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--model-import-only')){await runWorkspaceCheck(page,checkModelImport);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--model-review-only')){await runWorkspaceCheck(page,checkModelReview);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--correction-files-only')){await runWorkspaceCheck(page,checkCorrectionFiles);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-studio-only')){await runWorkspaceCheck(page,checkPoseStudio);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--speech-only')){await runWorkspaceCheck(page,checkNativeSpeech);assert.deepEqual(errors,[]);
@@ -193,11 +199,11 @@ try{
     page.once('dialog',d=>d.accept());await page.locator('#project-file').setInputFiles('tmp/native3d-roundtrip.stage3d');await page.waitForFunction(()=>Native3D.project.nodes.length===12);
     // GLB export/import must preserve real scene geometry as embedded data.
     await page.selectOption('#export-type','glb');const glb=page.waitForEvent('download',{timeout:60000});await page.click('#export');const glbFile=await glb;await glbFile.saveAs('tmp/native3d-snapshot.glb');assert.ok(fs.statSync('tmp/native3d-snapshot.glb').size>1000);
-    await page.locator('#model-file').setInputFiles('tmp/native3d-snapshot.glb');await page.waitForFunction(()=>Native3D.project.nodes.length===13,null,{timeout:60000});
+    await page.locator('#model-file').setInputFiles('tmp/native3d-snapshot.glb');await page.waitForFunction(()=>document.querySelector('[data-mi-add]')&&!document.querySelector('[data-mi-add]').disabled);await page.click('[data-mi-add]');await page.waitForFunction(()=>Native3D.project.nodes.length===13,null,{timeout:60000});
     assert.equal(await page.evaluate(()=>Object.keys(Native3D.project.assets).length),1);
     // A GLB that references external files must fail before network access or scene mutation.
     const json=Buffer.from(JSON.stringify({asset:{version:'2.0'},buffers:[{uri:'https://example.invalid/model.bin',byteLength:4}]}));const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,32)]),buffer=Buffer.alloc(20+padded.length);buffer.writeUInt32LE(0x46546c67,0);buffer.writeUInt32LE(2,4);buffer.writeUInt32LE(buffer.length,8);buffer.writeUInt32LE(padded.length,12);buffer.writeUInt32LE(0x4e4f534a,16);padded.copy(buffer,20);
-    await page.locator('#model-file').setInputFiles({name:'external.glb',mimeType:'model/gltf-binary',buffer});await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('external URLs'));assert.equal(await page.evaluate(()=>Native3D.project.nodes.length),13);
+    await page.locator('#model-file').setInputFiles({name:'external.glb',mimeType:'model/gltf-binary',buffer});await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('external URLs'));assert.equal(await page.evaluate(()=>Native3D.project.nodes.length),13);await page.click('#model-import-dialog [data-mi-cancel]');
     // The expected rejected import is reported deliberately, not a rendering failure.
     errors.splice(0,errors.length,...errors.filter(s=>!s.includes('external URLs')));
     const before=await page.evaluate(()=>Native3D.world.renderer.info.memory.geometries);
@@ -249,6 +255,9 @@ try{
     await runWorkspaceCheck(page,checkGestures);
     await runWorkspaceCheck(page,checkPoseStudio);
     await runWorkspaceCheck(page,checkCorrectionFiles);
+    await runWorkspaceCheck(page,checkModelReview);
+    await runWorkspaceCheck(page,checkModelImport);
+    await runWorkspaceCheck(page,checkOBJImport);
     await runWorkspaceCheck(page,checkPoseAuthoring);
     await runWorkspaceCheck(page,checkManualReach);
     await runWorkspaceCheck(page,checkContactMotionClips);assert.deepEqual(errors,[]);

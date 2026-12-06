@@ -283,18 +283,6 @@
       "region": ".inspector"
     },
     {
-      "id": "scene-import",
-      "file": "scene-import.png",
-      "caption": "Import an embedded GLB model",
-      "targets": [
-        {
-          "selector": "#import",
-          "label": "Import an embedded GLB model"
-        }
-      ],
-      "region": "body"
-    },
-    {
       "id": "scene-material",
       "file": "scene-material.png",
       "caption": "Materials and textures",
@@ -1045,6 +1033,110 @@
         }
       ],
       "region": "body"
+    },
+    {
+      "id": "model-review",
+      "file": "model-review.png",
+      "caption": "Review an imported GLB, inspect its skeleton and export a report",
+      "targets": [
+        {
+          "selector": "#model-review summary",
+          "label": "1. Select a GLB and open Inspect imported model"
+        },
+        {
+          "selector": "[data-model-skeleton]",
+          "label": "2. Show the animated skeleton"
+        },
+        {
+          "selector": "[data-model-bone-search]",
+          "label": "3. Find bones or parents"
+        },
+        {
+          "selector": "[data-model-review-refresh]",
+          "label": "4. Refresh for the current frame"
+        },
+        {
+          "selector": "[data-model-review-export]",
+          "label": "5. Export the measured report"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "scene-import",
+      "file": "scene-import.png",
+      "caption": "Choose a model or complete resource package",
+      "targets": [
+        {
+          "selector": "[data-mi-file]",
+          "label": "1. Choose GLB, glTF, OBJ or ZIP"
+        },
+        {
+          "selector": "[data-mi-folder]",
+          "label": "2. Or choose the complete model folder"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "model-import-review",
+      "file": "model-import-review.png",
+      "caption": "Review the prepared GLB before adding it",
+      "targets": [
+        {
+          "selector": "[data-mi-scale]",
+          "label": "1. Check source size and placement"
+        },
+        {
+          "selector": "[data-mi-preview]",
+          "label": "2. Preview the prepared model"
+        },
+        {
+          "selector": "[data-mi-download]",
+          "label": "3. Optionally keep the prepared GLB"
+        },
+        {
+          "selector": "[data-mi-add]",
+          "label": "4. Add only after reviewing"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "model-import-preview",
+      "file": "model-import-preview.png",
+      "caption": "Independent prepared-model preview; the source scene is unchanged",
+      "targets": [
+        {
+          "selector": "#preview-play",
+          "label": "Play the imported animation"
+        },
+        {
+          "selector": "#preview-time",
+          "label": "Inspect the animation at a chosen time"
+        }
+      ],
+      "region": "body"
+    },
+    {
+      "id": "model-import-obj",
+      "file": "model-import-obj.png",
+      "caption": "Prepare an OBJ/MTL static prop with packaged textures",
+      "targets": [
+        {
+          "selector": "[data-mi-up]",
+          "label": "1. Correct Z-up source orientation if needed"
+        },
+        {
+          "selector": "[data-mi-scale]",
+          "label": "2. Check size: OBJ units vary"
+        },
+        {
+          "selector": "[data-mi-preview]",
+          "label": "3. Preview material and orientation"
+        }
+      ],
+      "region": "body"
     }
   ],
   "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z",
@@ -1052,5 +1144,7 @@
   "poseLayersCapturedAt": "2026-12-04T22:07:18.589Z",
   "manualReachCapturedAt": "2026-12-05T00:14:09.887Z",
   "bodyContactsCapturedAt": "2026-12-05T16:07:39.865Z",
-  "correctionFilesCapturedAt": "2026-12-05T22:24:46.479Z"
+  "correctionFilesCapturedAt": "2026-12-05T22:24:46.479Z",
+  "modelReviewCapturedAt": "2026-12-05T23:30:36.247Z",
+  "modelImportCapturedAt": "2026-12-06T00:09:14.521Z"
 }

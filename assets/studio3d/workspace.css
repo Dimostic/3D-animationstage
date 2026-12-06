@@ -123,3 +123,14 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 #body-contact-presets output{display:block;margin:8px 0;line-height:1.5}
 
 .timeline-block.contact{background:#215d65;border-color:#69c7c6}.contact-phase-marker{position:absolute;top:2px;bottom:2px;width:1px;background:#b8f4ed;opacity:.65;pointer-events:none}
+
+#model-review .model-review-skeleton{display:flex;align-items:center;gap:7px}
+#model-review .model-review-skeleton input{width:auto}
+#model-review table{width:100%;border-collapse:collapse;font-size:11px}
+#model-review th,#model-review td{text-align:left;padding:5px 8px 5px 0;vertical-align:top;overflow-wrap:anywhere}
+
+#model-import-dialog{width:560px;background:#152332;color:#dfe8f2;border:1px solid #496179;border-radius:10px;padding:16px}
+#model-import-dialog [data-mi-progress]{white-space:normal;overflow-wrap:anywhere}
+#model-import-dialog [data-mi-review]{display:grid;gap:10px}
+
+#model-import-dialog::backdrop{background:#06101a99}

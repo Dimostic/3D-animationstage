@@ -1,3 +1,5 @@
+import {mountModelImport} from './model-import-ui.mjs';
+import {mountModelReview} from './model-review-ui.mjs';
 import {mountScenePlayback} from './scene-playback-ui.mjs';
 import {mountPoseStudio} from './pose-studio-ui.mjs';
 import {mountActivityKits} from './activity-kits-ui.mjs';
@@ -34,7 +36,7 @@ import {mountGroupingUI} from './grouping-ui.mjs';
 import {copyGroup} from './group-copy.mjs';
 import {mountEditingUI} from './editing-ui.mjs';
 import {mountShapeUI} from './shape-ui.mjs';
-import {World,readGLB} from './world.mjs';
+import {World} from './world.mjs';
 import {createProject,createNode,validateProject,demoProject,sampleTransform,sampleAction,actionTrack,seatForActions,grippableKinds} from './project.mjs';
 import {createSpeechUI} from './speech-ui.mjs';
 import {createMovieUI} from './movie-ui.mjs';
@@ -100,7 +102,7 @@ function contactControls(){
 }
 function refreshInspector(){
     contactUiState=selected+':'+!!world.constrained(selected);
-    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();activityKitsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();poseStudio.refresh();chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
+    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);modelReviewUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();activityKitsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();poseStudio.refresh();chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
     form.elements.name.value=n.name;form.elements.visible.checked=n.visible;form.elements.color.value=n.color;
     const transform=sampleTransform(n,world.time);for(const k of ['position','rotation','scale'])transform[k].forEach((v,i)=>form.elements[k+i].value=Number((k==='rotation'?v*180/Math.PI:v).toFixed(4)));
     form.elements.parent.replaceChildren(new Option('World',''));
@@ -160,6 +162,8 @@ mountSceneContext({getWorld:()=>world,getSelected:()=>selected,change,select,sta
 const groupingUI=mountGroupingUI({getSelected:()=>selected,getWorld:()=>world,apply:async result=>{selected=result.selected;await change(p=>Object.assign(p,result.project));},status});
 const objectInteractionsUI=mountObjectInteractions({getWorld:()=>world,getSelected:()=>selected,change,status});
 const activityKitsUI=mountActivityKits({getWorld:()=>world,getSelected:()=>selected,change,status});
+const modelImportUI=mountModelImport({getWorld:()=>world,change,select,download,status});
+const modelReviewUI=mountModelReview({getWorld:()=>world,getSelected:()=>selected,status});
 const animationPresetsUI=mountAnimationPresets({getWorld:()=>world,getSelected:()=>selected,change,status});
 const poseStudio=mountPoseStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
 const contactStudio=mountContactStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
@@ -177,7 +181,7 @@ try{
 if(world){
     for(const value of ['natural','stroll','strut','jog','run'])form.elements.action.add(new Option(value,value));form.elements.gaze.add(new Option('Scene camera (export framing)','sceneCamera'));
     form.addEventListener('change',event=>{if(['seatChair','holdActor','gaze','action'].includes(event.target.name))contactControls();});
-    register('#add',add);register('#import',()=>$('#model-file').click());register('#open',()=>$('#project-file').click());
+    register('#add',add);register('#import',()=>modelImportUI.open());register('#open',()=>$('#project-file').click());
     register('#recover',async()=>{if(dirty&&!confirm('Restore the browser recovery copy? Save current work first.'))return;await install(JSON.parse(recovery),{reset:true});status('Restored browser recovery copy. Save it to a project file.');});
     register('#new',async()=>{if(dirty&&!confirm('Create a new scene? Save your current project first.'))return;selected=null;const p=createProject();p.nodes=[createNode('plane',{name:'Ground',shape:{width:10,depth:10},color:'#9caeb5'}),createNode('light',{name:'Key light',position:[3,5,4],intensity:2,color:'#fff3dd'})];await install(p,{reset:true});status('New native 3D scene.');});
     register('#example',async()=>{if(dirty&&!confirm('Open the native classroom? Save your current project first.'))return;selected=null;await install(demoProject(),{reset:true});status('Native classroom: independent furniture and two characters share one 3D world. Speech remains in the existing editor.');});
@@ -211,7 +215,7 @@ if(world){
     }).then(()=>{if(blockedFeedback){world.placement.restoreFeedback(blockedFeedback);world.request();contactUI.render();}}).catch(error);};
     sf.onsubmit=event=>{event.preventDefault();change(p=>{const f=sf.elements;const shot=p.cameraShots.find(s=>s.id===world.cameraEditShotId);if(shot){const next={...cameraPose(shot),...(world.cameraDraft||{}),fov:Number(f.fov.value)};replaceCameraDestination(p,shot,next);}else{if(world.cameraDraft)p.camera=structuredClone(world.cameraDraft);p.camera.fov=Number(f.fov.value);}p.background=f.background.value;p.ambient=Number(f.ambient.value);p.viewerStart={position:['X','Y','Z'].map(a=>Number(f['viewer'+a].value)),yaw:Number(f.viewerYaw.value)*Math.PI/180,eyeHeight:Number(f.eyeHeight.value)};}).catch(error);};
     $('#project-file').onchange=async event=>{const file=event.target.files[0];event.target.value='';if(!file)return;try{if(file.size>190*1024*1024)throw Error('Project exceeds the 190 MB file limit');const candidate=validateProject(JSON.parse(await file.text()));if(dirty&&!confirm('Open this project? Save your current work first.'))return;selected=null;await install(candidate,{reset:true});dirty=false;$('#save-state').textContent='Opened '+file.name;status('Native 3D project opened.');}catch(e){error(e);}};
-    $('#model-file').onchange=async event=>{const file=event.target.files[0];event.target.value='';if(!file)return;try{if(file.size>32*1024*1024)throw Error('Import a GLB smaller than 32 MB');const buffer=await file.arrayBuffer();readGLB(buffer);const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve('data:model/gltf-binary;base64,'+reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(new Blob([buffer]));});const id=crypto.randomUUID(),node=createNode('model',{name:file.name,asset:id,clip:0});selected=node.id;await change(p=>{p.assets[id]={name:file.name,type:'glb',data};p.nodes.push(node);});status('Imported embedded GLB. Transform and animation clip settings are in the inspector.');}catch(e){error(e);}};
+
     window.addEventListener('keydown',event=>{if(busy||world.exporting||document.querySelector('dialog[open]')||event.target.closest('input,select,textarea'))return;const command=event.ctrlKey||event.metaKey;if(command&&event.key.toLowerCase()==='s'){event.preventDefault();$('#save').click();return;}if(command&&event.key.toLowerCase()==='z'){event.preventDefault();travel(event.shiftKey?1:-1).catch(error);return;}if(event.key===' '&&!event.target.closest('button,summary,a')){event.preventDefault();$('#play').click();}if(['w','e','r'].includes(event.key.toLowerCase()))document.querySelector(`[data-mode="${({w:'translate',e:'rotate',r:'scale'})[event.key.toLowerCase()]}"]`).click();if(event.key.toLowerCase()==='f')world.frameSelection();if(event.key==='Delete')$('#delete').click();});
     window.addEventListener('beforeunload',e=>{if(dirty||world?.exporting){e.preventDefault();e.returnValue='';}});
     const windowPreview=mountWindowPreview({getWorld:()=>world,getProject:()=>project,install,status});document.addEventListener('preview-window-request',e=>{if(windowPreview.open(e.detail||{})===false)e.preventDefault();});

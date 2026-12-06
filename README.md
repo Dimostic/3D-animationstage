@@ -1,5 +1,18 @@
 # Animation Stage 3D
 
+**Model package import:** **Import 3D Model** accepts self-contained GLB,
+embedded glTF, glTF folders/ZIPs, and OBJ/MTL static props with packaged textures. Preparation produces
+an embedded GLB; preview it, adjust scale/placement, then explicitly **Add to Scene**.
+You can also download the prepared GLB. See [model import](docs/native-model-import.md).
+OBJ includes an optional Z-up correction; check units and material approximations in preview.
+Run `npm run test:model-import` and `npm run test:obj-import`. FBX/USD/Blender conversion remains future work.
+
+**Imported model review (local):** Select a GLB model and open **Inspect imported
+model** in the Inspector for dimensions, geometry/skeleton counts, bone search,
+clips, morphs, a skeleton overlay and an exportable report. This supports asset
+assessment; it does not retarget imported characters. See
+[model review](docs/native-model-review.md). Run `npm run test:model-review`.
+
 **Reusable correction files (local):** Grip & Pose Studio now offers search,
 **Export preset file** and **Import preset file** under **Reusable corrections**.
 Share custom grips/poses between projects, then preview and explicitly apply them.

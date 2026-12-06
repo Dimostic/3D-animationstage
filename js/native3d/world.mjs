@@ -122,7 +122,7 @@ export class World {
         this.hardware=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
         canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();this.playing=false;this.onError('Graphics context lost. Save your project and reload the workspace.');});
     }
-    async load(project) {this.animationAids.clear();this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();
+    async load(project) {this.modelReviewCleanup?.();this.animationAids.clear();this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();
         if(this.exporting)throw Error('Finish or cancel movie export before changing the scene');
         this.gripEditor.finish();this.gripPreview=null;this.stop();
         const staged=new Map();
@@ -264,5 +264,5 @@ export class World {
     }
     async exportGLB(){this.stopPresetPreview();if(this.poseEditing)throw Error('Apply or cancel the Grip / Pose Studio preview before export');this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();const exporter=new GLTFExporter();return exporter.parseAsync(this.content,{binary:true,onlyVisible:true});}
     screenshot(){this.stopPresetPreview();if(this.poseEditing)throw Error('Apply or cancel the Grip / Pose Studio preview before export');this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();const visible=this.helpers.visible;this.helpers.visible=false;this.renderer.render(this.scene,this.cameraView?this.shot:this.camera);const image=document.createElement('canvas');image.width=this.canvas.width;image.height=this.canvas.height;const ctx=image.getContext('2d');ctx.drawImage(this.canvas,0,0);drawCaptions(ctx,image.width,image.height,this.captionEntries,this.project.captionSettings);const url=image.toDataURL('image/png');this.helpers.visible=visible;this.request();return url;}
-    dispose(){this.cameraMonitor.dispose();this.animationAids.dispose();this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();this.placement?.dispose();this.navigation?.dispose();this.gripEditor?.finish();this.gripEditor?.dispose();cancelAnimationFrame(this.pending);this.audio.dispose();this.observer.disconnect();this.entries.forEach(e=>e.root.removeFromParent());this.entries.forEach(e=>e.dispose());this.orbit.dispose();this.gizmo.dispose();disposeObject(this.helpers);this.renderer.dispose();}
+    dispose(){this.modelReviewCleanup?.();this.cameraMonitor.dispose();this.animationAids.dispose();this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();this.placement?.dispose();this.navigation?.dispose();this.gripEditor?.finish();this.gripEditor?.dispose();cancelAnimationFrame(this.pending);this.audio.dispose();this.observer.disconnect();this.entries.forEach(e=>e.root.removeFromParent());this.entries.forEach(e=>e.dispose());this.orbit.dispose();this.gizmo.dispose();disposeObject(this.helpers);this.renderer.dispose();}
 }

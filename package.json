@@ -16,6 +16,9 @@
     "deploy": "node scripts/deploy-vps.mjs",
     "deploy:preview": "node scripts/deploy-vps.mjs --preview",
     "test:body-contacts": "npm run build && node scripts/smoke/body-contact-geometry.mjs && node scripts/audit-body-contacts.mjs --label regression --focus --both-hands --both-outfits --dense --verify && node scripts/audit-body-contacts.mjs --label catalogue-motion --outfit 0 --fast-motion --verify && node scripts/smoke/body-contact-support.mjs --label catalogue-motion && node scripts/smoke/native3d.mjs --body-contacts-only",
+    "test:obj-import": "npm run build && node scripts/smoke/native3d.mjs --obj-import-only",
+    "test:model-import": "npm run build && node scripts/smoke/native3d.mjs --model-import-only",
+    "test:model-review": "npm run build && node scripts/smoke/native3d.mjs --model-review-only",
     "test:correction-files": "npm run build && node scripts/smoke/native3d.mjs --correction-files-only",
     "test:contact-clips": "npm run build && node scripts/smoke/body-contact-motions.mjs && node scripts/smoke/body-contact-phase-timing.mjs && node scripts/smoke/native3d.mjs --contact-clips-only"
   },

@@ -60,8 +60,11 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
    contact constraints and unified skeletal key editing. Current targets save bounded joint rotations;
    they are not persistent IK locks and do not automatically balance a body.
 2. **Character and asset pipeline.** Standard skeleton roles, per-character rest
-   data, retargeting, facial maps, clothing checks and performance budgets. Review
-   one additional distinct rig before multiplying characters. Prepare realistic
+   data, retargeting, facial maps, clothing checks and performance budgets. Local imported-model inspection now reports geometry, bones, morphs and clips,
+   with a skeleton overlay and an exportable assessment. It does not map roles
+   or retarget a rig. Local glTF folder/ZIP import now packs resources into a
+   self-contained GLB with preview and explicit Add. OBJ/MTL static prop conversion now shares that review workflow; FBX/USD/Blender conversion
+   remain future work. Review one additional distinct rig before multiplying characters. Prepare realistic
    and stylised Nigerian/African packs with cultural and anatomical review, not
    just colour/outfit variants. Children need appropriate assets and movement.
 3. **Physics.** Evaluate an isolated rigid-body adapter, choose simple object

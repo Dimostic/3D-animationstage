@@ -1,3 +1,6 @@
+import {checkOBJImport} from './native3d-obj-import.mjs';
+import {checkModelImport} from './native3d-model-import.mjs';
+import {checkModelReview} from './native3d-model-review.mjs';
 import {checkCorrectionFiles} from './native3d-correction-files.mjs';
 import {checkContactMotionClips} from './native3d-contact-motion-clips.mjs';
 import {checkBodyContacts} from './native3d-body-contacts.mjs';
@@ -244,6 +247,9 @@ try {
     await runWorkspaceCheck(native,checkGestures);
     await runWorkspaceCheck(native,checkPoseStudio);
     await runWorkspaceCheck(native,checkCorrectionFiles);
+    await runWorkspaceCheck(native,checkModelReview);
+    await runWorkspaceCheck(native,checkModelImport);
+    await runWorkspaceCheck(native,checkOBJImport);
     await runWorkspaceCheck(native,checkPoseAuthoring);
     await runWorkspaceCheck(native,checkManualReach);
     await runWorkspaceCheck(native,checkContactMotionClips);assert.deepEqual(errors,[]);

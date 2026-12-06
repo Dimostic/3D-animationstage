@@ -93,3 +93,17 @@ After a build with the loopback server running, use
 Export/Import and Preview preset controls. It adds one picture to the manifest
 (78 total with earlier supplements). Normal checks validate the packaged image;
 they do not regenerate it.
+
+## Imported-model review supplement
+
+After building with the loopback server running, use
+`node scripts/capture-model-review-tutorial.mjs` to show the Inspector review,
+animated skeleton, bone search and report controls using an original example rig.
+It adds one picture (79 total with earlier supplements).
+
+## Model import supplement
+
+After building with the loopback server running, use
+`node scripts/capture-model-import-tutorial.mjs`. It replaces scene-import with
+the current chooser, and adds prepared-model review and independent-preview
+pictures, plus OBJ orientation review (82 total with earlier supplements).
