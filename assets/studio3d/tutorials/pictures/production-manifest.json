@@ -1,0 +1,42 @@
+{
+  "capturedAt": "2026-12-22",
+  "source": "Actual local repository app screenshots from browser regressions, temporary yellow DOM outlines; no generated UI artwork",
+  "viewport": {
+    "width": 1500,
+    "height": 1000
+  },
+  "pictures": [
+    {
+      "id": "production-scenes",
+      "file": "production-scenes.png"
+    },
+    {
+      "id": "production-coordinate",
+      "file": "production-coordinate.png"
+    },
+    {
+      "id": "production-library",
+      "file": "production-library.png"
+    },
+    {
+      "id": "production-learning",
+      "file": "production-learning.png"
+    },
+    {
+      "id": "production-editions",
+      "file": "production-editions.png"
+    },
+    {
+      "id": "production-proof",
+      "file": "production-proof.png"
+    },
+    {
+      "id": "retarget-controls",
+      "file": "retarget-controls.png"
+    },
+    {
+      "id": "retarget-preview",
+      "file": "retarget-preview.png"
+    }
+  ]
+}

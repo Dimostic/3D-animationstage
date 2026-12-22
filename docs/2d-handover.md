@@ -217,3 +217,21 @@ SVG prop artwork, pixel anchors and the 2D armature solver are not copied.
 Regression: `native3d-activity-kits.mjs` covers twelve examples on both rigs,
 left/right grips, follow-up timing/rim contact, portable data and Undo; the native
 body/gesture suites check motion, neutral recovery, speech priority and exports.
+
+
+## December production and learning adaptations (v27)
+
+The reference was explicitly advanced on 22 December 2026 to
+`908cdcfa5ba754b7658f2caa74f600a7e7fe69c2`. See the
+[complete reviewed port inventory and remaining requirements](2d-parity-2026-12.md)
+for source modules, native replacements and regression coverage. This increment
+adds native scene collections/designs/diagrams, a persistent reusable asset
+library, coordinated cues, guarded action/pose transfer, soundtracks, movie
+proofs/key reduction, clickable 3D learning targets/questions, portable HTML and
+SCORM 1.2 practice lessons. SVG art, 2D coordinate solvers, provider credentials,
+billing/account services and sibling runtime code are not copied.
+
+New data/browser regressions: `production.mjs`, `native3d-production.mjs`,
+`native3d-learning.mjs`; run `npm run test:production`. Separate native humanoid
+retargeting uses `retarget.mjs` and `native3d-retarget.mjs`; run
+`npm run test:retarget`. No 2D source or deployment target changes.

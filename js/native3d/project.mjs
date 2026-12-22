@@ -1,3 +1,6 @@
+import {validateEditions} from './language-editions.mjs';
+import {validateLearning} from './learning-data.mjs';
+import {validateModelClips} from './retarget.mjs';
 import {validateCharacterProfile} from './character-profile.mjs';
 import {validateContactMotions} from './body-contact-motions.mjs';
 import {validateFootPlants} from './foot-plants.mjs';
@@ -24,7 +27,7 @@ function interpolationRotation(rotation){
     return [0,Math.atan2(forward.x,forward.z),0];
 }
 export const FORMAT = 'animationstage-world';
-export const VERSION = 26;
+export const VERSION = 27;
 export const kinds = ['box','sphere','cylinder','plane','chair','table','document','emoji','text','character','camera','light','group','model','drawing'];
 export const actions = ['idle','walk','natural','stroll','strut','jog','run','wave','sit','stand','nod',...characterGestures.map(g=>g.id),...bodyActions.map(g=>g.id)];
 export const grippableKinds=['document','box','sphere','cylinder','emoji','text','model','chair','table'];
@@ -46,7 +49,7 @@ export function createProject() {
         viewerStart:{position:[0,0,4],yaw:0,eyeHeight:1.65},assets:{},nodes:[],speech:[],cameraShots:[],captionSettings:{enabled:true,showSpeaker:true}};
 }
 export function validateProject(input) {
-    if (!input || input.format!==FORMAT || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,VERSION].includes(input.version)) throw Error('This is not a supported native 3D project. Legacy .animstage files stay in the existing editor.');
+    if (!input || input.format!==FORMAT || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,VERSION].includes(input.version)) throw Error('This is not a supported native 3D project. Legacy .animstage files stay in the existing editor.');
     if (input.units!=='metres'||input.up!=='Y'||!label(input.name)||!finite(input.duration,.1,600)||!color(input.background)||!finite(input.ambient,0,5)) throw Error('Invalid scene settings');
     if (!vector(input.view?.position)||!vector(input.view?.target)||!vector(input.camera?.position)||!vector(input.camera?.target)||!finite(input.camera?.fov,10,100)) throw Error('Invalid camera');
     if(!vector(input.viewerStart?.position)||!finite(input.viewerStart?.yaw,-1000,1000)||!finite(input.viewerStart?.eyeHeight,.5,2.5))throw Error('Invalid viewer start');
@@ -79,6 +82,7 @@ export function validateProject(input) {
         if(n.castShadow!==undefined&&typeof n.castShadow!=='boolean')throw Error('Invalid cast shadow setting');
         if(n.locked!==undefined&&typeof n.locked!=='boolean')throw Error('Invalid object lock');
         if(n.lipSyncStrength!==undefined&&!finite(n.lipSyncStrength,0,1))throw Error('Mouth strength must be between 0 and 1');
+        validateModelClips(n,p);
         validateShape(n);
         if(n.surface!==undefined){const s=n.surface;if(!s||!surfaceKinds.includes(n.kind)||!finite(s.roughness,0,1)||!finite(s.metalness,0,1)||!finite(s.opacity,.05,1)||!(s.texture===null||p.assets[s.texture]?.type==='image')||!Array.isArray(s.repeat)||s.repeat.length!==2||!s.repeat.every(v=>finite(v,.1,100)))throw Error('Invalid material or missing texture');}
         if(n.kind==='text'&&!label(n.text,100))throw Error('3D text is limited to 100 characters');
@@ -149,6 +153,8 @@ export function validateProject(input) {
             if(holds.some(h=>h.actorId===a.actorId&&Math.max(h.start,a.start)<Math.min(h.end??Infinity,a.end??Infinity)))throw Error('A character can hold one object at a time; adjust the hold ranges');holds.push(a);
         }
     }
+    validateEditions(p);
+    validateLearning(p);
     validateHandContacts(p,ids);
     validateInteractions(p,ids);validatePoseData(p);validateFootPlants(p);validateContactMotions(p);
     validateSurfaceLinks(p,ids);

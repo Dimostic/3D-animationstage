@@ -1,7 +1,8 @@
 # Imported character setup (local)
 
 Select an imported GLB model, then **Inspector → Set up imported character**.
-This first milestone prepares an asset for later retargeting. It does not enable
+The setup now supports the [basic retargeting milestone](native-retargeting.md):
+Idle, Walk and Wave. It does not enable the full set of
 native Amaka/Tunde presets, IK, body contacts or lip sync on an imported rig.
 Embedded clips continue to work through the existing model animation setting.
 
@@ -65,18 +66,17 @@ important profiles. Loading a profile only changes the wizard draft until Save.
 Source GLB SHA-256 and rest-skeleton identity must match. Re-exporting or editing
 the source requires a fresh setup; cross-rig transfer is intentionally refused.
 The limit is 512 bones and 256 KiB per profile. Static props need no character
-setup. Metadata is additive to project format v26 and does not alter runtime
-animation interpretation; older releases ignore it.
+setup. Setup metadata alone is additive; derived animation tracks now use project v27.
+Version 1 profiles are still readable; calibrated profiles use version 2.
 
 Run `npm run test:character-setup`. Data and browser checks cover a distinct,
 original generated 21-bone humanoid and a two-bone non-humanoid, actual popup
 motion/reverse seeking, source isolation, exact matching, duplicate mappings,
 files/library, Save/Undo/Redo/reopen, optional fit, stale selection and mobile.
 
-Next gate: validate role axes/rest-pose conventions on a licensed production rig,
-then implement explicit retargeting with foot contact and elbow/knee checks.
-No realistic character pack, retargeter, physics simulation or VR session is
-provided by this setup milestone.
+The basic retargeting workflow has now been checked against a generated humanoid,
+CesiumMan and imported Amaka. See [controls, provenance and limitations](native-retargeting.md).
+This does not add a realistic character pack, full native IK, physics or VR.
 
 ## Usability and efficiency audit
 

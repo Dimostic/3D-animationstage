@@ -38,11 +38,11 @@ frame rates or headset readiness. No new physics or VR session support is added.
 
 An imported skeleton or morph list does **not** enable native Amaka/Tunde actions,
 body-contact presets, manual native-joint editing or automatic lip sync. Bone-role
-mapping and source-rest review are available in Character Setup. Automatic rest-pose
-normalisation, retargeting and viseme mapping remain future work.
+mapping and source-rest review are available in Character Setup. Basic calibrated Idle/Walk/Wave retargeting is available separately through
+Character Setup. Arbitrary rest-pose conversion and viseme mapping remain future work.
 This review is a foundation for assessing additional realistic/stylised character
 assets before promising compatibility. It changes no rig, skin weights, mesh,
-animation or saved project schema (v26 remains current).
+animation. The current project schema is v27; see [retargeting](native-retargeting.md).
 
 Run `npm run test:model-review`. The original fixture contains one skinned
 triangle, two bones, one named morph and one animation. Checks cover parent-scaled

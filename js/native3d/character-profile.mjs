@@ -1,4 +1,4 @@
-// Portable setup metadata. It does not drive or retarget the runtime skeleton.
+// Portable source setup; calibration is consumed only by explicit retarget baking.
 export const PROFILE_FORMAT='animationstage3d-character-profile';
 export const PROFILE_LIMIT=256*1024;
 export const characterRoles=[
@@ -17,12 +17,13 @@ const allowed=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o
 const number=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
 const vec=(a,size)=>Array.isArray(a)&&a.length===size&&a.every(n=>number(n,-10000,10000));
 export function validateCharacterProfile(p){
- if(!allowed(p,['format','version','name','assetHash','rigHash','bones','roles','fit','restReviewed','motionReviewed'])||p.format!==PROFILE_FORMAT||p.version!==1||typeof p.name!=='string'||!p.name.trim()||p.name.length>160||!/^[a-f0-9]{64}$/.test(p.assetHash)||!/^[a-f0-9]{64}$/.test(p.rigHash))throw Error('Invalid character setup profile');
+ if(!allowed(p,['format','version','name','assetHash','rigHash','bones','roles','fit','restReviewed','motionReviewed','calibration'])||p.format!==PROFILE_FORMAT||![1,2].includes(p.version)||typeof p.name!=='string'||!p.name.trim()||p.name.length>160||!/^[a-f0-9]{64}$/.test(p.assetHash)||!/^[a-f0-9]{64}$/.test(p.rigHash))throw Error('Invalid character setup profile');
  if(!Array.isArray(p.bones)||!p.bones.length||p.bones.length>512)throw Error('Character setup supports 1–512 bones');
  p.bones.forEach((b,i)=>{if(!allowed(b,['name','parent','position','quaternion','scale'])||typeof b.name!=='string'||b.name.length>256||!(b.parent===null||Number.isInteger(b.parent)&&b.parent>=0&&b.parent<i)||!vec(b.position,3)||!vec(b.quaternion,4)||Math.abs(Math.hypot(...b.quaternion)-1)>.001||!vec(b.scale,3)||b.scale.some(n=>Math.abs(n)<1e-8))throw Error('Invalid profile bone/rest transform');});
  if(!allowed(p.roles,characterRoles.map(r=>r.id)))throw Error('Unknown skeleton role');const used=new Set();
  for(const r of characterRoles){const index=p.roles[r.id];if(index===undefined||index===null)continue;if(!Number.isInteger(index)||index<0||index>=p.bones.length||used.has(index))throw Error('Choose a different, valid bone for each role');used.add(index);}
  if(!allowed(p.fit,['scale','yaw','ground'])||!number(p.fit.scale,.001,1000)||!number(p.fit.yaw,-Math.PI,Math.PI)||typeof p.fit.ground!=='boolean'||typeof p.restReviewed!=='boolean'||typeof p.motionReviewed!=='boolean')throw Error('Invalid setup size, facing or review settings');
+ if(p.calibration!==undefined){const c=p.calibration;if(p.version!==2||!allowed(c,['forwardYaw','rolls'])||!number(c.forwardYaw,-Math.PI,Math.PI)||!allowed(c.rolls,characterRoles.filter(r=>/Arm|Hand|Shoulder/.test(r.id)).map(r=>r.id))||Object.values(c.rolls).some(n=>!number(n,-Math.PI/2,Math.PI/2)))throw Error('Invalid retarget calibration');}
  if(new TextEncoder().encode(JSON.stringify(p)).length>PROFILE_LIMIT)throw Error('Character profile exceeds 256 KiB');
  return structuredClone(p);
 }

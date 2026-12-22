@@ -40,7 +40,7 @@ Only **Add to Scene** stores the embedded GLB and creates a model object. Cancel
 or Escape discards preparation without adding an object. Cancel remains available
 during preparation; late results cannot overwrite another import or a replacement
 scene. Add supports Undo/Redo. Save/reopen, independent playback and exports use
-the same self-contained GLB. The editable project stays `.stage3d`, format v26.
+the same self-contained GLB. The editable project stays `.stage3d`, format v27.
 
 Imported rigs can play their embedded clips. They do not gain native Amaka/Tunde
 presets, lip sync or body-contact behaviour automatically. Use

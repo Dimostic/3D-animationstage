@@ -6,7 +6,7 @@ import {openWorkspaceTool} from './workspace-tools.mjs';
 
 export async function checkManualReach(page){
  fs.mkdirSync('tmp',{recursive:true});
- const legacy=createProject();legacy.version=22;validateProject(legacy);legacy.version=23;validateProject(legacy);legacy.version=24;validateProject(legacy);legacy.version=25;validateProject(legacy);assert.equal(createProject().version,26);
+ const legacy=createProject();legacy.version=22;validateProject(legacy);legacy.version=23;validateProject(legacy);legacy.version=24;validateProject(legacy);legacy.version=25;validateProject(legacy);assert.equal(createProject().version,27);
  const original=await page.evaluate(()=>JSON.stringify(Native3D.project)),results=[];
  const q=s=>page.locator('#pose-studio '+s);
  try{

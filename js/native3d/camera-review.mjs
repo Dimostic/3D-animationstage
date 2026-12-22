@@ -15,7 +15,7 @@ export function cameraContinuity(project){
 
 export function projectChecks(p){
  const issues=[];const asset=(id,label)=>{if(id&&!p.assets[id])issues.push('Missing asset: '+label);};
- for(const n of p.nodes){asset(n.asset,n.name);asset(n.surface?.texture,n.name+' texture');}
+ for(const n of p.nodes){asset(n.asset,n.name);asset(n.retargetSource,n.name+' original source');asset(n.surface?.texture,n.name+' texture');}
  const overlaps=(clips,label,duration=c=>c.duration)=>{let end=0;for(const c of [...clips].sort((a,b)=>a.start-b.start)){const finish=c.start+duration(c);if(c.start<end-1e-5)issues.push(label+': overlapping clips');if(finish>p.duration+1e-5)issues.push(label+': clip exceeds scene');end=Math.max(end,finish);}};
  overlaps(p.cameraShots,'Camera');for(const n of p.nodes)overlaps(n.actionClips||[],n.name);
  for(const c of p.speech){asset(c.assetId,c.name);if(c.muted||c.volume===0)issues.push('Muted speech: '+c.name);}

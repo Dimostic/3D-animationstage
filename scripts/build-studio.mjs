@@ -13,8 +13,9 @@ copy(path.join(root,'examples/teacher-colleague/reference.animstage'),'assets/ex
 for(const id of ['amaka','tunde'])copy(path.join(root,`examples/teacher-colleague/audio/${id}.wav`),`assets/studio3d/audio/${id}.wav`);
 await build({entryPoints:[path.join(root,'js/realistic-3d-renderer.mjs')],outfile:path.join(dist,'js/vendor/realistic-3d/renderer.js'),bundle:true,minify:true,format:'esm',target:'es2022'});
 await build({entryPoints:[path.join(root,'js/native3d/workspace.mjs')],outfile:path.join(dist,'js/vendor/native3d/workspace.js'),bundle:true,minify:true,format:'esm',target:'es2022'});
+await build({entryPoints:[path.join(root,'js/native3d/standalone-player.mjs')],outfile:path.join(dist,'js/vendor/native3d/player.js'),bundle:true,minify:true,format:'esm',target:'es2022'});
 await buildNativeCodecs(root,dist);
-const nativeVersion=createHash('sha256').update(fs.readFileSync(path.join(dist,'js/vendor/native3d/workspace.js'))).update(fs.readFileSync(path.join(dist,'js/vendor/native3d/movie-codecs.js'))).update(fs.readFileSync(path.join(dist,'assets/studio3d/workspace.css'))).digest('hex').slice(0,16);
+const nativeVersion=createHash('sha256').update(fs.readFileSync(path.join(dist,'js/vendor/native3d/workspace.js'))).update(fs.readFileSync(path.join(dist,'js/vendor/native3d/movie-codecs.js'))).update(fs.readFileSync(path.join(dist,'js/vendor/native3d/player.js'))).update(fs.readFileSync(path.join(dist,'assets/studio3d/workspace.css'))).digest('hex').slice(0,16);
 const nativeHtml=path.join(dist,'assets/studio3d/index.html');
 fs.writeFileSync(nativeHtml,fs.readFileSync(nativeHtml,'utf8').replace('href="workspace.css"',`href="workspace.css?v=${nativeVersion}"`).replace('src="../../js/vendor/native3d/workspace.js"',`src="../../js/vendor/native3d/workspace.js?v=${nativeVersion}"`));
 copy(path.join(root,'node_modules/three/LICENSE'),'js/vendor/realistic-3d/LICENSE');

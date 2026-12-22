@@ -20,6 +20,14 @@ const gaitTuning = Object.freeze({
 });
 const shaders = new WeakMap();
 const models = new Map();
+const embeddedWorldAssets = new Map();
+// Used by the self-contained 3D lesson player, before any actors are created.
+export function registerEmbeddedWorldAssets(assets){
+    for(const [id,data] of Object.entries(assets||{})){
+        if(!Object.hasOwn(identities,id)||typeof data!=='string'||!/^data:model\/gltf-binary;base64,[A-Za-z0-9+/]+=*$/.test(data))throw Error('Invalid packaged character asset');
+        const text=atob(data.split(',')[1]);embeddedWorldAssets.set(id,Uint8Array.from(text,c=>c.charCodeAt(0)).buffer);
+    }
+}
 const instances = new WeakMap();
 const loader = new GLTFLoader();
 loader.register(parser => {
@@ -29,7 +37,7 @@ loader.register(parser => {
     return { name: 'ANIMSTAGE_embedded_texture_loader' };
 });
 const entryUrl = new URL(import.meta.url);
-const assetDirectory = new URL('../../../assets/realistic-3d/', entryUrl);
+const assetDirectory = new URL('../../../assets/realistic-3d/', /^(https?|file):$/.test(entryUrl.protocol)?entryUrl:'http://localhost/js/vendor/realistic-3d/renderer.js');
 let surface;
 
 function getSurface() {
@@ -74,7 +82,7 @@ export function prepare(id, worldOnly = false) {
     else url.search = entryUrl.search;
     const task = Promise.resolve().then(() => {
         if (!worldOnly) getSurface();
-        return loader.loadAsync(url.href);
+        return worldOnly&&embeddedWorldAssets.has(id)?loader.parseAsync(embeddedWorldAssets.get(id),''):loader.loadAsync(url.href);
     }).then(model => {
         for (const name of ['root', 'head', 'jaw', 'Body0', 'Body1', 'Outfit0', 'Outfit1']) {
             if (!model.scene.getObjectByName(name)) throw new Error(`Incomplete 3D character: ${name}`);

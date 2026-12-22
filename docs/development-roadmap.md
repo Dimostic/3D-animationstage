@@ -1,6 +1,6 @@
 # Capability checklist and development gates
 
-Reviewed against the native runtime on 4 December 2026. This is the current
+Reviewed against the native runtime on 22 December 2026. This is the current
 planning index. Older milestone documents describe the narrower state at their
 original date; their "missing" and "local only" labels are not a release inventory.
 Deployment status is independent of implementation: new work remains local until
@@ -21,10 +21,10 @@ provenance. This roadmap does not authorize deployment or paid asset purchases.
 
 ## Workflow parity checklist
 
-Reference baseline: pinned 2D commit
-`6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd`, as recorded in
+Reference baseline: explicitly reviewed 2D commit
+`908cdcfa5ba754b7658f2caa74f600a7e7fe69c2`, as recorded in
 [2D handover](2d-handover.md). This is a workflow checklist, not a claim of complete
-parity with the latest 2D repository. No new 2D implementation is ported here.
+parity with the latest 2D repository. See the [new production/learning port inventory](2d-parity-2026-12.md) for implemented adaptations and remaining gates.
 
 | Creative task | Native 3D status | Next acceptance gate |
 | --- | --- | --- |
@@ -36,15 +36,15 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
 | Edit pose timing directly | Pose-key timeline lanes with local key-strength controls | Drag, precise time, copy/paste, neutral return, Delete/Undo and lock checks |
 | Speech, lip sync, gestures and captions | Implemented; locally generated/imported audio | Acoustic rhythm is heuristic; semantic word-aligned gestures are not implemented |
 | Camera shots, transitions and preview | Implemented | Continue checking stage/new-window/movie agreement |
-| Reusable props and scenes | Portable custom-prop files implemented | Searchable project-independent asset library |
-| Multiple character identities and animation reuse | Two supported native rigs; imported GLB clips play; local setup profiles and editable bone roles | Retargeting, axis/rest-pose normalisation and facial mapping before catalogue expansion |
+| Reusable props and scenes | Custom-prop files, IndexedDB library, scene collections and editable native scene packs implemented | Larger reviewed resource packs and asset budgets |
+| Multiple character identities and animation reuse | Two native rigs; imported clip timeline; calibrated Idle/Walk/Wave bake and original-source profiles | More real-rig visual review, facial mapping and broader retargeted motion before catalogue expansion |
 | Nigerian/African realistic and stylised characters | Pilot assets only | Reviewed varied ages, builds, hair, clothing and professions; licensed, age-appropriate assets |
 | Surface placement and collision protection | Implemented authoring guards | These are not gravity, friction, force or soft-body simulation |
 | Physics | Planned | Rigid-body drop/stack/roll/push, fixed/animated/simulated modes, timeline baking |
 | Modest modelling | Primitive dimensions, materials, grouped construction and imported meshes | Component editing, extrusion and bevel, with topology validation and Undo |
-| Movie and static 3D export | Implemented | Animated interchange is separate; GLB snapshot does not preserve procedural clips |
+| Movie and static 3D export | Implemented | Imported/retargeted model GLBs retain embedded clips; whole-scene snapshot does not preserve procedural clips |
 | VR | Viewer start saved; no headset sessions | First walkthrough with headset, teleport, controller selection and target-device performance |
-| Simple games | Planned | Separate player controls and click/touch/trigger rules, then basic interactions |
+| Simple games | Clickable lesson player/rules implemented; no game engine | Player controls, collision/game-state rules and actual device testing |
 
 ## Ordered milestones
 
@@ -63,9 +63,8 @@ parity with the latest 2D repository. No new 2D implementation is ported here.
    data, retargeting, facial maps, clothing checks and performance budgets. Local imported-model inspection now reports geometry, bones, morphs and clips,
    with a skeleton overlay and an exportable assessment. It does not map roles
    or retarget a rig. Local Character Setup now adds exact-source profiles, editable
-   humanoid roles, rest/size/facing review and isolated joint-axis tests. It does
-   not retarget animation or enable native IK/lip sync. Validate a licensed rig
-   before implementing retargeting. Local glTF folder/ZIP import now packs resources into a
+   humanoid roles, rest/size/facing review and isolated joint-axis tests. Basic Idle/Walk/Wave retargeting is now baked and checked on generated, CesiumMan
+   and imported Amaka rigs; broader native IK/lip sync remains unsupported on imports. Local glTF folder/ZIP import now packs resources into a
    self-contained GLB with preview and explicit Add. OBJ/MTL static prop conversion now shares that review workflow; FBX/USD/Blender conversion
    remain future work. Review one additional distinct rig before multiplying characters. Prepare realistic
    and stylised Nigerian/African packs with cultural and anatomical review, not

@@ -7,14 +7,14 @@ export function copyTimelineClip(p,ref){
  const clip=findClip(p,ref);if(!clip)throw Error('Choose an independent action, speech clip or camera shot first');
  if(clip.activity)throw Error('Copy the character and interaction prop together as a group.');
  if(clip.travel)throw Error('Use Duplicate Character to copy a linked travel route');
- return {kind:ref.kind,clip:structuredClone(clip),asset:ref.kind==='speech'?structuredClone(p.assets[clip.assetId]):null};
+ return {modelAsset:ref.kind==='model'?p.nodes.find(n=>n.id===ref.actorId).asset:null,kind:ref.kind,clip:structuredClone(clip),asset:ref.kind==='speech'?structuredClone(p.assets[clip.assetId]):null};
 }
 export function pasteTimelineClip(p,data,start,actorId){
  if(data?.kind==='pose'){const actor=p.nodes.find(n=>n.id===actorId),key=putPoseKey(actor,start,data.clip.joints,p.duration,{strength:data.clip.strength,easing:data.clip.easing});return {kind:'pose',actorId:actor.id,id:String(key.time)};}
  if(!data)throw Error('Copy a timeline clip first');const c=structuredClone(data.clip),duration=end(c)-c.start;
  if(!Number.isFinite(start)||start<0||start+duration>600)throw Error('Paste must fit within 0–600 seconds');
  c.id=crypto.randomUUID();c.start=start;let list,ref={kind:data.kind,id:c.id};
- if(data.kind==='action'){
+ if(data.kind==='model'){const actor=p.nodes.find(n=>n.id===actorId&&n.kind==='model');if(!actor||actor.asset!==data.modelAsset)throw Error('Choose a model using the same baked animation asset; retarget separately for a different rig');actor.modelClips??=[];list=actor.modelClips;ref.actorId=actor.id;}else if(data.kind==='action'){
   const actor=p.nodes.find(n=>n.id===actorId&&n.kind==='character');if(!actor)throw Error('Choose a destination character');
   if(actor.seat&&['sit','stand'].includes(c.name))throw Error('Use this character’s linked chair timing for Sit and Stand');
   actor.actionClips??=structuredClone(actionTrack(actor,p.duration));list=actor.actionClips;ref.actorId=actor.id;

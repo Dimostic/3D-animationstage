@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const commit = '6db5dfe504c7397764a8e7eed09b48a9d6aa7fcd';
+// Explicitly reviewed 22 December 2026; never follows HEAD automatically.
+const commit = '908cdcfa5ba754b7658f2caa74f600a7e7fe69c2';
 const repo = process.env.STAGE2D_REFERENCE || fileURLToPath(new URL('../../animation stage copy 2/', import.meta.url));
 const [file, ...extra] = process.argv.slice(2);
 if (!file || extra.length || !/^(js|css|docs|scripts\/smoke)\/(?:[\w-]+\/)*[\w.-]+\.(?:m?js|css|md)$/.test(file)) {

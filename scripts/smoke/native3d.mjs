@@ -1,3 +1,5 @@
+import {checkProduction} from './native3d-production.mjs';
+import {checkRetarget} from './native3d-retarget.mjs';
 import {checkCharacterSetup} from './native3d-character-setup.mjs';
 import {checkOBJImport} from './native3d-obj-import.mjs';
 import {checkModelImport} from './native3d-model-import.mjs';
@@ -107,6 +109,8 @@ try{
     }else if(process.argv.includes('--pose-authoring-only')){await runWorkspaceCheck(page,checkPoseAuthoring);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--obj-import-only')){await runWorkspaceCheck(page,checkOBJImport);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--model-import-only')){await runWorkspaceCheck(page,checkModelImport);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--production-only')){await runWorkspaceCheck(page,checkProduction);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--retarget-only')){await runWorkspaceCheck(page,checkRetarget);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--assets-only')){for(const check of [checkModelReview,checkModelImport,checkOBJImport,checkCharacterSetup]){await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}console.log('PASS recent asset workflows');
     }else if(process.argv.includes('--character-setup-only')){await runWorkspaceCheck(page,checkCharacterSetup);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--model-review-only')){await runWorkspaceCheck(page,checkModelReview);assert.deepEqual(errors,[]);
@@ -260,6 +264,8 @@ try{
     await runWorkspaceCheck(page,checkCorrectionFiles);
     await runWorkspaceCheck(page,checkModelReview);
     await runWorkspaceCheck(page,checkCharacterSetup);
+    await runWorkspaceCheck(page,checkRetarget);
+    await runWorkspaceCheck(page,checkProduction);
     await runWorkspaceCheck(page,checkModelImport);
     await runWorkspaceCheck(page,checkOBJImport);
     await runWorkspaceCheck(page,checkPoseAuthoring);

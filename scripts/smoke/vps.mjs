@@ -1,3 +1,5 @@
+import {checkRetarget} from './native3d-retarget.mjs';
+import {checkProduction} from './native3d-production.mjs';
 import {checkCharacterSetup} from './native3d-character-setup.mjs';
 import {checkOBJImport} from './native3d-obj-import.mjs';
 import {checkModelImport} from './native3d-model-import.mjs';
@@ -250,6 +252,8 @@ try {
     await runWorkspaceCheck(native,checkCorrectionFiles);
     await runWorkspaceCheck(native,checkModelReview);
     await runWorkspaceCheck(native,checkCharacterSetup);
+    await runWorkspaceCheck(native,checkRetarget);
+    await runWorkspaceCheck(native,checkProduction);
     await runWorkspaceCheck(native,checkModelImport);
     await runWorkspaceCheck(native,checkOBJImport);
     await runWorkspaceCheck(native,checkPoseAuthoring);

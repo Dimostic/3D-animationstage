@@ -1,11 +1,20 @@
 # Animation Stage 3D
 
-**Imported character setup (local):** Select an imported model and choose
-**Inspector ? Set up imported character**. Review source size/facing/rest pose,
-map humanoid bone roles, and preview small local-axis joint tests separately.
-Save setup metadata with Undo/Redo; export/import exact-source profiles or keep
-them in a browser library. Native animation retargeting remains future work.
-See [character setup](docs/native-character-setup.md). Run `npm run test:character-setup`.
+**Imported-character animation (local):** **Inspector > Set up imported character
+> 3. Check & save > Use basic animations** adds calibrated Idle, in-place Walk
+and Wave to a Model animation timeline lane. Preview first, then explicitly Apply;
+original sources/profiles, Undo and animated GLB downloads are retained. Other
+native presets, body contacts and lip sync are not enabled on arbitrary rigs.
+See [retargeting and boundaries](docs/native-retargeting.md).
+Run `npm run test:retarget`.
+
+**Production Studio (local):** open **Scene > Production Studio...** for editable 3D
+scene packs/diagrams, scene collections, coordinated cues, movement transfer,
+searchable saved assets, language soundtracks, short movie proofs and key
+reduction. Add clickable 3D objects/practice questions and export self-contained
+HTML or SCORM 1.2 lessons. See [controls and file formats](docs/native-production-studio.md),
+the [reviewed 2D port inventory and remaining requirements](docs/2d-parity-2026-12.md),
+and run `npm run test:production`. No new changes are deployed automatically.
 
 **Model package import:** **Import 3D Model** accepts self-contained GLB,
 embedded glTF, glTF folders/ZIPs, and OBJ/MTL static props with packaged textures. Preparation produces
@@ -17,7 +26,7 @@ Run `npm run test:model-import` and `npm run test:obj-import`. FBX/USD/Blender c
 **Imported model review (local):** Select a GLB model and open **Inspect imported
 model** in the Inspector for dimensions, geometry/skeleton counts, bone search,
 clips, morphs, a skeleton overlay and an exportable report. This supports asset
-assessment; use Character Setup for bone-role mapping. It does not retarget imported characters. See
+assessment; use Character Setup for bone-role mapping. Retargeting is a separate Character Setup workflow. See
 [model review](docs/native-model-review.md). Run `npm run test:model-review`.
 
 **Reusable correction files (local):** Grip & Pose Studio now offers search,
@@ -57,8 +66,8 @@ strength controls, an enable/mute switch and isolated Preview/Apply/Cancel.
 Each Pose keys diamond also has a Key strength percentage in Clip Properties,
 so corrections can fade without losing their original joint angles.
 Foot plants keep their own priority. See [pose layer controls](docs/native-pose-layers.md).
-Local saves now use v26 for linked body-contact clips and sampled pose interpolation; v1-v25 projects remain readable.
-Older live versions cannot open v26 files until explicitly updated.
+Local saves now use v27 for model animation clips, source profiles and optional learning/language metadata; v1-v26 projects remain readable.
+Older live versions cannot open v27 files until explicitly updated.
 
 **Foot planting:** Grip & Pose Studio now offers **Keep feet planted**
 for left/right/both feet, timed holds, soft blending, enable/disable and deletion.

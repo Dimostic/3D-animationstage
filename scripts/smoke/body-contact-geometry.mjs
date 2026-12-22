@@ -61,6 +61,6 @@ console.log('PASS Collision cache: partial-bone deformation equals fresh skinnin
 
 
 const {createProject,createNode,validateProject}=await import('../../js/native3d/project.mjs');
-const legacy=createProject();legacy.version=24;const upgraded=validateProject(legacy);assert.equal(upgraded.version,26);
+const legacy=createProject();legacy.version=24;const upgraded=validateProject(legacy);assert.equal(upgraded.version,27);
 const current=createProject();current.nodes=[createNode('character',{id:'portable',preset:'amaka'})];current.nodes[0].poseKeys=[{time:0,joints:{},easing:'linear'},{time:1,joints:{head:[0,0,1]}}];assert.equal(validateProject(JSON.parse(JSON.stringify(current))).nodes[0].poseKeys[0].easing,'linear');current.nodes[0].poseKeys[0].easing='unsupported';assert.throws(()=>validateProject(current),/interpolation/);
-console.log('PASS v26 portability: v24 files upgrade, sampled interpolation survives JSON reopen, invalid modes are rejected');
+console.log('PASS v27 portability: v24 files upgrade, sampled interpolation survives JSON reopen, invalid modes are rejected');
