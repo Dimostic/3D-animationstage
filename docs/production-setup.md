@@ -155,3 +155,5 @@ matching nonces to every script.
   captions, save/reopen and exported playback. Record known unsupported features.
 - Enable hosted features individually through explicit adapters. The current
   `hostedServices` flag is an off switch, not a substitute for backend provisioning.
+
+Native preview acceptance uses the same 60-second startup budget as workspace and imported-character startup. Fixture readiness predicates remain unchanged. On failure, the child window reports loading/error status, scene name/count and a screenshot under ignored tmp/; signed asset capabilities are redacted.

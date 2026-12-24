@@ -1,3 +1,4 @@
+import {waitNativePreview} from './workspace-tools.mjs';
 import assert from 'node:assert/strict';
 import {createProject,createNode,cameraAt,validateProject} from '../../js/native3d/project.mjs';
 import {setSceneDuration} from '../../js/native3d/scene-duration.mjs';
@@ -25,7 +26,7 @@ export async function checkPlaybackClarity(page){
  // Camera policy survives a file round trip, preview snapshot and actual movie sampling.
  await page.evaluate(async()=>Native3D.install(JSON.parse(JSON.stringify(Native3D.project)),{reset:true}));
  const movie=await page.evaluate(()=>{const w=Native3D.world,c=document.createElement('canvas');c.width=160;c.height=90;const s=w.movieSession({camera:'scene',width:160,height:90,quality:'draft'});try{s.render(5,c,false);return w.shot.position.toArray();}finally{s.restore();}});assert.deepEqual(movie,close.position);
- const [popup]=await Promise.all([page.waitForEvent('popup'),page.click('#preview-window')]);await popup.waitForFunction(()=>window.Native3D?.project?.cameraShots.length===1&&Native3D.world.cameraView);await popup.evaluate(()=>Native3D.world.seek(9));assert.deepEqual(await popup.evaluate(()=>Native3D.world.shot.position.toArray()),close.position);await popup.close();
+ const [popup]=await Promise.all([page.waitForEvent('popup'),page.click('#preview-window')]);await waitNativePreview(popup,()=>window.Native3D?.project?.cameraShots.length===1&&Native3D.world.cameraView);await popup.evaluate(()=>Native3D.world.seek(9));assert.deepEqual(await popup.evaluate(()=>Native3D.world.shot.position.toArray()),close.position);await popup.close();
  await page.evaluate(async json=>Native3D.install(JSON.parse(json),{reset:true}),original);
  console.log('PASS playback clarity: 10-to-2 scene length/ruler/Undo, named shortening errors, camera playback choice, 1-second zoom held for 10 seconds, policy save/Undo, preview and movie');
 }

@@ -20,3 +20,15 @@ export async function openSpeechExample(page,{keepOpen=false}={}){
  await page.waitForFunction(id=>document.querySelector('#loading').hidden&&Native3D.project.speech.length===2&&Native3D.project.speech[0].id!==id,old,{timeout:60000});
  if(!keepOpen)await closeWorkspaceTools(page);
 }
+
+// Native popup startup includes authenticated HTML, the bundle and model fetches.
+// Match the 60-second workspace/import startup budget; retain each fixture's
+// exact ready condition and emit child-window diagnostics on a real failure.
+export async function waitNativePreview(page,condition,arg=null,options={}){
+ try{return await page.waitForFunction(condition,arg,{timeout:60000,...options});}
+ catch(error){
+  const state=await page.evaluate(()=>({native:!!window.Native3D,loading:document.querySelector('#loading')?.hidden,status:document.querySelector('#status')?.textContent,error:document.querySelector('#status')?.dataset.error,project:window.Native3D?.project?.name,nodes:window.Native3D?.project?.nodes.length})).catch(()=>({closed:page.isClosed()}));
+  console.log('Native preview startup diagnostics',JSON.stringify(state).replace(/\d{10}\.[a-f0-9]{64}/g,'[asset-ticket]'));
+  await page.screenshot({path:'tmp/native-preview-startup-failure.png'}).catch(()=>{});throw error;
+ }
+}
