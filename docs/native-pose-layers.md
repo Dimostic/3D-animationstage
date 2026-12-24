@@ -60,8 +60,8 @@ of arbitrary animation layers, automatic balance or physics.
 
 Introduced in native format v22, the layer stores optional `poseLayer` on characters and `strength` on
 pose keys. Existing v1-v21 projects open at their previous full strength. Older
-apps reject newer formats: current local saves use v26 (including sampled pose interpolation) and expanded limb
-correction storage. Keep an old copy for a site not yet updated.
+apps reject newer formats: current saves use v27 (including sampled pose interpolation, model clips and
+expanded limb correction storage). Keep an old copy for a site not yet updated.
 No deployment is implied by local implementation.
 
 Verification: build, then `node scripts/smoke/native3d.mjs --pose-layers-only`.
@@ -69,3 +69,11 @@ Checks measured bone rotations at 0/50/100%, per-part masks, raw editing, key
 weighting/retiming/copying, validation, draft isolation/cleanup, locking,
 Apply/Undo, active foot plants, reverse seeking, save/reopen, movie sampling,
 and group/custom-prop portability on both native characters.
+
+
+Release cancellation fix, 24 December 2026: closing Grip & Pose Studio now clears
+transient previews synchronously, before its window is hidden. This covers Escape,
+the window Close button, Close Tools and Reset Layout. Browser details-toggle
+notifications can be delayed; they are no longer the only cleanup trigger.
+Saved corrections and project history remain unchanged. The regression asserts
+immediate cleanup in the same close event for both rigs, including joint drafts.
