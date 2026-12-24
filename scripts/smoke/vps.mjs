@@ -210,6 +210,8 @@ try {
     assert.ok(mp4.getInfo().tracks.some(t => t.type === 'audio'));
     await page.screenshot({ path: 'tmp/hosted-3d-studio.png' });
     assert.deepEqual(errors, []);
+    // Release the completed legacy editor and its renderer before native checks.
+    await page.close();
     const native = await context.newPage(), nativeErrors=[];
     await installWebGLCounter(native);
     native.on('pageerror',error=>nativeErrors.push(error.message));

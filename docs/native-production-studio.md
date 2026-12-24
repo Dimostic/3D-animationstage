@@ -101,3 +101,5 @@ scaled scene objects at the playhead and preserves an original time-zero key.
 It does not record a rendered skeleton or automatically capture motion from video.
 
 Run `npm run test:production` for data/browser/portable-player coverage.
+
+Export reliability audit, 24 December: playable HTML and SCORM exports share a bounded 32 MiB cache of bundled player/model/licence sources within the loaded editor version. Project data is rebuilt on each export. Failed fetches are retryable, source reads time out after 60 seconds, and the Scenes status shows packaging/compression progress. This maintains existing export functionality; classroom development remains deferred. Hosted acceptance closes the completed legacy editor before native tests and explicitly foregrounds the editor after offline playback. HTML/SCORM downloads have a 90-second processing budget, matching the existing proof-render budget, while still validating archive content, licence/player inclusion and no redundant source fetches.
