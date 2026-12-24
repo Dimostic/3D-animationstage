@@ -28,7 +28,7 @@ parity with the latest 2D repository. See the [latest review and phased creation
 
 | Creative task | Native 3D status | Next acceptance gate |
 | --- | --- | --- |
-| Compose scenes, group, duplicate, lock, align and recover objects | Implemented | Larger multi-character scene and integrated-graphics performance measurements |
+| Compose scenes, group, duplicate, lock, align and recover objects | Implemented; local Scene Check resource inventory, largest-item selection and silent stage timing sample | Four-character inventory regression added; physical integrated-graphics/GPU and target-device performance measurements remain an acceptance gate |
 | Draw and refine paths/shapes | Implemented as planar mesh drawing | Keep distinct from volumetric mesh editing |
 | Animate object transforms and paths | Implemented; Dope Sheet and Graph Editor | Independent channel timing/tangents remain future work |
 | Apply character movements and activity kits | Implemented for Amaka/Tunde | Visually approved motions across standing/seated, outfits and proportions |

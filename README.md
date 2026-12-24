@@ -1,5 +1,18 @@
 # Animation Stage 3D
 
+**Scene Check (local):** open **Scene > Check Scene...** to inspect resource counts,
+find the largest items and run a short silent stage sample on this computer.
+Download a report to compare views/devices, or try Draft quality and restore it.
+Scene objects and keys stay unchanged. See [measurements and limits](docs/native-scene-check.md).
+
+**Animate & Adjust (local):** select a character or object and open **Inspector >
+Animate & Adjust...** for Choose, Preview, Adjust, Inspect and Apply in one movable
+window. Supports presets, activity kits, saved pose sequences and imported model
+clips. Travel to Point and Walk to Chair & Sit now share the same preview/Apply
+workflow, with stage destination picking, route markers and separate Sit/Stand timing.
+Preview uses the stage without editing the saved scene; Apply creates
+ordinary editable timeline tracks with Undo. See [controls and limits](docs/native-animate-adjust.md).
+
 **Pose sequences (local):** select a native character and open **Inspector >
 Build pose sequence...**. Arrange saved joint corrections with Move/Hold timing,
 reorder/duplicate/reverse, repeat, choose a return, preview, then Apply as editable

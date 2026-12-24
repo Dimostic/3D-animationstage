@@ -1,3 +1,6 @@
+import {checkSceneCheck} from './native3d-scene-check.mjs';
+import {checkAnimateTravel} from './native3d-animate-travel.mjs';
+import {checkAnimateAdjust} from './native3d-animate-adjust.mjs';
 import {checkSequenceFeet} from './native3d-sequence-feet.mjs';
 import {checkPoseReview} from './native3d-pose-review.mjs';
 import {checkPoseSequenceStrip} from './native3d-pose-sequence-strip.mjs';
@@ -116,6 +119,11 @@ try{
     }else if(process.argv.includes('--obj-import-only')){await runWorkspaceCheck(page,checkOBJImport);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--model-import-only')){await runWorkspaceCheck(page,checkModelImport);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--creation-integration-only')){for(const check of [checkCustomProps,checkModelReview,checkModelImport,checkOBJImport,checkCharacterSetup,checkRetarget,checkProduction,checkCreation,checkToolWindows]){console.log('CHECK creation integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);console.log('PASS creation integration');
+    }else if(process.argv.includes('--animate-adjust-integration-only')){for(const check of [checkAnimateAdjust,checkAnimateTravel,checkPaths,checkTravelViews,checkTimingCamera,checkAnimationPresets,checkPresetUsability,checkPoseSequence,checkPoseSequenceEdit,checkPoseSequenceStrip,checkPoseReview,checkSequenceFeet,checkToolWindows]){console.log('CHECK animation integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--scene-check-integration-only')){for(const check of [checkSceneCheck,checkAnimateAdjust,checkAnimateTravel,checkPoseSequenceEdit,checkToolWindows]){console.log('CHECK Scene Check integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--scene-check-only')){await runWorkspaceCheck(page,checkSceneCheck);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--animate-travel-only')){await runWorkspaceCheck(page,checkAnimateTravel);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--animate-adjust-only')){await runWorkspaceCheck(page,checkAnimateAdjust);await runWorkspaceCheck(page,checkAnimateTravel);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-sequence-integration-only')){for(const check of [checkCreation,checkPoseSequence,checkPoseSequenceEdit,checkPoseSequenceStrip,checkPoseReview,checkSequenceFeet,checkPoseAuthoring,checkContactMotionClips,checkCustomProps,checkToolWindows]){console.log('CHECK pose sequence integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);console.log('PASS pose sequence integration');
     }else if(process.argv.includes('--pose-sequence-strip-only')){await runWorkspaceCheck(page,checkPoseSequenceStrip);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-sequence-edit-only')){await runWorkspaceCheck(page,checkPoseSequenceEdit);assert.deepEqual(errors,[]);
@@ -281,6 +289,9 @@ try{
     await runWorkspaceCheck(page,checkRetarget);
     await runWorkspaceCheck(page,checkProduction);
     await runWorkspaceCheck(page,checkCreation);
+    await runWorkspaceCheck(page,checkSceneCheck);
+    await runWorkspaceCheck(page,checkAnimateAdjust);
+    await runWorkspaceCheck(page,checkAnimateTravel);
     await runWorkspaceCheck(page,checkPoseSequence);
     await runWorkspaceCheck(page,checkPoseSequenceEdit);
     await runWorkspaceCheck(page,checkPoseSequenceStrip);

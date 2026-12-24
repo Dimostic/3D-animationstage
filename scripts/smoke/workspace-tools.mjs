@@ -2,6 +2,11 @@ export async function openWorkspaceTool(page,id){
  await page.evaluate(id=>document.dispatchEvent(new CustomEvent('workspace-tool-open',{detail:{id}})),id);
  await page.locator('[data-workspace-tool="'+id+'"]:visible').waitFor();
 }
+export async function moveResizeWorkspaceTool(page,id){
+ const window=page.locator('[data-workspace-tool="'+id+'"]'),before=await window.boundingBox(),handle=await window.locator('.tool-window-handle').boundingBox();
+ await page.mouse.move(handle.x+25,handle.y+handle.height/2);await page.mouse.down();await page.mouse.move(handle.x-25,handle.y+handle.height/2+12,{steps:3});await page.mouse.up();
+ const grip=await window.locator('.tool-window-resizer').boundingBox();await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await page.mouse.down();await page.mouse.move(grip.x+grip.width/2+25,grip.y+grip.height/2-20,{steps:3});await page.mouse.up();return {before,after:await window.boundingBox()};
+}
 export async function closeWorkspaceTools(page){
  await page.evaluate(()=>{document.querySelector('[data-close-tools]')?.click();document.querySelectorAll('.timeline-menu-group,.timeline-view-tools,.timeline-key-actions,.timeline-tool-launchers').forEach(el=>el.open=false);});
 }

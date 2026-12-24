@@ -1,3 +1,6 @@
+import {checkSceneCheck} from './native3d-scene-check.mjs';
+import {checkAnimateTravel} from './native3d-animate-travel.mjs';
+import {checkAnimateAdjust} from './native3d-animate-adjust.mjs';
 import {checkSequenceFeet} from './native3d-sequence-feet.mjs';
 import {checkPoseReview} from './native3d-pose-review.mjs';
 import {checkPoseSequenceStrip} from './native3d-pose-sequence-strip.mjs';
@@ -263,6 +266,9 @@ try {
     await runWorkspaceCheck(native,checkRetarget);
     await runWorkspaceCheck(native,checkProduction);
     await runWorkspaceCheck(native,checkCreation);
+    await runWorkspaceCheck(native,checkSceneCheck);
+    await runWorkspaceCheck(native,checkAnimateAdjust);
+    await runWorkspaceCheck(native,checkAnimateTravel);
     await runWorkspaceCheck(native,checkPoseSequence);
     await runWorkspaceCheck(native,checkPoseSequenceEdit);
     await runWorkspaceCheck(native,checkPoseSequenceStrip);

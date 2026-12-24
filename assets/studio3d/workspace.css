@@ -181,3 +181,18 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 #pose-sequence-dialog [data-pf-list]>div{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #496179;padding:8px 0}#pose-sequence-dialog [data-pf-list] p{flex-basis:100%;margin:4px 0}#pose-sequence-dialog [data-pq-feet]{border-top:1px solid #496179;padding:8px 0}
 
 #pose-sequence-dialog [data-pq-feet]>summary{scroll-margin-top:48px}
+
+#animate-adjust [data-aa-frame]{width:100%;min-height:28px}
+#animate-adjust [data-aa-state]{display:block;padding:8px;border:1px solid #6489a6;border-radius:5px;margin:6px 0;font-weight:600}
+#animate-adjust [data-aa-message],#animate-adjust [data-pqr-status]{display:block;overflow-wrap:anywhere}
+#animate-adjust [data-aa-choice]{width:100%;min-width:0}
+
+#animate-adjust label:has(input[type="checkbox"]){display:flex;align-items:center;gap:7px}
+#animate-adjust input[type="checkbox"]{width:auto;min-height:0;flex:0 0 auto}
+
+#viewport[data-animate-destination]{cursor:crosshair}
+
+#scene-check output{display:block;overflow-wrap:anywhere;margin:8px 0}
+#scene-check dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
+#scene-check dt,#scene-check dd{margin:0;overflow-wrap:anywhere}#scene-check dd{font-weight:600}
+#scene-check .sc-table{overflow:auto;max-width:100%}#scene-check table{border-collapse:collapse;min-width:380px;width:100%}#scene-check th,#scene-check td{text-align:left;vertical-align:top;padding:6px;border-bottom:1px solid #496179}
