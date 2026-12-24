@@ -166,3 +166,5 @@ linear-path preservation, bounded sampled smooth error, duration/holds, limits,
 portable recipe/take integrity, distinct actual rendered pictures, unchanged
 project/view/time/context count, card click/keyboard/drag, step Undo/Redo,
 in-betweens, cancellation, Apply/reopen and mobile layout.
+
+Independent scene previews start from an empty scene before installing the requested snapshot. They do not download and build the classroom first. The preview regression checks that an Amaka-only sequence never requests Tunde, allows the same 60-second initialization budget as workspace startup, and reports preview state if initialization fails.
