@@ -1,0 +1,27 @@
+import {analysePoseFrames} from './pose-quality.mjs';
+import {withPoseSample,readPoseReviewFrame} from './pose-sampling.mjs';
+export function mountPoseQuality({dialog,world,actorId,compile,stopPreview,inspect,status}){
+ const panel=document.createElement('details');panel.dataset.pqQuality='';panel.innerHTML='<summary>Review movement quality</summary><p class="hint">Sample the actual character at 30 fps. Flags fast or abrupt joint movement, possible low-foot sliding and missed reported contact targets. This is advisory: skin intersections, anatomy, balance, moving supports and intentional shuffles still need visual review.</p><div class="paired"><label>Review from (s)<input data-pqr-from type="number" min="0" max="600" step="any"></label><label>Review to (s)<input data-pqr-to type="number" min="0" max="600" step="any"></label></div><details><summary>Review settings</summary><label>Fast joint threshold (degrees/s)<input data-pqr-speed type="number" min="30" max="1440" step="any" value="200"></label><p class="hint">Review up to 60 seconds per run. Foot-sliding candidates exceed 0.08 m/s near the lowest sampled ankle height; reported contact misses exceed 3 cm. Results are sampled, not continuous collision checks.</p></details><div class="paired"><button type="button" data-pqr-run>Review sequence</button><button type="button" data-pqr-cancel hidden>Cancel review</button></div><output data-pqr-status role="status">Add poses, then review before Apply.</output><ol data-pqr-results></ol>';
+ dialog.querySelector('[data-pq-steps]').before(panel);const $=s=>panel.querySelector(s);let job=null,signature='',disposed=false;
+ function cancel(){if(job)job.cancelled=true;job=null;$('[data-pqr-run]').disabled=false;$('[data-pqr-cancel]').hidden=true;}
+ function invalidate(key,result=null){if(key===signature)return;signature=key;cancel();$('[data-pqr-results]').replaceChildren();$('[data-pqr-status]').textContent='Draft changed. Run Review sequence for current results.';if(result){$('[data-pqr-from]').value=result.start.toFixed(3);$('[data-pqr-to]').value=Math.min(result.end,result.start+60).toFixed(3);}}
+ async function review(){
+  cancel();stopPreview();let current;
+  try{const result=compile(),start=Number($('[data-pqr-from]').value),end=Number($('[data-pqr-to]').value),speedLimit=Number($('[data-pqr-speed]').value);if(![...panel.querySelectorAll('input')].every(el=>el.value.trim()&&el.checkValidity())||end<=start||start<result.start||end>result.end+1e-6||end-start>60+1e-6)throw Error('Choose a review range inside this sequence, from 0 to 60 seconds long');
+   analysePoseFrames([],{speedLimit});current={cancelled:false,project:world.project,signature};job=current;const frames=[],count=Math.ceil((end-start)*30),times=new Set(Array.from({length:count+1},(_,i)=>Math.min(end,start+i/30)));for(const k of result.keys)if(k.time>=start&&k.time<=end)times.add(k.time);
+   $('[data-pqr-run]').disabled=true;$('[data-pqr-cancel]').hidden=false;$('[data-pqr-results]').replaceChildren();const ordered=[...times].sort((a,b)=>a-b).filter((t,i,list)=>!i||t-list[i-1]>1e-7);
+   let lastYield=performance.now();for(let i=0;i<ordered.length;i++){
+    if(current.cancelled||disposed||job!==current||world.project!==current.project||signature!==current.signature)throw Error('Review cancelled. Run it again for the current draft.');
+    frames.push(withPoseSample(world,result.project,ordered[i],()=>readPoseReviewFrame(world,actorId,ordered[i])));
+    if(i%8===0||performance.now()-lastYield>16){$('[data-pqr-status]').textContent='Reviewing frame '+(i+1)+' / '+ordered.length+'...';await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();}
+   }
+   if(current.cancelled||disposed||job!==current||world.project!==current.project||signature!==current.signature)throw Error('Review cancelled. Run it again for the current draft.');
+   const report=analysePoseFrames(frames,{speedLimit});for(const issue of report.issues){const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.dataset.pqrIssue=issue.type;button.textContent='Inspect '+issue.time.toFixed(3)+' s — '+issue.message;button.onclick=()=>inspect(issue,result);li.append(button);$('[data-pqr-results]').append(li);}
+   $('[data-pqr-status]').textContent=report.samples+' samples at 30 fps plus key boundaries; '+start.toFixed(2)+'–'+end.toFixed(2)+' s. '+report.issues.length+' advisory flags. Peak joint speed '+Math.round(report.peakDegreesPerSecond)+' degrees/s. '+(report.issues.length?'Click a flag, then refine that pose or its timing.':'No threshold flags in this range. Visually review skin clearance, balance and contact.');status('Pose quality review complete. Saved scene unchanged.');
+  }catch(e){if(!disposed&&(!current||job===current))$('[data-pqr-status]').textContent=e.message;}
+  finally{if(job===current){job=null;$('[data-pqr-run]').disabled=false;$('[data-pqr-cancel]').hidden=true;}}
+ }
+ $('[data-pqr-run]').onclick=review;$('[data-pqr-cancel]').onclick=()=>{cancel();$('[data-pqr-status]').textContent='Review cancelled. Saved scene unchanged.';};
+ dialog.addEventListener('input',()=>{cancel();$('[data-pqr-results]').replaceChildren();$('[data-pqr-status]').textContent='Values changed. Run Review sequence again.';});panel.addEventListener('toggle',()=>{if(!panel.open)cancel();});
+ return {invalidate,cancel,dispose(){disposed=true;cancel();}};
+}

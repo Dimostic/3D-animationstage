@@ -175,3 +175,9 @@ summary.surface-handle{min-height:24px;line-height:24px}summary.surface-handle>.
 #pose-sequence-dialog [data-pss-cards]{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:6px 0;overscroll-behavior:contain}#pose-sequence-dialog [data-pss-card]{flex:0 0 160px;max-width:160px;padding:4px;text-align:left;display:grid;gap:5px}#pose-sequence-dialog [data-pss-card] canvas{width:150px;height:94px;display:block;background:#172432}#pose-sequence-dialog [data-pss-card] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pose-sequence-dialog [data-pss-card][aria-pressed="true"]{outline:2px solid #ffcf58;outline-offset:-2px}#pose-sequence-dialog [data-pq-steps]>.pose-step-selected{border-color:#ffcf58}#pose-sequence-dialog [data-pq-strip] output{font-size:12px}
 
 #pose-sequence-dialog [data-pq-strip]>summary{scroll-margin-top:48px}
+
+#pose-sequence-dialog [data-pqr-results]{max-height:240px;overflow:auto;padding-left:24px}#pose-sequence-dialog [data-pqr-results] button{text-align:left;white-space:normal;overflow-wrap:anywhere;width:100%}#pose-sequence-dialog [data-pq-quality],#pose-sequence-dialog [data-pq-capture-panel]{border-top:1px solid #496179;padding:8px 0}
+
+#pose-sequence-dialog [data-pf-list]>div{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #496179;padding:8px 0}#pose-sequence-dialog [data-pf-list] p{flex-basis:100%;margin:4px 0}#pose-sequence-dialog [data-pq-feet]{border-top:1px solid #496179;padding:8px 0}
+
+#pose-sequence-dialog [data-pq-feet]>summary{scroll-margin-top:48px}

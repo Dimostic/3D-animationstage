@@ -1,0 +1,21 @@
+import {insertPoseInbetweens} from '../../js/native3d/pose-sequence-inbetweens.mjs';
+import assert from 'node:assert/strict';
+import {Quaternion,Euler} from 'three';
+import {analysePoseFrames} from '../../js/native3d/pose-quality.mjs';
+import {createProject,createNode,validateProject} from '../../js/native3d/project.mjs';
+import {compilePoseSequence} from '../../js/native3d/pose-sequence.mjs';
+import {packPoseSequence,readPoseSequence} from '../../js/native3d/pose-sequence-data.mjs';
+const q=x=>new Quaternion().setFromEuler(new Euler(x,0,0)).toArray();
+const frames=[0,1,2].map((_,i)=>({time:i/30,joints:{head:q(i===2?1:0)},feet:{L:[i*.01,0,0],R:[0,0,0]},contacts:[{name:'left palm',error:i===2?.08:0,weight:1}]}));
+const report=analysePoseFrames(frames);for(const type of ['speed','change','slide','contact'])assert.ok(report.issues.some(i=>i.type===type),type);assert.ok(report.issues.every(i=>i.time>=0&&i.time<=2/30));assert.equal(analysePoseFrames(frames.slice(0,1)).issues.length,0);
+assert.equal(analysePoseFrames(frames.map(f=>({...f,joints:{head:q(0)},feet:{L:[0,0,0]},contacts:[]}))).issues.length,0);
+assert.throws(()=>analysePoseFrames(frames,{speedLimit:NaN}));assert.throws(()=>analysePoseFrames([frames[1],frames[0]]));
+const p=createProject();p.nodes=[createNode('character',{id:'a',preset:'amaka',actionClips:[]})];const recipe={version:1,name:'Captured',steps:[{label:'Walk snapshot',joints:{head:[0,.2,0]},move:1,hold:1,easing:'smooth',captured:{preset:'amaka',time:.4}}],repeat:1,finish:'hold',returnSeconds:1};
+assert.deepEqual(readPoseSequence(packPoseSequence(recipe)),recipe);const built=compilePoseSequence(p,'a',recipe);validateProject(JSON.parse(JSON.stringify(built.project)));assert.ok(built.warnings.some(s=>s.includes('Captured joint')));
+for(const edit of [n=>n.actionClips=[{id:'walk',name:'walk',start:0,duration:1}],n=>n.gaze='camera',n=>n.seat={chairId:'missing'}]){const next=structuredClone(p);edit(next.nodes[0]);assert.throws(()=>compilePoseSequence(next,'a',recipe));}
+const muted=structuredClone(p);muted.nodes[0].poseLayer={enabled:true,strength:.4};assert.throws(()=>compilePoseSequence(muted,'a',recipe),/100%/);
+assert.equal(analysePoseFrames([{time:0,joints:{head:q(Math.PI-.01)},feet:{},contacts:[]},{time:1,joints:{head:q(-Math.PI+.01)},feet:{},contacts:[]}]).issues.length,0);
+const inserted=insertPoseInbetweens(recipe,0,2);assert.ok(inserted.steps.every(s=>s.captured?.preset==='amaka'));const turnBack=[0,.15,0].map((angle,i)=>({time:i/30,joints:{head:q(angle)},feet:{},contacts:[]}));assert.ok(analysePoseFrames(turnBack,{speedLimit:300}).issues.some(i=>i.type==='change'),'Abrupt reversal at constant speed');
+assert.throws(()=>readPoseSequence(packPoseSequence({...recipe,steps:[{...recipe.steps[0],captured:{preset:'fox',time:.4}}]})));
+const future=structuredClone(p);future.nodes[0].actionClips=[{id:'later-wave',name:'wave',start:4,duration:1}];assert.throws(()=>compilePoseSequence(future,'a',recipe),/remaining scene/);assert.doesNotThrow(()=>compilePoseSequence(future,'a',{...recipe,finish:'neutral',returnSeconds:1}));
+console.log('PASS pose review data: measured angular changes/shortest quaternions, low-foot sliding candidates, reported contact misses, stable negatives, timed flags, capture portability and idle-base conflict guards');

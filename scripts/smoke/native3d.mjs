@@ -1,3 +1,5 @@
+import {checkSequenceFeet} from './native3d-sequence-feet.mjs';
+import {checkPoseReview} from './native3d-pose-review.mjs';
 import {checkPoseSequenceStrip} from './native3d-pose-sequence-strip.mjs';
 import {checkPoseSequenceEdit} from './native3d-pose-sequence-edit.mjs';
 import {checkPoseSequence} from './native3d-pose-sequence.mjs';
@@ -114,10 +116,12 @@ try{
     }else if(process.argv.includes('--obj-import-only')){await runWorkspaceCheck(page,checkOBJImport);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--model-import-only')){await runWorkspaceCheck(page,checkModelImport);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--creation-integration-only')){for(const check of [checkCustomProps,checkModelReview,checkModelImport,checkOBJImport,checkCharacterSetup,checkRetarget,checkProduction,checkCreation,checkToolWindows]){console.log('CHECK creation integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);console.log('PASS creation integration');
-    }else if(process.argv.includes('--pose-sequence-integration-only')){for(const check of [checkCreation,checkPoseSequence,checkPoseSequenceEdit,checkPoseSequenceStrip,checkPoseAuthoring,checkContactMotionClips,checkCustomProps,checkToolWindows]){console.log('CHECK pose sequence integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);console.log('PASS pose sequence integration');
+    }else if(process.argv.includes('--pose-sequence-integration-only')){for(const check of [checkCreation,checkPoseSequence,checkPoseSequenceEdit,checkPoseSequenceStrip,checkPoseReview,checkSequenceFeet,checkPoseAuthoring,checkContactMotionClips,checkCustomProps,checkToolWindows]){console.log('CHECK pose sequence integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);console.log('PASS pose sequence integration');
     }else if(process.argv.includes('--pose-sequence-strip-only')){await runWorkspaceCheck(page,checkPoseSequenceStrip);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--pose-sequence-edit-only')){await runWorkspaceCheck(page,checkPoseSequenceEdit);assert.deepEqual(errors,[]);
-    }else if(process.argv.includes('--pose-sequence-only')){await runWorkspaceCheck(page,checkPoseSequence);await runWorkspaceCheck(page,checkPoseSequenceEdit);await runWorkspaceCheck(page,checkPoseSequenceStrip);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--sequence-feet-only')){await runWorkspaceCheck(page,checkSequenceFeet);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--pose-review-only')){await runWorkspaceCheck(page,checkPoseReview);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--pose-sequence-only')){await runWorkspaceCheck(page,checkSequenceFeet);await runWorkspaceCheck(page,checkPoseReview);await runWorkspaceCheck(page,checkPoseSequence);await runWorkspaceCheck(page,checkPoseSequenceEdit);await runWorkspaceCheck(page,checkPoseSequenceStrip);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--creation-only')){await runWorkspaceCheck(page,checkCreation);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--production-only')){await runWorkspaceCheck(page,checkProduction);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--retarget-only')){await runWorkspaceCheck(page,checkRetarget);assert.deepEqual(errors,[]);
@@ -280,6 +284,8 @@ try{
     await runWorkspaceCheck(page,checkPoseSequence);
     await runWorkspaceCheck(page,checkPoseSequenceEdit);
     await runWorkspaceCheck(page,checkPoseSequenceStrip);
+    await runWorkspaceCheck(page,checkPoseReview);
+    await runWorkspaceCheck(page,checkSequenceFeet);
     await runWorkspaceCheck(page,checkModelImport);
     await runWorkspaceCheck(page,checkOBJImport);
     await runWorkspaceCheck(page,checkPoseAuthoring);

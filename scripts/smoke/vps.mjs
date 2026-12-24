@@ -1,3 +1,5 @@
+import {checkSequenceFeet} from './native3d-sequence-feet.mjs';
+import {checkPoseReview} from './native3d-pose-review.mjs';
 import {checkPoseSequenceStrip} from './native3d-pose-sequence-strip.mjs';
 import {checkPoseSequenceEdit} from './native3d-pose-sequence-edit.mjs';
 import {checkPoseSequence} from './native3d-pose-sequence.mjs';
@@ -262,6 +264,8 @@ try {
     await runWorkspaceCheck(native,checkPoseSequence);
     await runWorkspaceCheck(native,checkPoseSequenceEdit);
     await runWorkspaceCheck(native,checkPoseSequenceStrip);
+    await runWorkspaceCheck(native,checkPoseReview);
+    await runWorkspaceCheck(native,checkSequenceFeet);
     await runWorkspaceCheck(native,checkModelImport);
     await runWorkspaceCheck(native,checkOBJImport);
     await runWorkspaceCheck(native,checkPoseAuthoring);

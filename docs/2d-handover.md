@@ -309,3 +309,32 @@ generated-action motion capture, physics or VR feature is added.
 
 Regression: `pose-sequence-strip.mjs`, `native3d-pose-sequence-strip.mjs`, included
 in `npm run test:pose-sequence`, full native and future authorized hosted checks.
+
+## Animated joint capture and sampled review ? 24 December
+
+Read-only reference at `9f4cbf8bddeac2ef1385d91758916f6785f74229`,
+`js/joint-live-pose.js` (Capture current/next pose, current versus idle base,
+selected pose inspection) and the earlier recorded `joint-live-motion.js` review
+in `2d-parity-2026-12-24.md`. The workflow idea is adapted; no SVG angles, pixel
+positions, live recorder implementation or sibling runtime code is copied.
+Native `pose-sampling.mjs` captures supported quaternion rotations relative to
+the same rig's idle pose. `pose-quality.mjs` and `pose-quality-ui.mjs` inspect
+sampled native joint speeds, low-foot motion and reported contact misses, with
+frame/joint navigation. Root/body/facial performance capture, dense skin clearance
+and balance certification remain incomplete. Regression:
+`scripts/smoke/pose-quality.mjs` and `native3d-pose-review.mjs`, included in local
+pose-sequence and future authorized hosted acceptance. No 2D files or deployment
+targets changed.
+
+## Foot holds alongside sequence authoring ? 24 December
+
+This increment reuses the existing native foot-plant IK, parent-space anchors
+and timeline clips. It extends the previously reviewed pin/pose-strip workflow
+intent (`joint-live-pose.js` / `joint-live-strip.js`, reference commit
+`9f4cbf8bddeac2ef1385d91758916f6785f74229`) with a native scene-specific draft
+editor, rather than copying 2D pixel pins. `pose-sequence-feet` and its UI keep
+anchors separate from portable correction recipes, preserve existing hold timing,
+and apply poses/foot edits atomically. Tests in `pose-sequence-feet.mjs` and
+`native3d-sequence-feet.mjs` verify actual foot geometry on both rigs, parent
+transforms, preview/cancel/history, safeguards and movie rendering. No 2D runtime
+or hosting target changes.

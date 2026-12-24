@@ -5,7 +5,9 @@ Build pose sequence...**. Arrange saved joint corrections with Move/Hold timing,
 reorder/duplicate/reverse, repeat, choose a return, preview, then Apply as editable
 pose keys. Save recipes in the project or share `.stage3dposes` files. This first
 increment appends new sequences after existing pose keys and protects contact ownership; it
-does not capture generated actions or automatically balance the character.
+does not automatically balance the character. Capture from an animation now
+samples supported visible joint rotations for reuse on an idle character; root
+travel, body lift/tilt, face and contact ownership remain separate.
 Reopen the latest intact applied sequence to refine joint angles/timing and Save
 changes. Live stage preview adds scrubbing and frame steps before Apply; manual
 key edits are protected from rebuilding.
@@ -13,6 +15,13 @@ Visual pose-strip cards now show actual stage pictures, support click/keyboard
 inspection and drag ordering. Step editing tools add draft Undo/Redo and 1–5
 editable in-betweens, with preserved timing/holds and sampled linear transitions.
 Refresh pictures after editing; smooth moves are approximated when split.
+**Foot holds** now lets you capture, inspect, retime, recapture or disable foot
+anchors in the same draft. Apply saves poses and foot edits together; Cancel
+discards them. Holds keep independent scene timing and are not included in pose
+recipe exports.
+Expand **Review movement quality** for timed advisory flags and click-to-inspect
+frames/joints. Review samples joint speed, possible foot sliding and reported
+contact misses; it does not certify anatomy, skin clearance or balance.
 See [the workflow and limits](docs/native-pose-sequences.md).
 Run `npm run test:pose-sequence`.
 

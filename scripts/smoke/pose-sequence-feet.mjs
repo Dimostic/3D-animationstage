@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {createProject,createNode} from '../../js/native3d/project.mjs';
+import {compilePoseSequence} from '../../js/native3d/pose-sequence.mjs';
+import {amendSequenceFeet} from '../../js/native3d/pose-sequence-feet.mjs';
+import {packPoseSequence} from '../../js/native3d/pose-sequence-data.mjs';
+const project=createProject();project.nodes=[createNode('character',{id:'a',preset:'amaka'})];const recipe={version:1,name:'Head pose',steps:[{label:'Head',joints:{head:[0,.15,0]},move:1,hold:1,easing:'smooth'}],repeat:1,finish:'initial',returnSeconds:1},result=compilePoseSequence(project,'a',recipe),before=JSON.stringify(result);
+const hold={id:'plant',enabled:true,start:0,duration:2,blend:.1,feet:{left:{position:[.1,.05,0],rotation:[0,0,0,1]}}},edits=new Map([['plant',hold]]),amended=amendSequenceFeet(result,'a',edits);
+assert.equal(JSON.stringify(result),before);assert.equal(amended.project.nodes[0].footPlants.length,1);assert.deepEqual(amended.keys,result.keys);assert.equal(amended.project.nodes[0].poseSequenceTakes[0].recipe.steps[0].joints.head[1],.15);assert.ok(!packPoseSequence(recipe).includes('footPlants'));
+const changed=structuredClone(hold);changed.duration=2.5;assert.deepEqual(amendSequenceFeet(amended,'a',new Map([['plant',changed]])).project.nodes[0].footPlants[0].feet,hold.feet);
+assert.equal(amendSequenceFeet(amended,'a',new Map([['plant',null]])).project.nodes[0].footPlants.length,0);assert.throws(()=>amendSequenceFeet(amended,'a',new Map([['other',{...hold,id:'other'}]])),/overlap/);
+assert.throws(()=>amendSequenceFeet(result,'a',new Map([['plant',{...hold,blend:2}]])));assert.throws(()=>amendSequenceFeet(result,'a',new Map([['plant',{...hold,start:599}]])));
+const locked=structuredClone(result);locked.project.nodes[0].locked=true;assert.throws(()=>amendSequenceFeet(locked,'a',edits),/Unlock/);
+console.log('PASS sequence foot holds data: immutable scene-only amendments, unchanged recipe/keys, preserved anchors, removal, overlap/blend/bounds refusal and lock guards');

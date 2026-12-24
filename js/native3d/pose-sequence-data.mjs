@@ -4,7 +4,7 @@ export function validatePoseSequence(value){
  if(!value||value.version!==1||typeof value.name!=='string'||!value.name.trim()||value.name.length>80||!Array.isArray(value.steps)||!value.steps.length||value.steps.length>40)throw Error('Name the sequence and add 1-40 poses');
  if(!Number.isInteger(value.repeat)||!finite(value.repeat,1,10)||!['initial','neutral','hold'].includes(value.finish)||!finite(value.returnSeconds,.1,30))throw Error('Choose 1-10 repeats, an ending and a return time from 0.1 to 30 seconds');
  let duration=0;
- for(const s of value.steps){if(!s||typeof s.label!=='string'||!s.label.trim()||s.label.length>80||!finite(s.move,.1,30)||!finite(s.hold,0,60)||!['smooth','linear'].includes(s.easing))throw Error('Each pose needs a name, Move 0.1-30 s, Hold 0-60 s and smooth/linear easing');validateJoints(s.joints);duration+=s.move+s.hold;}
+ for(const s of value.steps){if(!s||typeof s.label!=='string'||!s.label.trim()||s.label.length>80||!finite(s.move,.1,30)||!finite(s.hold,0,60)||!['smooth','linear'].includes(s.easing))throw Error('Each pose needs a name, Move 0.1-30 s, Hold 0-60 s and smooth/linear easing');validateJoints(s.joints);if(s.captured!==undefined&&(!s.captured||!['amaka','tunde'].includes(s.captured.preset)||!finite(s.captured.time,0,600)))throw Error('Invalid animated-pose source');duration+=s.move+s.hold;}
  duration=duration*value.repeat+(value.finish==='hold'?0:value.returnSeconds);if(duration>600)throw Error('Keep the complete sequence within 600 seconds');
  return structuredClone(value);
 }

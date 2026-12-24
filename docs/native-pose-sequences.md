@@ -168,3 +168,116 @@ project/view/time/context count, card click/keyboard/drag, step Undo/Redo,
 in-betweens, cancellation, Apply/reopen and mobile layout.
 
 Independent scene previews start from an empty scene before installing the requested snapshot. They do not download and build the classroom first. The preview regression checks that an Amaka-only sequence never requests Tunde, allows the same 60-second initialization budget as workspace startup, and reports preview state if initialization fails.
+
+## Capture a generated joint pose
+
+Select a native character and pause at the desired frame. Open **Inspector >
+Build pose sequence > Capture from an animation**. Capture time defaults to the
+saved playhead. **Show animation frame** shows that saved-scene sample in the
+live monitor. **Capture animated joint pose** adds the supported visible joint
+rotations, including existing corrections, as an editable draft step. It does
+not save or replace the original action. Refine its joints, Move/Hold and name;
+use Save new recipe or Export recipe file to reuse it.
+
+Captured rotations are measured against the same character's neutral joint
+pose. Apply them in an **idle interval without chair, speech or gaze**, with the
+pose layer and region strengths at 100 percent. The tool refuses conflicting
+application rather than adding the generated action twice. Choose Start after
+the source action, or load the recipe on a separate idle character. Existing foot
+plants retain priority. Fit reused poses to the target character and outfit.
+
+This is joint-pose capture, not complete performance recording: root travel,
+internal whole-body lift/tilt, facial expression, clothes, props and contact
+ownership are not captured. A crouch/jump/lying action can depend on those missing
+channels, so its joint snapshot does not reproduce that complete posture. Use
+its original full-body preset and manual corrections instead. Captures that
+exceed the existing joint-correction bounds are refused, never silently clamped.
+
+## Review movement quality before Apply
+
+Expand **Review movement quality**, choose a From/To range inside the sequence
+(up to 60 seconds), and click **Review sequence**. It evaluates the actual native
+character at 30 fps plus pose-key boundaries, reusing the existing scene entries
+without a second renderer. The scene, playhead, camera and saved keys are restored
+after each sample. Long work yields to the UI; Cancel review, changing an input,
+closing the panel or Escape discards the running review. Editing invalidates
+old results. Review further ranges for a longer take.
+
+Flags report fast joint rotation (default 200 degrees/s), abrupt speed changes,
+possible low-foot sliding (over 0.08 m/s near the lowest sampled ankle height),
+and missed reported contact targets/foot plants (over 3 cm). **Review settings**
+changes the joint-speed threshold. The report keeps the worst measured instance
+per issue/joint, with its time. Click **Inspect** to see that frame and highlight
+the associated sequence step; a supported joint is selected in Refine joint
+angles. Adjust joints, easing or Move time and rerun the review.
+
+The report is advisory, not a physical/anatomical certification. Deliberate
+shuffles, travel or moving supports can flag sliding; skin intersections,
+whole-body balance and arbitrary surface contact are not automatically audited.
+No flags means no configured threshold violations in the sampled range, not a
+claim of natural movement. View front, side and three-quarter angles as well.
+
+Modules: `pose-sampling`, `pose-quality`, `pose-quality-ui`; integration uses
+ordinary correction keys and optional captured-source metadata, keeping format
+v27. Current versions preserve the idle-base safeguard through recipe files,
+applied take records and inserted in-betweens. Older editors may not enforce the
+new authoring safeguard; use the current editor for captured recipes.
+
+Regression: `scripts/smoke/pose-quality.mjs` and `native3d-pose-review.mjs`, included
+in `npm run test:pose-sequence` and full local/future authorized hosted checks.
+They cover measured positives/negatives, timed inspection, both native rigs,
+actual captured walk joint rotations, unchanged source bones/time/view, overlay
+refusal, cancellation/Escape, recipe/project roundtrips and movie rendering.
+
+## Foot holds inside Pose Sequence
+
+Expand **Foot holds** after adding at least one pose. Choose Left, Right or Both
+feet and set Start, End and Blend in/out. The initial range follows the sequence;
+a new hold must fit inside it, last at least 0.1 seconds, and blend for at most
+half its duration. **Add foot hold to draft** captures the chosen feet from the
+actual sequence draft at Start, including its pose corrections. It creates no
+project change until the main **Apply pose keys** / **Save sequence changes**.
+Poses and foot edits are committed together as one Undo step. If you entered
+foot values without adding/updating them, Apply asks you to add or discard them.
+
+Use **Inspect** to see the hold midpoint in the live stage preview. Scrub or step
+the monitor to inspect other frames. The Foot holds status reports whether
+active foot anchors are reachable; run Review movement quality to find timed
+misses as well. Check floor, skin clearance and balance from multiple angles.
+The system compensates reachable limb motion; it does not balance the body,
+choose terrain contacts automatically or simulate physics. Non-uniform character
+or parent scale is refused when capturing anchors.
+
+**Edit timing** then **Update foot hold in draft** keeps the existing anchor.
+Changing the foot choice or clicking **Recapture** samples a new anchor at the
+hold's Start, with that hold temporarily excluded so it cannot capture its own
+IK result. **New hold** starts another hold. Same-foot enabled overlaps are
+refused before changing the draft. **Disable/Enable** and **Remove** also remain
+draft changes until Apply. **Discard foot-hold edits** restores all saved holds;
+Cancel/Escape discards all unapplied pose and foot edits. Step Undo/Redo remains
+specific to pose steps, not foot-hold edits.
+
+Applied holds use the existing **Foot plants** timeline bars and Grip & Pose
+Studio controls. They remain independent scene clips: changing pose timing,
+repeats, return or deleting a pose sequence does not silently retime/delete saved
+foot holds. Revisit their Start/End when changing sequence timing. Saved holds
+outside the current sequence are listed and inspectable; edit those through their
+existing timeline/Grip & Pose Studio controls or choose a sequence interval that
+contains them. Anchors follow the parent group's coordinate system.
+
+Foot anchors stay in the `.stage3d` scene (and complete resource packaging), not
+`.stage3dposes` recipes. Saving/exporting a recipe does not apply pending foot
+holds. Reused recipes need anchors fitted to their new character and scene.
+No new runtime channel or project format is added. Native modules
+`pose-sequence-feet.mjs` and `pose-sequence-feet-ui.mjs` integrate existing foot
+plants with the pose-sequence preview and atomic project history.
+
+Regression: `scripts/smoke/pose-sequence-feet.mjs` and
+`native3d-sequence-feet.mjs`, included in `npm run test:pose-sequence`, full native
+and future authorized hosted checks. Both rigs are tested under transformed
+parents, with actual root motion and measured foot positions, capture/recapture,
+preserved anchors on timing edits, source isolation, overlap/scale/lock guards,
+reach feedback, draft cancellation, project roundtrip, movie samples, atomic
+Undo/Redo and mobile bounds.
+
+Release audit: Recapture uses the currently entered Start/End when the hold is already selected. Hold final on a captured pose requires the remaining scene to stay idle, since its last correction continues after the sequence end; use a neutral/initial return before later actions.
