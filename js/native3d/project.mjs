@@ -1,3 +1,6 @@
+import {validatePoseSequences} from './pose-sequence-data.mjs';
+import {validateAssetInfo} from './asset-info.mjs';
+import {validateModellingAsset} from './modelling-data.mjs';
 import {validateEditions} from './language-editions.mjs';
 import {validateLearning} from './learning-data.mjs';
 import {validateModelClips} from './retarget.mjs';
@@ -73,6 +76,7 @@ export function validateProject(input) {
             let end=0;for(const cue of a.cues){if(!finite(cue.start,end-1e-6,a.duration)||!finite(cue.end,cue.start+.00001,a.duration+.001)||!Object.hasOwn(VISEMES,cue.viseme)||!finite(cue.strength,0,1.2))throw Error('Invalid speech cue timing/shape');end=cue.end;}
         }
         if(a.characterProfile!==undefined){if(a.type!=='glb')throw Error('Character setup requires a GLB asset');validateCharacterProfile(a.characterProfile);}
+        validateAssetInfo(a.assetInfo);validateModellingAsset(a);
         bytes+=a.data.length;if(bytes>180*1024*1024)throw Error('Embedded asset budget exceeded (approximately 128 MB)');
     }
     for(const n of p.nodes) {
@@ -82,7 +86,7 @@ export function validateProject(input) {
         if(n.castShadow!==undefined&&typeof n.castShadow!=='boolean')throw Error('Invalid cast shadow setting');
         if(n.locked!==undefined&&typeof n.locked!=='boolean')throw Error('Invalid object lock');
         if(n.lipSyncStrength!==undefined&&!finite(n.lipSyncStrength,0,1))throw Error('Mouth strength must be between 0 and 1');
-        validateModelClips(n,p);
+        validateModelClips(n,p);validateAssetInfo(n.assetInfo);
         validateShape(n);
         if(n.surface!==undefined){const s=n.surface;if(!s||!surfaceKinds.includes(n.kind)||!finite(s.roughness,0,1)||!finite(s.metalness,0,1)||!finite(s.opacity,.05,1)||!(s.texture===null||p.assets[s.texture]?.type==='image')||!Array.isArray(s.repeat)||s.repeat.length!==2||!s.repeat.every(v=>finite(v,.1,100)))throw Error('Invalid material or missing texture');}
         if(n.kind==='text'&&!label(n.text,100))throw Error('3D text is limited to 100 characters');
@@ -156,7 +160,7 @@ export function validateProject(input) {
     validateEditions(p);
     validateLearning(p);
     validateHandContacts(p,ids);
-    validateInteractions(p,ids);validatePoseData(p);validateFootPlants(p);validateContactMotions(p);
+    validateInteractions(p,ids);validatePoseData(p);validatePoseSequences(p);validateFootPlants(p);validateContactMotions(p);
     validateSurfaceLinks(p,ids);
     validateDrawings(p);
     validateSolidity(p);

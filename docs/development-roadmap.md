@@ -1,6 +1,6 @@
 # Capability checklist and development gates
 
-Reviewed against the native runtime on 22 December 2026. This is the current
+Reviewed against the native runtime on 24 December 2026. This is the current
 planning index. Older milestone documents describe the narrower state at their
 original date; their "missing" and "local only" labels are not a release inventory.
 Deployment status is independent of implementation: new work remains local until
@@ -22,9 +22,9 @@ provenance. This roadmap does not authorize deployment or paid asset purchases.
 ## Workflow parity checklist
 
 Reference baseline: explicitly reviewed 2D commit
-`908cdcfa5ba754b7658f2caa74f600a7e7fe69c2`, as recorded in
+`9f4cbf8bddeac2ef1385d91758916f6785f74229`, as recorded in
 [2D handover](2d-handover.md). This is a workflow checklist, not a claim of complete
-parity with the latest 2D repository. See the [new production/learning port inventory](2d-parity-2026-12.md) for implemented adaptations and remaining gates.
+parity with the latest 2D repository. See the [latest review and phased creation plan](2d-parity-2026-12-24.md) for implemented adaptations and remaining gates.
 
 | Creative task | Native 3D status | Next acceptance gate |
 | --- | --- | --- |
@@ -33,18 +33,24 @@ parity with the latest 2D repository. See the [new production/learning port inve
 | Animate object transforms and paths | Implemented; Dope Sheet and Graph Editor | Independent channel timing/tangents remain future work |
 | Apply character movements and activity kits | Implemented for Amaka/Tunde | Visually approved motions across standing/seated, outfits and proportions |
 | Manually correct joints and grips | Implemented; pose keys, mirroring and corrections | Local hand/foot targeting uses shoulder support, anatomical hinges and skin clearance; body-contact presets and supported low reaches added locally; whole-body balance remains planned |
-| Edit pose timing directly | Pose-key timeline lanes with local key-strength controls | Drag, precise time, copy/paste, neutral return, Delete/Undo and lock checks |
+| Edit pose timing directly | Pose-key timeline lanes, local key strength and Move/Hold/repeat pose sequences with project/portable recipes, intact-take reediting, live frame review, thumbnail cards and sampled in-betweens | Drag, precise time, copy/paste, neutral return, Delete/Undo and lock checks |
 | Speech, lip sync, gestures and captions | Implemented; locally generated/imported audio | Acoustic rhythm is heuristic; semantic word-aligned gestures are not implemented |
 | Camera shots, transitions and preview | Implemented | Continue checking stage/new-window/movie agreement |
 | Reusable props and scenes | Custom-prop files, IndexedDB library, scene collections and editable native scene packs implemented | Larger reviewed resource packs and asset budgets |
-| Multiple character identities and animation reuse | Two native rigs; imported clip timeline; calibrated Idle/Walk/Wave bake and original-source profiles | More real-rig visual review, facial mapping and broader retargeted motion before catalogue expansion |
+| Multiple character identities and animation reuse | Two native rigs; imported clip timeline/sequences; animated Fox workflow sample; calibrated Idle/Walk/Wave bake and original-source profiles | More real-rig visual review, facial mapping and broader retargeted motion before catalogue expansion |
 | Nigerian/African realistic and stylised characters | Pilot assets only | Reviewed varied ages, builds, hair, clothing and professions; licensed, age-appropriate assets |
 | Surface placement and collision protection | Implemented authoring guards | These are not gravity, friction, force or soft-body simulation |
 | Physics | Planned | Rigid-body drop/stack/roll/push, fixed/animated/simulated modes, timeline baking |
-| Modest modelling | Primitive dimensions, materials, grouped construction and imported meshes | Component editing, extrusion and bevel, with topology validation and Undo |
+| Modest modelling | Primitive dimensions, materials, grouped construction, imported meshes and editable GLB construction recipes (soft box, ring, revolve, extrusion/convex bevel) | Direct profile handles and component editing with dependency/topology checks |
 | Movie and static 3D export | Implemented | Imported/retargeted model GLBs retain embedded clips; whole-scene snapshot does not preserve procedural clips |
 | VR | Viewer start saved; no headset sessions | First walkthrough with headset, teleport, controller selection and target-device performance |
 | Simple games | Clickable lesson player/rules implemented; no game engine | Player controls, collision/game-state rules and actual device testing |
+
+The current [24 December phased plan](2d-parity-2026-12-24.md) prioritises
+creation, character/animal assets, pose authoring and later physics/capture/VR.
+**Animation classroom development is deferred.** Existing examples and player
+features do not change this priority. The historical milestones below provide
+context; follow the newer phase gates for new work.
 
 ## Ordered milestones
 
@@ -74,7 +80,7 @@ parity with the latest 2D repository. See the [new production/learning port inve
    animated contact from simulation; bake results so reverse seeking and movie
    frames agree. Character ragdolls and cloth simulation are later scope.
 4. **Practical modelling and scene packs.** Add modest mesh editing and reviewed
-   classroom, market, home, office and healthcare resources. Preserve simple
+   market, home, office and healthcare resources. Preserve simple
    dimensions/materials and library import for users who do not want to model.
 5. **Interactive playback.** Add VR walkthrough first, then selection/grabbing
    and approachable rules for optional small games. Reuse the portable world and

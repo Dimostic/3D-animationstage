@@ -229,20 +229,21 @@ export class World {
             if(point&&!(e.gestureHeadWeight>=1)&&![...(e.poseBase?.keys()||[])].some(b=>b.name==='head'||b.name.startsWith('neck'))){const authored=e.authoredGaze||['head','eye_L','eye_R'].map(name=>{const bone=e.actor.bone(name);return [bone,bone.quaternion.clone()];});for(const [bone,q]of authored)bone.quaternion.copy(q);e.actor.aim(point);if(e.gestureHeadWeight)for(const [bone,q]of authored)bone.quaternion.slerp(q,e.gestureHeadWeight);e.root.updateMatrixWorld(true);}
         }
     }
-    startPresetPreview(project,start,end,label,onEnd=null){
+    startPresetPreview(project,start,end,label,onEnd=null,{time=null,onFrame=null,ownerElement=null}={}){
         if(this.exporting||this.poseEditing)throw Error('Finish export or pose editing before previewing a preset.');
         this.stop();this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();
-        this.presetPreview={project,start,end,label,onEnd,started:performance.now(),time:this.time,helpers:this.helpers.visible};this.gizmo.detach();this.helpers.visible=false;this.request();
+        this.presetPreview={project,start,end,label,onEnd,onFrame,ownerElement,sampleTime:time,started:performance.now(),time:this.time,helpers:this.helpers.visible};this.gizmo.detach();this.helpers.visible=false;this.request();
     }
-    stopPresetPreview(){const preview=this.presetPreview;if(!preview)return;this.presetPreview=null;this.helpers.visible=preview.helpers;this.seek(preview.time,true);preview.onEnd?.();}
+    stopPresetPreview(){const preview=this.presetPreview;if(!preview)return;this.presetPreview=null;this.helpers.visible=preview.helpers;this.seek(preview.time,true);this.select(this.selected);preview.onEnd?.();}
+    setPresetPreviewTime(time){const p=this.presetPreview;if(!p||!Number.isFinite(time))return;p.sampleTime=Math.max(p.start,Math.min(p.end,time));this.request();}
     renderPresetPreview(now){
-        const preview=this.presetPreview,t=preview.start+(now-preview.started)/1000;if(t>=preview.end){this.stopPresetPreview();return;}
+        const preview=this.presetPreview,manual=preview.sampleTime!==null,t=manual?preview.sampleTime:preview.start+(now-preview.started)/1000;if(!manual&&t>=preview.end){this.stopPresetPreview();return;}
         const project=this.project,time=this.time,sampling=this.animationSampling,nodes=[...this.entries.values()].map(e=>[e,e.node]);
         try{
             this.project=preview.project;const byId=new Map(preview.project.nodes.map(n=>[n.id,n]));for(const [e]of nodes)e.node=byId.get(e.node.id)||e.node;
             this.animationSampling=true;this.seek(t,true);this.gizmo.detach();this.renderer.render(this.scene,this.cameraView?this.shot:this.camera);
         }finally{this.project=project;this.time=time;this.animationSampling=sampling;for(const [e,node]of nodes)e.node=node;}
-        this.request();
+        preview.onFrame?.(t);if(!manual)this.request();
     }
     async play(){this.stopPresetPreview();if(this.poseEditing)throw Error('Apply or cancel the Grip / Pose Studio preview before playback');this.cameraEditorCleanup?.();this.pathCleanup?.();this.drawingCleanup?.();this.gripPreview=null;this.gripEditor?.finish();if(this.exporting)throw Error('Finish or cancel movie export before playback');if(this.playing||this.starting){this.stop();return;}const bounds=this.previewBounds();if(this.time<bounds.start||this.time>=bounds.end)this.seek(bounds.start);this.playbackOrigin=this.time;const token=++this.playRequest;this.starting=true;
         if(this.playbackView==='editor')this.setCameraView(false);else if(this.playbackView==='scene'||this.project.cameraShots.length||this.cameraStudioPreview||this.activeTravelCamera)this.setCameraView(true);

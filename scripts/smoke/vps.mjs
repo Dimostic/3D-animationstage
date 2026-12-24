@@ -1,3 +1,7 @@
+import {checkPoseSequenceStrip} from './native3d-pose-sequence-strip.mjs';
+import {checkPoseSequenceEdit} from './native3d-pose-sequence-edit.mjs';
+import {checkPoseSequence} from './native3d-pose-sequence.mjs';
+import {checkCreation} from './native3d-creation.mjs';
 import {checkRetarget} from './native3d-retarget.mjs';
 import {checkProduction} from './native3d-production.mjs';
 import {checkCharacterSetup} from './native3d-character-setup.mjs';
@@ -254,6 +258,10 @@ try {
     await runWorkspaceCheck(native,checkCharacterSetup);
     await runWorkspaceCheck(native,checkRetarget);
     await runWorkspaceCheck(native,checkProduction);
+    await runWorkspaceCheck(native,checkCreation);
+    await runWorkspaceCheck(native,checkPoseSequence);
+    await runWorkspaceCheck(native,checkPoseSequenceEdit);
+    await runWorkspaceCheck(native,checkPoseSequenceStrip);
     await runWorkspaceCheck(native,checkModelImport);
     await runWorkspaceCheck(native,checkOBJImport);
     await runWorkspaceCheck(native,checkPoseAuthoring);

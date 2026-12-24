@@ -1,3 +1,6 @@
+import {mountPoseSequence} from './pose-sequence-ui.mjs';
+import {mountModelling} from './modelling-ui.mjs';
+import {mountAssetCatalogue} from './asset-catalogue-ui.mjs';
 import {removeLearningNodes} from './learning-data.mjs';
 import {mountLearningRuntime} from './learning-runtime.mjs';
 import {mountProduction} from './production-ui.mjs';
@@ -107,7 +110,7 @@ function contactControls(){
 }
 function refreshInspector(){
     contactUiState=selected+':'+!!world.constrained(selected);
-    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);modelReviewUI.refresh(n);characterSetupUI.refresh(n);modelAnimationsUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();activityKitsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();poseStudio.refresh();chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
+    const n=project.nodes.find(n=>n.id===selected);pathUI.refresh(n);modelReviewUI.refresh(n);characterSetupUI.refresh(n);modelAnimationsUI.refresh(n);modellingUI.refresh(n);assetCatalogueUI.refresh(n);drawingUI.refresh(n);shadowUI.refresh();$('#key').disabled=!n||!!n.rest;placementUI.refresh(n);solidityUI.refresh(n);contactUI.refresh(n);authoringUI.refresh(n);animationPresetsUI.refresh();activityKitsUI.refresh();objectInteractionsUI.refresh();contactStudio.refresh();poseStudio.refresh();poseSequenceUI.refresh(n);chairSequenceUI.refresh(n);arrangeUI.refresh(n);form.hidden=!n;$('#empty-selection').hidden=!!n;if(!n)return;
     form.elements.name.value=n.name;form.elements.visible.checked=n.visible;form.elements.color.value=n.color;
     const transform=sampleTransform(n,world.time);for(const k of ['position','rotation','scale'])transform[k].forEach((v,i)=>form.elements[k+i].value=Number((k==='rotation'?v*180/Math.PI:v).toFixed(4)));
     form.elements.parent.replaceChildren(new Option('World',''));
@@ -170,10 +173,13 @@ const activityKitsUI=mountActivityKits({getWorld:()=>world,getSelected:()=>selec
 const modelImportUI=mountModelImport({getWorld:()=>world,change,select,download,status});
 const productionUI=mountProduction({getWorld:()=>world,getSelected:()=>selected,change,install,select,status,download,exportMovie:movieUI.export});
 const modelReviewUI=mountModelReview({getWorld:()=>world,getSelected:()=>selected,status});
+const modellingUI=mountModelling({getWorld:()=>world,getSelected:()=>selected,change,select,status});
+const assetCatalogueUI=mountAssetCatalogue({getWorld:()=>world,getSelected:()=>selected,change,select,status,download});
 const characterSetupUI=mountCharacterSetup({getWorld:()=>world,getSelected:()=>selected,change,status,download});
 const modelAnimationsUI=mountModelAnimations({getWorld:()=>world,getSelected:()=>selected,change,status,download});
 const animationPresetsUI=mountAnimationPresets({getWorld:()=>world,getSelected:()=>selected,change,status});
 const poseStudio=mountPoseStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
+const poseSequenceUI=mountPoseSequence({getWorld:()=>world,getSelected:()=>selected,change,status,download});
 const contactStudio=mountContactStudio({getWorld:()=>world,getSelected:()=>selected,change,status});
 const scenePlaybackUI=mountScenePlayback({getWorld:()=>world,getProject:()=>project,change,status});
 const toolWindows=mountToolWindows();

@@ -1,0 +1,14 @@
+const text=(s,n)=>typeof s==='string'&&s.length<=n;
+export const assetKinds=['human','animal','prop'],assetStyles=['realistic','stylised','avatar','unspecified'];
+export function validateAssetInfo(info){
+ if(info===undefined)return;if(!info||info.version!==1||!assetKinds.includes(info.kind)||!assetStyles.includes(info.style))throw Error('Choose an asset category and visual style');
+ for(const key of ['creator','license','country','culture','species','clothing','notes'])if(!text(info[key]??'',key==='notes'?2000:240))throw Error('Asset descriptions are too long');
+ for(const key of ['source','licenseUrl'])if(info[key]!==undefined&&info[key]!==''){if(!text(info[key],1000))throw Error('Asset source URL is too long');let url;try{url=new URL(info[key]);}catch{throw Error('Use an http/https source or licence URL');}if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw Error('Use an http/https source or licence URL without credentials');}
+ if(info.review!==undefined&&!['draft','reviewed'].includes(info.review))throw Error('Choose Draft or Reviewed for this asset');
+}
+export const catalogue=[
+ {id:'amaka',name:'Amaka',preset:'amaka',info:{version:1,kind:'human',style:'realistic',creator:'Animation Stage / MakeHuman CC0 system assets',license:'CC0-1.0 source artwork',source:'https://www.makehumancommunity.org/',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',country:'Nigeria (fictional pilot)',culture:'',clothing:'Casual suit; elegant suit',notes:'One existing fictional pilot rig, not a new ethnic-identity collection.',review:'reviewed'}},
+ {id:'tunde',name:'Tunde',preset:'tunde',info:{version:1,kind:'human',style:'realistic',creator:'Animation Stage / MakeHuman CC0 system assets',license:'CC0-1.0 source artwork',source:'https://www.makehumancommunity.org/',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',country:'Nigeria (fictional pilot)',culture:'',clothing:'Casual suit; elegant suit',notes:'One existing fictional pilot rig, not a new ethnic-identity collection.',review:'reviewed'}},
+ {id:'fox',name:'Fox - animated workflow sample',file:'fox.glb',scale:.01,hash:'d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7',info:{version:1,kind:'animal',style:'stylised',species:'Fox',creator:'PixelMannen (model); tomkranis (rig/animation); AsoboStudio & scurest (glTF conversion)',license:'Model CC0-1.0; rig/animation/conversion CC-BY-4.0',source:'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',notes:'Authored Survey, Walk and Run clips. Stylised validation sample; not a photorealistic African animal pack.',review:'reviewed'}}
+];
+export function assetCredits(project){const entries=[...Object.values(project.assets||{}).map(a=>a.assetInfo),...project.nodes.map(n=>n.assetInfo)].filter(Boolean);return [...new Map(entries.map(i=>[JSON.stringify(i),i])).values()];}

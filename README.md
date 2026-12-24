@@ -1,5 +1,32 @@
 # Animation Stage 3D
 
+**Pose sequences (local):** select a native character and open **Inspector >
+Build pose sequence...**. Arrange saved joint corrections with Move/Hold timing,
+reorder/duplicate/reverse, repeat, choose a return, preview, then Apply as editable
+pose keys. Save recipes in the project or share `.stage3dposes` files. This first
+increment appends new sequences after existing pose keys and protects contact ownership; it
+does not capture generated actions or automatically balance the character.
+Reopen the latest intact applied sequence to refine joint angles/timing and Save
+changes. Live stage preview adds scrubbing and frame steps before Apply; manual
+key edits are protected from rebuilding.
+Visual pose-strip cards now show actual stage pictures, support click/keyboard
+inspection and drag ordering. Step editing tools add draft Undo/Redo and 1–5
+editable in-betweens, with preserved timing/holds and sampled linear transitions.
+Refresh pictures after editing; smooth moves are approximated when split.
+See [the workflow and limits](docs/native-pose-sequences.md).
+Run `npm run test:pose-sequence`.
+
+**3D creation phase 1 (local, 24 December):** use **Scene > Build 3D Shape...**
+for soft boxes, rings, revolved profiles and outline extrusion; select the result
+and choose **Edit 3D construction...** to refine it. **Characters & Animals...**
+adds searchable resources, source/clothing metadata and a licensed animated Fox
+sample alongside the existing human pilots. **Model animation clips > Build
+animation sequence...** compiles repeated supplied clips into editable timeline
+bars. See [controls and limits](docs/3d-creation-phase1.md),
+[the latest 2D review and phased plan](docs/2d-parity-2026-12-24.md), and run
+`npm run test:creation`. The animation classroom is deferred; realistic African
+character packs, video mocap, AI, physics and VR remain future phases.
+
 **Imported-character animation (local):** **Inspector > Set up imported character
 > 3. Check & save > Use basic animations** adds calibrated Idle, in-place Walk
 and Wave to a Model animation timeline lane. Preview first, then explicitly Apply;

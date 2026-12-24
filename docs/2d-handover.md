@@ -235,3 +235,77 @@ New data/browser regressions: `production.mjs`, `native3d-production.mjs`,
 `native3d-learning.mjs`; run `npm run test:production`. Separate native humanoid
 retargeting uses `retarget.mjs` and `native3d-retarget.mjs`; run
 `npm run test:retarget`. No 2D source or deployment target changes.
+
+## 24 December creation and animal-resource phase
+
+Explicitly reviewed/advanced the source pin to
+`9f4cbf8bddeac2ef1385d91758916f6785f74229` (Deploy 20261224b). The
+[review and phase gates](2d-parity-2026-12-24.md) supersede older classroom
+priorities: **animation classroom development is deferred**.
+
+Reviewed live pose/strip/motion, object properties/recording, illustrated
+studio/director/portrait performance, African SVG catalogues, animal studio/
+sequence and writing modules. Adopted the reusable-resource, authored identity/
+wardrobe/provenance and ordered animal-clip concepts in native `asset-info`,
+`asset-catalogue-ui`, `asset-preview` and `model-routine` modules. Native
+`modelling-data`, `modelling` and `modelling-ui` add modest volumetric construction
+for the user's 3D priority; this geometry is not copied SVG artwork.
+
+Saved resources retain model-clip duration and distinct metadata, ordinary model
+timeline bars remain editable, previews are independent, and Apply is reversible.
+The licensed stylised Fox is a real animated sample; Amaka/Tunde remain the two
+human pilots. Realistic diverse human/animal packs, unified pose-strip authoring,
+video mocap, AI, dynamics and XR have explicit later gates, not placeholder claims.
+
+Regression: `creation.mjs`, `native3d-creation.mjs`; run `npm run test:creation`.
+Existing resource/import/retarget/production/tutorial checks cover integration.
+No 2D runtime imports, SVG joint solvers, files, credentials or hosting changed.
+
+## Native pose-sequence increment and creation debugging
+
+Continued the same pinned `9f4cbf8bddeac2ef1385d91758916f6785f74229` review,
+reading `joint-live-strip.js` through `npm run reference`: ordered poses,
+Move/Hold timing, duplicate/reorder/reverse and explicit preview/save. The native
+`pose-sequence-data`, `pose-sequence`, `pose-sequence-ui` modules adapt those ideas
+to native joint corrections, quaternion interpolation and ordinary Pose keys.
+Recipes are project metadata or portable `.stage3dposes` files. Append-only
+compilation protects existing interpolation, linked contacts and manual edits;
+full rendered-pose recording, thumbnail strips, pins and in-between generation
+remain separate work. No classroom features were added.
+
+Regression: `pose-sequence.mjs`, `native3d-pose-sequence.mjs`, plus creation input
+and existing hand/foot pose-authoring checks. Run `npm run test:pose-sequence`.
+See [workflow, debugging fixes and exact limits](native-pose-sequences.md).
+
+
+## Reopening pose sequences and live review
+
+Continued the native editing workflow from the same pinned live-strip design
+reference. Applied takes now retain compact recipe/start/context metadata and
+can be reopened when their expected ordinary keys remain intact. Replacement and
+deletion protect manual keys and later timing; removing a stale edit record keeps
+those keys. Inline local-joint refinement, exact pose inspection and a copied
+stage monitor reuse the existing preview renderer, with play/scrub/frame controls.
+No SVG joint angles, classroom services or second WebGL renderer were introduced.
+
+Regression: `pose-sequence-edit.mjs`, `native3d-pose-sequence-edit.mjs`, plus the
+existing sequence, preset-usability, pose-authoring and portable-resource suites.
+Run `npm run test:pose-sequence`; see [controls and limits](native-pose-sequences.md).
+
+## Visual strip and sampled in-betweens
+
+Re-read `joint-live-strip.js` at pinned 2D commit
+`9f4cbf8bddeac2ef1385d91758916f6785f74229` using `npm run reference`:
+thumbnail cards, click selection, internal drag ordering, step history and
+sampled in-betweens compiled into ordinary editable poses. Native modules
+`pose-sequence-strip-ui` and `pose-sequence-inbetweens` adapt these concepts using
+the shared 3D stage renderer and quaternion correction sampling. No SVG artwork,
+pixel coordinates, 2D solvers or runtime imports were copied.
+
+Pictures are cancellable editor-only captures. In-betweens preserve duration and
+destination Hold, with sampled linear steps and an explicit smooth-approximation
+limit. Draft step Undo/Redo is independent of project Undo. No classroom work,
+generated-action motion capture, physics or VR feature is added.
+
+Regression: `pose-sequence-strip.mjs`, `native3d-pose-sequence-strip.mjs`, included
+in `npm run test:pose-sequence`, full native and future authorized hosted checks.

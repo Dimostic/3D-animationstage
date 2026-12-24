@@ -1197,6 +1197,142 @@
         }
       ],
       "region": "body"
+    },
+    {
+      "id": "creation-modelling",
+      "file": "creation-modelling.png",
+      "caption": "Choose a shape, adjust its profile, then Preview 3D shape.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual native app captured by scripts/smoke/native3d-creation.mjs",
+      "targets": [
+        {
+          "selector": "#modelling-dialog [data-md-preview]",
+          "label": "Choose a shape, adjust its profile, then Preview 3D shape."
+        }
+      ]
+    },
+    {
+      "id": "creation-catalogue",
+      "file": "creation-catalogue.png",
+      "caption": "Filter Animal, preview Fox, then explicitly Add resource.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual native app captured by scripts/smoke/native3d-creation.mjs",
+      "targets": [
+        {
+          "selector": "#asset-catalogue-dialog [data-ac-add]",
+          "label": "Filter Animal, preview Fox, then explicitly Add resource."
+        }
+      ]
+    },
+    {
+      "id": "creation-sequence",
+      "file": "creation-sequence.png",
+      "caption": "Choose clips, source ranges, timing and repeats; Preview before Apply.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual native app captured by scripts/smoke/native3d-creation.mjs",
+      "targets": [
+        {
+          "selector": "#model-routine-dialog [data-mr-preview]",
+          "label": "Choose clips, source ranges, timing and repeats; Preview before Apply."
+        }
+      ]
+    },
+    {
+      "id": "native3d-pose-sequence",
+      "file": "native3d-pose-sequence.png",
+      "caption": "Add saved poses, then adjust Move and Hold times.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual app captured by scripts/smoke/native3d-pose-sequence.mjs",
+      "targets": [
+        {
+          "selector": "#pose-sequence-dialog [data-pq-add]",
+          "label": "Add saved poses, then adjust Move and Hold times."
+        }
+      ]
+    },
+    {
+      "id": "native3d-pose-sequence-apply",
+      "file": "native3d-pose-sequence-apply.png",
+      "caption": "Scroll to Preview sequence, choose the ending, then Apply pose keys.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual app captured by scripts/smoke/native3d-pose-sequence.mjs",
+      "targets": [
+        {
+          "selector": "#pose-sequence-dialog [data-pq-preview]",
+          "label": "Scroll to Preview sequence, choose the ending, then Apply pose keys."
+        }
+      ]
+    },
+    {
+      "id": "native3d-pose-sequence-reopen",
+      "file": "native3d-pose-sequence-reopen.png",
+      "caption": "Choose the latest intact applied sequence and click Edit selected sequence.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual app captured by scripts/smoke/native3d-pose-sequence-edit.mjs",
+      "targets": [
+        {
+          "selector": "#pose-sequence-dialog [data-pq-edit]",
+          "label": "Choose the latest intact applied sequence and click Edit selected sequence."
+        }
+      ]
+    },
+    {
+      "id": "native3d-pose-sequence-edit",
+      "file": "native3d-pose-sequence-edit.png",
+      "caption": "Reopen an intact take, refine joints and scrub the live stage preview.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual app captured by scripts/smoke/native3d-pose-sequence-edit.mjs",
+      "targets": [
+        {
+          "selector": "#pose-sequence-dialog [data-pq-monitor]",
+          "label": "Reopen an intact take, refine joints and scrub the live stage preview."
+        }
+      ]
+    },
+    {
+      "id": "native3d-pose-sequence-strip",
+      "file": "native3d-pose-sequence-strip.png",
+      "caption": "Refresh actual stage pictures, choose a card, reorder or add in-betweens.",
+      "region": "body",
+      "viewport": {
+        "width": 1500,
+        "height": 1000
+      },
+      "source": "Actual app captured by scripts/smoke/native3d-pose-sequence-strip.mjs",
+      "targets": [
+        {
+          "selector": "#pose-sequence-dialog [data-pq-strip]",
+          "label": "Refresh actual stage pictures, choose a card, reorder or add in-betweens."
+        }
+      ]
     }
   ],
   "speechSupplementCapturedAt": "2026-12-04T01:14:38.415Z",
@@ -1207,5 +1343,7 @@
   "correctionFilesCapturedAt": "2026-12-05T22:24:46.479Z",
   "modelReviewCapturedAt": "2026-12-05T23:30:36.247Z",
   "modelImportCapturedAt": "2026-12-06T11:26:36.417Z",
-  "characterSetupCapturedAt": "2026-12-06T11:25:28.325Z"
+  "characterSetupCapturedAt": "2026-12-06T11:25:28.325Z",
+  "creationCapturedAt": "2026-12-24T06:57:51.889Z",
+  "poseSequenceCapturedAt": "2026-12-24T08:49:03.909Z"
 }

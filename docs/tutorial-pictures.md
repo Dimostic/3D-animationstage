@@ -112,3 +112,16 @@ Character Setup supplement: run `node scripts/capture-character-setup-tutorial.m
 after building and starting the loopback server. Three actual-app images cover
 size/facing, editable roles and joint checks/saving (85 total). The mannequin is
 an original generated fixture, not a newly supplied production character.
+
+Creation/resource supplement: run `npm run test:creation`, then
+`node scripts/capture-creation-tutorial.mjs`. This packages three actual-app
+screenshots produced by the browser regression: Build 3D Shape, Characters &
+Animals and Model Animation Sequence. The test also captures independent mesh
+and animated Fox previews in ignored `tmp/`. Rebuild before tutorial checks.
+No generated illustration, voice-over or additional classroom feature is added.
+
+Pose-sequence supplement: run `npm run test:pose-sequence`, then
+`node scripts/capture-pose-sequence-tutorial.mjs`. Five actual-app captures show
+adding/ordering corrections, the scrolled Preview/Apply controls, reopening an
+applied take, inline joint/live-stage review and the visual strip/in-between controls. Rebuild
+before checking the tutorials.

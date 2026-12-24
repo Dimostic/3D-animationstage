@@ -1,3 +1,7 @@
+import {checkPoseSequenceStrip} from './native3d-pose-sequence-strip.mjs';
+import {checkPoseSequenceEdit} from './native3d-pose-sequence-edit.mjs';
+import {checkPoseSequence} from './native3d-pose-sequence.mjs';
+import {checkCreation} from './native3d-creation.mjs';
 import {checkProduction} from './native3d-production.mjs';
 import {checkRetarget} from './native3d-retarget.mjs';
 import {checkCharacterSetup} from './native3d-character-setup.mjs';
@@ -109,6 +113,12 @@ try{
     }else if(process.argv.includes('--pose-authoring-only')){await runWorkspaceCheck(page,checkPoseAuthoring);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--obj-import-only')){await runWorkspaceCheck(page,checkOBJImport);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--model-import-only')){await runWorkspaceCheck(page,checkModelImport);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--creation-integration-only')){for(const check of [checkCustomProps,checkModelReview,checkModelImport,checkOBJImport,checkCharacterSetup,checkRetarget,checkProduction,checkCreation,checkToolWindows]){console.log('CHECK creation integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);console.log('PASS creation integration');
+    }else if(process.argv.includes('--pose-sequence-integration-only')){for(const check of [checkCreation,checkPoseSequence,checkPoseSequenceEdit,checkPoseSequenceStrip,checkPoseAuthoring,checkContactMotionClips,checkCustomProps,checkToolWindows]){console.log('CHECK pose sequence integration: '+check.name);await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}await checkTutorials(page);assert.deepEqual(errors,[]);console.log('PASS pose sequence integration');
+    }else if(process.argv.includes('--pose-sequence-strip-only')){await runWorkspaceCheck(page,checkPoseSequenceStrip);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--pose-sequence-edit-only')){await runWorkspaceCheck(page,checkPoseSequenceEdit);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--pose-sequence-only')){await runWorkspaceCheck(page,checkPoseSequence);await runWorkspaceCheck(page,checkPoseSequenceEdit);await runWorkspaceCheck(page,checkPoseSequenceStrip);assert.deepEqual(errors,[]);
+    }else if(process.argv.includes('--creation-only')){await runWorkspaceCheck(page,checkCreation);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--production-only')){await runWorkspaceCheck(page,checkProduction);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--retarget-only')){await runWorkspaceCheck(page,checkRetarget);assert.deepEqual(errors,[]);
     }else if(process.argv.includes('--assets-only')){for(const check of [checkModelReview,checkModelImport,checkOBJImport,checkCharacterSetup]){await runWorkspaceCheck(page,check);assert.deepEqual(errors,[]);}console.log('PASS recent asset workflows');
@@ -266,6 +276,10 @@ try{
     await runWorkspaceCheck(page,checkCharacterSetup);
     await runWorkspaceCheck(page,checkRetarget);
     await runWorkspaceCheck(page,checkProduction);
+    await runWorkspaceCheck(page,checkCreation);
+    await runWorkspaceCheck(page,checkPoseSequence);
+    await runWorkspaceCheck(page,checkPoseSequenceEdit);
+    await runWorkspaceCheck(page,checkPoseSequenceStrip);
     await runWorkspaceCheck(page,checkModelImport);
     await runWorkspaceCheck(page,checkOBJImport);
     await runWorkspaceCheck(page,checkPoseAuthoring);
