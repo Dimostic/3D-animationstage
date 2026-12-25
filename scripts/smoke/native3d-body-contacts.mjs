@@ -9,7 +9,10 @@ export async function checkBodyContacts(page){
  await import('./body-contact-geometry.mjs');
  fs.mkdirSync('tmp',{recursive:true});const shoulder=new Bone(),upperTwist=new Bone();shoulder.add(upperTwist);upperTwist.position.set(1,0,0);const originalRoll=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),Math.PI/3);shoulder.quaternion.copy(originalRoll);distributeManualArmTwist({shoulder,upperTwist,upper:new Vector3(1,0,0)});assert.ok(shoulder.quaternion.angleTo(new Quaternion())<Math.PI/8);assert.ok(upperTwist.getWorldQuaternion(new Quaternion()).angleTo(originalRoll)<1e-6);assert.throws(()=>bodyContactOptions({reach:NaN},10));assert.throws(()=>bodyContactOptions({limb:'left-foot',feature:'palm'},10));
  const original=await page.evaluate(()=>JSON.stringify(Native3D.project)),q=s=>page.locator('#body-contact-presets '+s),results=[];
- const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-bc-preview-pose]').disabled&&document.querySelector('#loading').hidden);
+ // Movement preparation checks interpolated skin clearance, then Apply rebuilds
+ // the native scene. Keep the exact readiness condition with an import-scale
+ // bounded budget; a long-lived hosted browser can exceed the default 30 s.
+ const ready=async()=>{try{return await page.waitForFunction(()=>!document.querySelector('[data-bc-preview-pose]').disabled&&document.querySelector('#loading').hidden,null,{timeout:90000});}catch(error){console.log('Body contact readiness diagnostics',await page.evaluate(()=>({loading:!document.querySelector('#loading')?.hidden,preparing:document.querySelector('[data-bc-preview-pose]')?.disabled,contact:document.querySelector('[data-bc-status]')?.textContent,status:document.querySelector('#status')?.textContent,time:window.Native3D?.world.time,poseEditing:window.Native3D?.world.poseEditing})).catch(()=>({closed:page.isClosed()})));await page.screenshot({path:'tmp/body-contact-readiness-failure.png'}).catch(()=>{});throw error;}};
  async function open(){await openWorkspaceTool(page,'pose-studio');await page.locator('#body-contact-presets').evaluate(el=>el.open=true);}
  async function preview(target){await q('[data-bc-target]').selectOption(target);await q('[data-bc-preview-pose]').click();await ready();return q('[data-bc-status]').textContent();}
  try{
